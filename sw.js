@@ -1,5 +1,5 @@
 // Naikkan versi ini setiap kali Anda mengubah file aplikasi
-const CACHE_NAME = 'belajar-ceria-v4';
+const CACHE_NAME = 'belajar-ceria-v5';
 
 // File inti yang disimpan saat instalasi, supaya aplikasi bisa langsung terbuka
 // walaupun jaringan lambat atau offline.
