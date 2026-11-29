@@ -1,8 +1,12 @@
-// Naikkan versi ini setiap kali Anda mengubah file aplikasi
-const CACHE_NAME = 'belajar-ceria-v5';
+// Naikkan versi ini hanya jika Anda ingin membersihkan seluruh cache lama.
+// Untuk perbaikan kode biasa TIDAK perlu diubah: halaman selalu diambil
+// terbaru dari GitHub setiap aplikasi dibuka.
+const CACHE_NAME = 'belajar-ceria-v7';
 
-// File inti yang disimpan saat instalasi, supaya aplikasi bisa langsung terbuka
-// walaupun jaringan lambat atau offline.
+// Batas tunggu internet sebelum memakai salinan cache (milidetik)
+const NETWORK_TIMEOUT = 3000;
+
+// File yang disimpan saat instalasi agar aplikasi tetap bisa dibuka offline
 const APP_SHELL = [
   './index.html',
   './manifest.json',
@@ -17,8 +21,10 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      // Satu file gagal tidak membatalkan seluruh instalasi
-      .then((cache) => Promise.all(APP_SHELL.map((url) => cache.add(url).catch(() => {}))))
+      .then((cache) => Promise.all(APP_SHELL.map((url) =>
+        // cache: 'reload' = abaikan cache browser, ambil langsung dari server
+        cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+      )))
       .then(() => self.skipWaiting())
   );
 });
@@ -35,34 +41,62 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || !req.url.startsWith('http')) return;
 
-  // Request ke domain lain (CDN, dsb.) dibiarkan lewat apa adanya
+  // Request ke domain lain (Tailwind, Google Fonts, suara) dibiarkan apa adanya
   if (new URL(req.url).origin !== self.location.origin) return;
 
-  // Stale-while-revalidate: tampilkan versi cache seketika,
-  // lalu perbarui cache di latar belakang untuk pembukaan berikutnya.
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const isPage = req.mode === 'navigate';
-    const cached = await cache.match(req, { ignoreSearch: isPage });
-
-    const network = fetch(req)
-      .then((res) => {
-        if (res && res.ok && !res.redirected) cache.put(req, res.clone());
-        return res;
-      })
-      .catch(() => null);
-
-    if (cached) {
-      event.waitUntil(network);
-      return cached;
-    }
-
-    const res = await network;
-    if (res) return res;
-    if (isPage) {
-      const fallback = await cache.match('./index.html');
-      if (fallback) return fallback;
-    }
-    return Response.error();
-  })());
+  if (req.mode === 'navigate') {
+    // Halaman HTML: internet dulu, cache hanya cadangan
+    event.respondWith(networkFirst(event));
+  } else {
+    // Ikon & manifest: tampilkan dari cache, perbarui di latar belakang
+    event.respondWith(staleWhileRevalidate(event));
+  }
 });
+
+async function networkFirst(event) {
+  const req = event.request;
+  const cache = await caches.open(CACHE_NAME);
+
+  // cache: 'no-cache' melewati cache bawaan GitHub Pages (10 menit),
+  // jadi perbaikan yang baru diunggah langsung terambil.
+  const network = fetch(req, { cache: 'no-cache' })
+    .then((res) => {
+      if (res && res.ok && !res.redirected) cache.put(req, res.clone());
+      return res;
+    })
+    .catch(() => null);
+  event.waitUntil(network);
+
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(null), NETWORK_TIMEOUT));
+  const fast = await Promise.race([network, timeout]);
+  if (fast) return fast;
+
+  // Internet lambat atau mati: pakai salinan terakhir
+  const cached = await cache.match(req, { ignoreSearch: true });
+  if (cached) return cached;
+
+  const late = await network;
+  if (late) return late;
+
+  const fallback = await cache.match('./index.html');
+  return fallback || Response.error();
+}
+
+async function staleWhileRevalidate(event) {
+  const req = event.request;
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(req);
+
+  const network = fetch(req)
+    .then((res) => {
+      if (res && res.ok && !res.redirected) cache.put(req, res.clone());
+      return res;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    event.waitUntil(network);
+    return cached;
+  }
+  return (await network) || Response.error();
+}
