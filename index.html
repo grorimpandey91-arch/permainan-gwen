@@ -11,8 +11,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3771/3771417.png" />
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3771/3771417.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
 
   <style>
     * {
@@ -96,9 +96,13 @@
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    #installBtn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.28);
+    /* Efek hover hanya untuk perangkat dengan mouse, agar di layar sentuh
+       ketukan pertama tidak "tertahan" sebagai hover */
+    @media (hover: hover) {
+      #installBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.28);
+      }
     }
 
     .header-title h1 {
@@ -140,9 +144,11 @@
       overflow: hidden;
     }
 
-    .card:hover {
-      transform: translateY(-8px) scale(1.02);
-      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.2);
+    @media (hover: hover) {
+      .card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 20px 38px rgba(0, 0, 0, 0.2);
+      }
     }
 
     .card:active {
@@ -249,20 +255,14 @@
   </main>
 
   <script>
-    // 1. Registrasi Service Worker & Auto-Update
+    // 1. Registrasi Service Worker
+    // Tidak ada reload otomatis: versi baru diambil di latar belakang
+    // dan tampil saat aplikasi dibuka berikutnya, sehingga ketukan anak
+    // tidak hilang karena halaman tiba-tiba dimuat ulang.
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
-          .then((reg) => reg.update())
           .catch((err) => console.warn('SW gagal didaftarkan:', err));
-      });
-
-      let refreshing = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshing) {
-          refreshing = true;
-          window.location.reload();
-        }
       });
     }
 
@@ -300,7 +300,7 @@
         if (isIOS) {
           alert('Untuk install di iPad: Ketuk ikon Share (kotak panah ke atas) di Safari, lalu pilih "Tambahkan ke Layar Utama" (Add to Home Screen).');
         } else {
-          alert('Untuk install di Tablet Android: Ketuk ikon titik tiga (⋮) di pojok kanan atas Chrome (pastikan mode "Situs desktop" tidak dicentang), lalu pilih "Install aplikasi" atau "Tambahkan ke layar utama".');
+          alert('Untuk install di Tablet Android: Ketuk ikon titik tiga (⋮) di pojok kanan atas Chrome (pastikan mode "Situs desktop" tidak dicentang), lalu pilih "Instal aplikasi". Hindari "Tambahkan ke layar utama" karena itu hanya membuat shortcut.');
         }
       }
     });
