@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>English Numbers Fun! (1–20)</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Fredoka & Nunito Fonts for playful, ultra-legible kid-friendly typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-sky: #E0F4FF;
+      --card-white: #FFFFFF;
+      --sun-yellow: #FFD166;
+      --coral-pink: #FF6B6B;
+      --mint-green: #06D6A0;
+      --ocean-blue: #118AB2;
+      --deep-navy: #073B4C;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #CBEBFF 0%, #EAF8FF 55%, #FFF8E7 100%);
+      color: var(--deep-navy);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Tactile 3D Bubbly Kid Buttons */
+    .btn-bubbly {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+      box-shadow: 0 6px 0 rgba(7, 59, 76, 0.18);
+    }
+    .btn-bubbly:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 rgba(7, 59, 76, 0.2);
+    }
+    .btn-bubbly:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(7, 59, 76, 0.2);
+    }
+
+    /* Number Tile Pop Animation */
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.12) rotate(-2deg); }
+      75% { transform: scale(0.96) rotate(1deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .animate-pop {
+      animation: popBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Gentle Shake for Try Again */
+    @keyframes gentleWiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px) rotate(-2deg); }
+      50% { transform: translateX(7px) rotate(2deg); }
+      75% { transform: translateX(-4px); }
+    }
+    .animate-wiggle {
+      animation: gentleWiggle 0.42s ease-in-out;
+    }
+
+    /* Floating Cloud & Star Decoration */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* Sound Wave Pulse when speaking */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .speaking-ring::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 4px solid #FFD166;
+      animation: pulseRing 1.1s infinite;
+      pointer-events: none;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Custom Scrollbar for clean tablet view */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(17, 138, 178, 0.25);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Celebratory Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- First-Tap Audio Unlock Banner (Ensures instant crystal-clear audio on iPad/Mobile Safari/Chrome) -->
+  <div id="audio-unlock-overlay" class="fixed inset-0 z-50 bg-[#073B4C]/75 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 text-center shadow-2xl border-4 border-[#FFD166] animate-pop">
+      <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-tr from-[#FFD166] to-[#FF9F1C] flex items-center justify-center text-5xl shadow-lg">
+        🔊
+      </div>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold text-[#073B4C] mb-2">
+        English Numbers Fun!
+      </h1>
+      <p class="text-lg font-bold text-[#118AB2] mb-1">Numbers 1 to 20</p>
+      <p class="text-slate-600 text-base mb-6">
+        Tap the big green button to turn on cheerful voices and musical chimes!
+      </p>
+      <button id="btn-start-game" class="btn-bubbly w-full py-4 px-6 rounded-2xl bg-[#06D6A0] hover:bg-[#05c391] text-white font-display text-2xl font-bold tracking-wide flex items-center justify-center gap-3 cursor-pointer">
+        <span>Let's Play!</span>
+        <span class="text-3xl">🚀</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Header & Parent Audio Controls -->
+  <header class="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-2">
+    <div class="bg-white/90 backdrop-blur-md rounded-3xl p-3 sm:px-5 shadow-md border-2 border-white flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand Logo & Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FF6B6B] to-[#FFD166] flex items-center justify-center text-white font-display font-bold text-2xl shadow-sm">
+          123
+        </div>
+        <div>
+          <h1 class="font-display text-xl sm:text-2xl font-bold text-[#073B4C] leading-tight">
+            English Numbers Fun!
+          </h1>
+          <p class="text-xs sm:text-sm font-bold text-[#118AB2]">Learn & Play 1 – 20</p>
+        </div>
+      </div>
+
+      <!-- Star Progress & Unlocked Badges Pill -->
+      <div class="flex items-center gap-2 sm:gap-3 bg-[#FFF8E7] px-3.5 py-2 rounded-2xl border-2 border-[#FFD166]">
+        <div class="flex items-center gap-1.5">
+          <span class="text-2xl">⭐</span>
+          <span id="star-count" class="font-display text-xl sm:text-2xl font-bold text-[#073B4C]">0</span>
+        </div>
+        <div class="h-6 w-0.5 bg-[#FFD166]"></div>
+        <div id="badge-tray" class="flex items-center gap-1 text-xl" title="Earn stars to unlock stickers!">
+          <span class="opacity-30 grayscale" data-req="3">🚀</span>
+          <span class="opacity-30 grayscale" data-req="6">🦄</span>
+          <span class="opacity-30 grayscale" data-req="10">🦖</span>
+          <span class="opacity-30 grayscale" data-req="15">🏆</span>
+        </div>
+      </div>
+
+      <!-- Audio & Voice Selector Controls -->
+      <div class="flex items-center gap-2">
+        <!-- Background Music Box Toggle -->
+        <button id="btn-bgm-toggle" class="btn-bubbly p-2.5 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[#E0F4FF] text-[#073B4C] font-bold text-sm flex items-center gap-1.5 cursor-pointer" title="Toggle Gentle Background Melody">
+          <span id="bgm-icon" class="text-lg">🎵</span>
+          <span class="hidden md:inline" id="bgm-label">Music: Off</span>
+        </button>
+
+        <!-- Voice Picker Pill (For Parents/Teachers to switch voices) -->
+        <div class="relative flex items-center bg-[#E0F4FF] rounded-2xl px-2.5 py-1.5 border border-[#118AB2]/20">
+          <span class="text-base mr-1">🗣️</span>
+          <select id="voice-select" aria-label="Select English Voice" class="bg-transparent text-xs sm:text-sm font-bold text-[#073B4C] max-w-[125px] sm:max-w-[165px] truncate focus:outline-none cursor-pointer">
+            <option value="">Auto Best Voice</option>
+          </select>
+        </div>
+
+        <!-- Test Voice Button -->
+        <button id="btn-test-voice" class="btn-bubbly p-2.5 rounded-2xl bg-[#FFD166] text-[#073B4C] font-bold text-sm cursor-pointer" title="Test Voice">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Mode Tabs -->
+    <nav class="grid grid-cols-3 gap-2 sm:gap-4 mt-3" role="tablist">
+      <button id="tab-learn" data-mode="learn" class="mode-tab btn-bubbly py-3 px-2 sm:px-5 rounded-2xl font-display text-base sm:text-xl font-bold flex items-center justify-center gap-2 bg-[#118AB2] text-white cursor-pointer">
+        <span class="text-xl sm:text-2xl">🎨</span>
+        <span>Learn 1–20</span>
+      </button>
+      <button id="tab-listen" data-mode="listen" class="mode-tab btn-bubbly py-3 px-2 sm:px-5 rounded-2xl font-display text-base sm:text-xl font-bold flex items-center justify-center gap-2 bg-white text-[#073B4C] cursor-pointer">
+        <span class="text-xl sm:text-2xl">🎧</span>
+        <span>Listen & Find</span>
+      </button>
+      <button id="tab-count" data-mode="count" class="mode-tab btn-bubbly py-3 px-2 sm:px-5 rounded-2xl font-display text-base sm:text-xl font-bold flex items-center justify-center gap-2 bg-white text-[#073B4C] cursor-pointer">
+        <span class="text-xl sm:text-2xl">🌟</span>
+        <span>Count Stars</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Interactive Game Stage -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-col">
+
+    <!-- =========================================================
+         MODE 1: LEARN & EXPLORE (1–20)
+         ========================================================= -->
+    <section id="view-learn" class="flex-1 flex flex-col lg:flex-row gap-4">
+      
+      <!-- Spotlight Card (Left/Top) -->
+      <div class="lg:w-5/12 bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-4 border-[#FFD166] flex flex-col items-center justify-between text-center relative">
+        <div class="w-full flex items-center justify-between">
+          <span class="px-3 py-1 rounded-full bg-[#E0F4FF] text-[#118AB2] font-bold text-xs sm:text-sm">
+            Tap any number!
+          </span>
+          <button id="btn-spotlight-speak" class="btn-bubbly relative w-14 h-14 rounded-full bg-[#FFD166] text-[#073B4C] text-2xl flex items-center justify-center cursor-pointer" aria-label="Speak Number">
+            🔊
+          </button>
+        </div>
+
+        <!-- Big Number & English Word -->
+        <div id="spotlight-display" class="my-3 cursor-pointer" title="Tap to hear again!">
+          <div id="spotlight-num" class="font-display text-7xl sm:text-8xl font-bold text-[#FF6B6B] drop-shadow-sm leading-none">
+            1
+          </div>
+          <div id="spotlight-word" class="font-display text-3xl sm:text-4xl font-bold text-[#073B4C] tracking-wider uppercase mt-2">
+            ONE
+          </div>
+        </div>
+
+        <!-- Interactive Visual Counting Box -->
+        <div class="w-full bg-[#F4FBFF] rounded-2xl p-4 border-2 border-dashed border-[#118AB2]/30 min-h-[135px] flex flex-col items-center justify-center">
+          <div id="spotlight-icons" class="flex flex-wrap items-center justify-center gap-2 text-2xl sm:text-3xl">
+            <!-- Populated dynamically with cute items up to N -->
+          </div>
+          <p id="spotlight-caption" class="text-xs sm:text-sm font-bold text-[#118AB2] mt-2">
+            1 red apple!
+          </p>
+        </div>
+
+        <!-- Prev / Next Number Buttons for easy tablet/keyboard stepping -->
+        <div class="w-full grid grid-cols-2 gap-3 mt-4">
+          <button id="btn-prev-num" class="btn-bubbly py-3 px-4 rounded-2xl bg-[#E0F4FF] hover:bg-[#d0eeff] text-[#073B4C] font-display font-bold text-lg flex items-center justify-center gap-2 cursor-pointer">
+            <span>⬅️</span>
+            <span>Previous</span>
+          </button>
+          <button id="btn-next-num" class="btn-bubbly py-3 px-4 rounded-2xl bg-[#06D6A0] hover:bg-[#05c391] text-white font-display font-bold text-lg flex items-center justify-center gap-2 cursor-pointer">
+            <span>Next</span>
+            <span>➡️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 1–20 Number Grid (Right/Bottom) -->
+      <div class="lg:w-7/12 bg-white/80 rounded-3xl p-3 sm:p-5 shadow-md border-2 border-white flex flex-col justify-center">
+        <div id="number-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 sm:gap-3">
+          <!-- 20 Number Cards injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODE 2: LISTEN & FIND QUIZ
+         ========================================================= -->
+    <section id="view-listen" class="hidden flex-1 flex flex-col items-center justify-center">
+      <div class="w-full max-w-3xl bg-white rounded-3xl p-5 sm:p-8 shadow-xl border-4 border-[#118AB2] text-center">
+        
+        <div class="inline-block px-4 py-1.5 rounded-full bg-[#E0F4FF] text-[#118AB2] font-bold text-sm sm:text-base mb-3">
+          Listen carefully and tap the matching number!
+        </div>
+
+        <!-- Big Replay Speaker Prompt -->
+        <div class="flex flex-col items-center justify-center my-3">
+          <button id="btn-listen-replay" class="btn-bubbly relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-[#FFD166] to-[#FF9F1C] text-[#073B4C] text-5xl flex items-center justify-center shadow-lg cursor-pointer" aria-label="Listen Again">
+            🔊
+          </button>
+          <p id="listen-prompt-text" class="font-display text-2xl sm:text-3xl font-bold text-[#073B4C] mt-4">
+            "Can you find number ... ?"
+          </p>
+          <button id="btn-listen-replay-pill" class="mt-2 px-4 py-1.5 rounded-full bg-[#FFF8E7] border-2 border-[#FFD166] text-sm font-bold text-[#073B4C] hover:bg-[#FFD166]/30 cursor-pointer">
+            🔄 Listen Again
+          </button>
+        </div>
+
+        <!-- Encouraging Feedback Banner -->
+        <div id="listen-feedback" class="h-10 flex items-center justify-center font-display text-xl sm:text-2xl font-bold text-[#06D6A0] my-1">
+          <!-- Dynamic feedback -->
+        </div>
+
+        <!-- 4 Big Choice Cards -->
+        <div id="listen-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODE 3: COUNT THE STARS
+         ========================================================= -->
+    <section id="view-count" class="hidden flex-1 flex flex-col items-center justify-center">
+      <div class="w-full max-w-4xl bg-white rounded-3xl p-5 sm:p-7 shadow-xl border-4 border-[#06D6A0] text-center">
+        
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="px-4 py-1.5 rounded-full bg-[#E6FBF5] text-[#059669] font-bold text-sm sm:text-base">
+            Tap each star to count along! ✨
+          </span>
+          <button id="btn-count-repeat" class="btn-bubbly px-4 py-2 rounded-2xl bg-[#FFD166] text-[#073B4C] font-bold text-sm flex items-center gap-1.5 cursor-pointer">
+            <span>🔊</span>
+            <span>Hear Question</span>
+          </button>
+        </div>
+
+        <h2 id="count-question-title" class="font-display text-2xl sm:text-3xl font-bold text-[#073B4C] mb-3">
+          How many stars do you see?
+        </h2>
+
+        <!-- Interactive Star Stage -->
+        <div id="count-stars-box" class="bg-gradient-to-b from-[#073B4C] to-[#114B5F] rounded-3xl p-5 sm:p-7 min-h-[190px] sm:min-h-[220px] flex flex-wrap items-center justify-center gap-3 sm:gap-4 shadow-inner border-4 border-[#FFD166]/60">
+          <!-- Interactive tappable stars injected here -->
+        </div>
+
+        <!-- Live Tap Counter Helper -->
+        <div class="mt-2 text-sm sm:text-base font-bold text-[#118AB2]">
+          Tapped count: <span id="tapped-star-counter" class="font-display text-xl text-[#FF6B6B]">0</span>
+        </div>
+
+        <!-- Feedback Message -->
+        <div id="count-feedback" class="h-9 flex items-center justify-center font-display text-xl sm:text-2xl font-bold text-[#06D6A0] my-1"></div>
+
+        <!-- Answer Choices -->
+        <div id="count-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer Tip for Keyboard/Tablet -->
+  <footer class="w-full max-w-6xl mx-auto px-4 py-2 text-center text-xs sm:text-sm font-semibold text-[#073B4C]/60">
+    Tip: Tap any card on your tablet, or use keyboard Arrow keys & Spacebar to listen!
+  </footer>
+
+  <!-- =========================================================
+       GAME ENGINE & HIGH-PRECISION HYBRID AUDIO SYSTEM
+       ========================================================= -->
+  <script>
+    /**
+     * 1. NUMBER DATA DICTIONARY (1 to 20)
+     * Includes English spelling, kid-friendly visual object emoji, and labels.
+     */
+    const NUMBERS_DATA = [
+      { num: 1,  word: "One",       emoji: "🍎", singular: "red apple",       plural: "red apples",       color: "#FF6B6B" },
+      { num: 2,  word: "Two",       emoji: "🐶", singular: "happy puppy",     plural: "happy puppies",    color: "#FF9F1C" },
+      { num: 3,  word: "Three",     emoji: "🍌", singular: "yellow banana",   plural: "yellow bananas",   color: "#F4A261" },
+      { num: 4,  word: "Four",      emoji: "🚗", singular: "zooming car",     plural: "zooming cars",     color: "#2EC4B6" },
+      { num: 5,  word: "Five",      emoji: "⭐", singular: "shiny star",      plural: "shiny stars",      color: "#118AB2" },
+      { num: 6,  word: "Six",       emoji: "🍓", singular: "sweet strawberry",plural: "sweet strawberries",color: "#E63946" },
+      { num: 7,  word: "Seven",     emoji: "🌈", singular: "bright rainbow",  plural: "bright rainbows",  color: "#8338EC" },
+      { num: 8,  word: "Eight",     emoji: "🐙", singular: "cute octopus",    plural: "cute octopuses",   color: "#FF006E" },
+      { num: 9,  word: "Nine",      emoji: "🎈", singular: "party balloon",   plural: "party balloons",   color: "#3A86FF" },
+      { num: 10, word: "Ten",       emoji: "🦋", singular: "flutter butterfly",plural:"flutter butterflies",color: "#06D6A0" },
+      { num: 11, word: "Eleven",    emoji: "🚀", singular: "space rocket",    plural: "space rockets",    color: "#FF6B6B" },
+      { num: 12, word: "Twelve",    emoji: "🧁", singular: "yummy cupcake",   plural: "yummy cupcakes",   color: "#F72585" },
+      { num: 13, word: "Thirteen",  emoji: "🦖", singular: "friendly dino",   plural: "friendly dinos",   color: "#2A9D8F" },
+      { num: 14, word: "Fourteen",  emoji: "🍊", singular: "juicy orange",    plural: "juicy oranges",    color: "#FB8500" },
+      { num: 15, word: "Fifteen",   emoji: "🐠", singular: "ocean fish",      plural: "ocean fish",       color: "#0096C7" },
+      { num: 16, word: "Sixteen",   emoji: "🌸", singular: "pink flower",     plural: "pink flowers",     color: "#FF70A6" },
+      { num: 17, word: "Seventeen", emoji: "🐢", singular: "little turtle",   plural: "little turtles",   color: "#52B788" },
+      { num: 18, word: "Eighteen",  emoji: "🍦", singular: "ice cream cone",  plural: "ice cream cones",  color: "#9B5DE5" },
+      { num: 19, word: "Nineteen",  emoji: "🐝", singular: "buzzy bee",       plural: "buzzy bees",       color: "#E09F3E" },
+      { num: 20, word: "Twenty",    emoji: "💎", singular: "sparkling gem",   plural: "sparkling gems",   color: "#00BBF9" }
+    ];
+
+    const PRAISE_PHRASES = [
+      "Awesome job!",
+      "Yay! You did it!",
+      "Super star!",
+      "Wonderful! That is right!",
+      "Great job! Keep going!"
+    ];
+
+    /**
+     * 2. UPGRADED HYBRID AUDIO ENGINE (Web Speech API + Web Audio API Synthesizer)
+     * - Prevents mobile Safari/Chrome silence via first-touch unlock
+     * - Automatically scores and selects the warmest, highest-quality English voice
+     * - Synthesizes marimba ascending notes (1-20), celebration chimes, gentle boops, and optional music box loop
+     */
+    class KidAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.synth = window.speechSynthesis || null;
+        this.voices = [];
+        this.selectedVoice = null;
+        this.isUnlocked = false;
+        this.bgmPlaying = false;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+
+        // C-Major Pentatonic & Diatonic frequencies for pleasant marimba notes
+        this.scaleFreqs = [
+          261.63, 293.66, 329.63, 392.00, 440.00, // C4 D4 E4 G4 A4 (1-5)
+          523.25, 587.33, 659.25, 783.99, 880.00, // C5 D5 E5 G5 A5 (6-10)
+          523.25, 587.33, 659.25, 698.46, 783.99, // C5 D5 E5 F5 G5 (11-15)
+          880.00, 987.77, 1046.50, 1174.66, 1318.51 // A5 B5 C6 D6 E6 (16-20)
+        ];
+
+        if (this.synth) {
+          this.loadVoices();
+          if (typeof this.synth.onvoiceschanged !== "undefined") {
+            this.synth.onvoiceschanged = () => this.loadVoices();
+          }
+        }
+      }
+
+      /**
+       * Unlocks Web Audio & Speech Synthesis on first user tap (crucial for iPad/Android)
+       */
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+          // Play silent buffer to unlock iOS audio hardware
+          const buffer = this.ctx.createBuffer(1, 1, 22050);
+          const source = this.ctx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(this.ctx.destination);
+          source.start(0);
+
+          this.loadVoices();
+          this.isUnlocked = true;
+        } catch (err) {
+          console.warn("Audio unlock notice:", err);
+        }
+      }
+
+      /**
+       * Ranks available device voices so natural/enhanced English voices are chosen automatically
+       */
+      loadVoices() {
+        if (!this.synth) return;
+        const allVoices = this.synth.getVoices();
+        if (!allVoices || allVoices.length === 0) return;
+
+        // Filter English voices
+        const enVoices = allVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+        this.voices = enVoices.length > 0 ? enVoices : allVoices;
+
+        // Score voices for natural, warm child-friendly clarity
+        const scoreVoice = (v) => {
+          const name = v.name.toLowerCase();
+          let score = 0;
+          if (v.lang === "en-US") score += 25;
+          else if (v.lang === "en-GB" || v.lang === "en-AU") score += 18;
+          if (name.includes("natural") || name.includes("neural") || name.includes("enhanced") || name.includes("premium")) score += 45;
+          if (name.includes("google us english")) score += 40;
+          if (name.includes("samantha") || name.includes("ava") || name.includes("allison") || name.includes("karen") || name.includes("aria") || name.includes("jenny")) score += 35;
+          if (name.includes("female") || name.includes("woman")) score += 15;
+          if (name.includes("espeak") || name.includes("compact")) score -= 30;
+          return score;
+        };
+
+        this.voices.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+
+        // Populate parent voice selector dropdown
+        const selectEl = document.getElementById("voice-select");
+        if (selectEl) {
+          const prevVal = selectEl.value;
+          selectEl.innerHTML = `<option value="">✨ Best English Voice</option>`;
+          this.voices.forEach((voice, idx) => {
+            const opt = document.createElement("option");
+            opt.value = voice.name;
+            opt.textContent = `${voice.name.replace(/Microsoft |Google |Apple /g, "")} (${voice.lang})`;
+            selectEl.appendChild(opt);
+          });
+          if (prevVal) selectEl.value = prevVal;
+        }
+
+        if (!this.selectedVoice && this.voices.length > 0) {
+          this.selectedVoice = this.voices[0];
+        }
+      }
+
+      setVoiceByName(name) {
+        if (!name) {
+          this.selectedVoice = this.voices[0] || null;
+          return;
+        }
+        const found = this.voices.find(v => v.name === name);
+        if (found) this.selectedVoice = found;
+      }
+
+      /**
+       * Speaks English text clearly with warm kid-friendly pitch & rate
+       */
+      speak(text, { rate = 0.88, pitch = 1.08, onStart = null, onEnd = null } = {}) {
+        if (!this.synth) return;
+        try {
+          // Cancel ongoing speech cleanly so rapid taps never queue or clip
+          this.synth.cancel();
+
+          const utter = new SpeechSynthesisUtterance(text);
+          if (this.selectedVoice) {
+            utter.voice = this.selectedVoice;
+          }
+          utter.lang = (this.selectedVoice && this.selectedVoice.lang) || "en-US";
+          utter.rate = rate;   // Slightly slower (0.88) for clear toddler/kid comprehension
+          utter.pitch = pitch; // Slightly warmer, cheerful tone
+          utter.volume = 1.0;
+
+          utter.onstart = () => { if (onStart) onStart(); };
+          utter.onend = () => { if (onEnd) onEnd(); };
+          utter.onerror = () => { if (onEnd) onEnd(); };
+
+          // Tiny timeout helps Chrome/Safari avoid cutting off the first syllable after cancel()
+          setTimeout(() => {
+            this.synth.speak(utter);
+          }, 35);
+        } catch (e) {
+          console.warn("Speech error:", e);
+        }
+      }
+
+      /**
+       * Plays a warm wooden Marimba tone mapped to numbers 1–20
+       */
+      playMarimbaNote(number1To20 = 1) {
+        if (!this.ctx) this.unlock();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const idx = Math.max(0, Math.min(19, number1To20 - 1));
+        const freq = this.scaleFreqs[idx];
+
+        // Fundamental + harmonic overtone for rich marimba timbre
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(freq, now);
+
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const overtoneGain = this.ctx.createGain();
+        overtoneGain.gain.setValueAtTime(0.18, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.32, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+        osc1.connect(gain);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.48);
+        osc2.stop(now + 0.48);
+      }
+
+      /**
+       * Plays a sparkling ascending arpeggio chime for correct answers
+       */
+      playSuccessChime() {
+        if (!this.ctx) this.unlock();
+        if (!this.ctx) return;
+
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 - E5 - G5 - C6
+        const now = this.ctx.currentTime;
+
+        notes.forEach((freq, i) => {
+          const start = now + i * 0.085;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.28, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(start);
+          osc.stop(start + 0.45);
+        });
+      }
+
+      /**
+       * Plays a soft, friendly marimba double-boop for gentle encouragement on wrong choice
+       */
+      playGentleBoop() {
+        if (!this.ctx) this.unlock();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        [330, 261.63].forEach((freq, i) => {
+          const start = now + i * 0.14;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.2, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(start);
+          osc.stop(start + 0.25);
+        });
+      }
+
+      /**
+       * Toggles a soft, lullaby-like background music box melody
+       */
+      toggleBGM() {
+        if (!this.ctx) this.unlock();
+        this.bgmPlaying = !this.bgmPlaying;
+
+        if (this.bgmPlaying) {
+          // Gentle Twinkle-inspired pentatonic music box pattern
+          const melody = [
+            261.63, 261.63, 392.00, 392.00, 440.00, 440.00, 392.00, 0,
+            349.23, 349.23, 329.63, 329.63, 293.66, 293.66, 261.63, 0
+          ];
+          this.bgmStep = 0;
+          this.bgmTimer = setInterval(() => {
+            if (!this.bgmPlaying || !this.ctx) return;
+            const freq = melody[this.bgmStep % melody.length];
+            this.bgmStep++;
+            if (freq > 0) {
+              const now = this.ctx.currentTime;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(freq, now);
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(0.045, now + 0.03); // Very soft so voice stands out
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.48);
+            }
+          }, 520);
+        } else {
+          clearInterval(this.bgmTimer);
+        }
+        return this.bgmPlaying;
+      }
+    }
+
+    /**
+     * 3. CELEBRATION CONFETTI SYSTEM (Canvas)
+     */
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ["#FF6B6B", "#FFD166", "#06D6A0", "#118AB2", "#9B5DE5", "#FF9F1C"];
+      for (let i = 0; i < 65; i++) {
+        confettiParticles.push({
+          x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+          y: confettiCanvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 1.2) * 14,
+          size: 7 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          alpha: 1
+        });
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35; // gravity
+        p.rot += p.vRot;
+        p.alpha -= 0.013;
+
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.alpha);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cCtx.restore();
+      });
+      confettiParticles = confettiParticles.filter(p => p.alpha > 0);
+      requestAnimationFrame(animateConfetti);
+    }
+
+    /**
+     * 4. GAME STATE & CONTROLLER
+     */
+    const audio = new KidAudioEngine();
+    const state = {
+      mode: "learn",       // 'learn' | 'listen' | 'count'
+      currentNumber: 1,    // 1..20 for Learn mode
+      stars: 0,
+      listenTarget: 5,
+      listenLocked: false,
+      countTarget: 4,
+      countTapped: 0,
+      countLocked: false
+    };
+
+    // DOM References
+    const elNumberGrid = document.getElementById("number-grid");
+    const elSpotlightNum = document.getElementById("spotlight-num");
+    const elSpotlightWord = document.getElementById("spotlight-word");
+    const elSpotlightIcons = document.getElementById("spotlight-icons");
+    const elSpotlightCaption = document.getElementById("spotlight-caption");
+    const elSpotlightSpeakBtn = document.getElementById("btn-spotlight-speak");
+
+    /**
+     * Awards a star and unlocks sticker milestones
+     */
+    function addStarReward() {
+      state.stars += 1;
+      const starEl = document.getElementById("star-count");
+      starEl.textContent = state.stars;
+      starEl.parentElement.classList.remove("animate-pop");
+      void starEl.parentElement.offsetWidth;
+      starEl.parentElement.classList.add("animate-pop");
+
+      // Check sticker badges (3, 6, 10, 15 stars)
+      document.querySelectorAll("#badge-tray span").forEach(badge => {
+        const req = parseInt(badge.dataset.req, 10);
+        if (state.stars >= req) {
+          badge.classList.remove("opacity-30", "grayscale");
+          badge.classList.add("animate-pop");
+        }
+      });
+    }
+
+    /**
+     * Builds the 1–20 Interactive Grid in Learn Mode
+     */
+    function initLearnGrid() {
+      elNumberGrid.innerHTML = "";
+      NUMBERS_DATA.forEach(item => {
+        const btn = document.createElement("button");
+        btn.id = `grid-card-${item.num}`;
+        btn.className = "btn-bubbly rounded-2xl p-2.5 sm:p-3.5 bg-white border-2 border-slate-100 flex flex-col items-center justify-center cursor-pointer transition-colors";
+        btn.innerHTML = `
+          <span class="font-display text-2xl sm:text-3xl font-bold" style="color: ${item.color}">${item.num}</span>
+          <span class="text-xs sm:text-sm font-extrabold text-[#073B4C] tracking-tight mt-0.5">${item.word}</span>
+        `;
+        btn.addEventListener("click", () => selectLearnNumber(item.num, true));
+        elNumberGrid.appendChild(btn);
+      });
+    }
+
+    /**
+     * Updates the Spotlight Panel & Speaks the selected number
+     */
+    function selectLearnNumber(num, shouldSpeak = true) {
+      state.currentNumber = num;
+      const data = NUMBERS_DATA[num - 1];
+
+      // Highlight active grid tile
+      document.querySelectorAll("#number-grid button").forEach(b => {
+        b.style.backgroundColor = "#FFFFFF";
+        b.style.borderColor = "#F1F5F9";
+      });
+      const activeCard = document.getElementById(`grid-card-${num}`);
+      if (activeCard) {
+        activeCard.style.backgroundColor = "#FFF8E7";
+        activeCard.style.borderColor = data.color;
+        activeCard.classList.remove("animate-pop");
+        void activeCard.offsetWidth;
+        activeCard.classList.add("animate-pop");
+      }
+
+      // Update Spotlight Card
+      elSpotlightNum.textContent = data.num;
+      elSpotlightNum.style.color = data.color;
+      elSpotlightWord.textContent = data.word.toUpperCase();
+
+      // Render exact count of visual icons
+      elSpotlightIcons.innerHTML = "";
+      for (let i = 0; i < data.num; i++) {
+        const span = document.createElement("span");
+        span.textContent = data.emoji;
+        span.className = "inline-block transition-transform hover:scale-125 cursor-pointer";
+        span.style.animationDelay = `${i * 25}ms`;
+        span.addEventListener("click", (e) => {
+          e.stopPropagation();
+          audio.playMarimbaNote(i + 1);
+          audio.speak(NUMBERS_DATA[i].word, { rate: 0.95 });
+        });
+        elSpotlightIcons.appendChild(span);
+      }
+
+      const labelText = data.num === 1 ? `1 ${data.singular}!` : `${data.num} ${data.plural}!`;
+      elSpotlightCaption.textContent = labelText;
+
+      if (shouldSpeak) {
+        audio.playMarimbaNote(data.num);
+        audio.speak(`${data.word}!`, {
+          onStart: () => elSpotlightSpeakBtn.classList.add("speaking-ring"),
+          onEnd: () => elSpotlightSpeakBtn.classList.remove("speaking-ring")
+        });
+      }
+    }
+
+    /**
+     * MODE 2: LISTEN & FIND QUIZ ROUND GENERATOR
+     */
+    function startListenRound() {
+      state.listenLocked = false;
+      const feedbackEl = document.getElementById("listen-feedback");
+      feedbackEl.textContent = "";
+
+      // Pick random target 1–20
+      const target = Math.floor(Math.random() * 20) + 1;
+      state.listenTarget = target;
+      const targetData = NUMBERS_DATA[target - 1];
+
+      // Build 3 unique distractors + target
+      const choices = new Set([target]);
+      while (choices.size < 4) {
+        choices.add(Math.floor(Math.random() * 20) + 1);
+      }
+      const shuffled = Array.from(choices).sort(() => Math.random() - 0.5);
+
+      const promptTextEl = document.getElementById("listen-prompt-text");
+      promptTextEl.textContent = `Can you find number "${targetData.word}"?`;
+
+      const choicesBox = document.getElementById("listen-choices");
+      choicesBox.innerHTML = "";
+
+      shuffled.forEach(num => {
+        const item = NUMBERS_DATA[num - 1];
+        const btn = document.createElement("button");
+        btn.className = "btn-bubbly rounded-3xl py-6 px-4 bg-[#F4FBFF] hover:bg-[#E0F4FF] border-4 border-[#118AB2]/25 flex flex-col items-center justify-center cursor-pointer";
+        btn.innerHTML = `
+          <span class="font-display text-5xl sm:text-6xl font-bold" style="color: ${item.color}">${item.num}</span>
+        `;
+        btn.addEventListener("click", () => handleListenChoice(num, btn));
+        choicesBox.appendChild(btn);
+      });
+
+      speakListenPrompt();
+    }
+
+    function speakListenPrompt() {
+      const targetData = NUMBERS_DATA[state.listenTarget - 1];
+      const replayBtn = document.getElementById("btn-listen-replay");
+      audio.speak(`Can you find number ${targetData.word}?`, {
+        onStart: () => replayBtn.classList.add("speaking-ring"),
+        onEnd: () => replayBtn.classList.remove("speaking-ring")
+      });
+    }
+
+    function handleListenChoice(chosenNum, btnEl) {
+      if (state.listenLocked) return;
+      const feedbackEl = document.getElementById("listen-feedback");
+      const chosenData = NUMBERS_DATA[chosenNum - 1];
+
+      if (chosenNum === state.listenTarget) {
+        state.listenLocked = true;
+        btnEl.style.backgroundColor = "#D1FAE5";
+        btnEl.style.borderColor = "#06D6A0";
+        btnEl.classList.add("animate-pop");
+
+        const praise = PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
+        feedbackEl.style.color = "#059669";
+        feedbackEl.textContent = `🎉 ${praise} That's ${chosenData.word}!`;
+
+        audio.playSuccessChime();
+        launchConfetti();
+        addStarReward();
+        audio.speak(`${praise} ${chosenData.word}!`);
+
+        setTimeout(() => {
+          if (state.mode === "listen") startListenRound();
+        }, 2300);
+      } else {
+        btnEl.classList.remove("animate-wiggle");
+        void btnEl.offsetWidth;
+        btnEl.classList.add("animate-wiggle");
+        btnEl.style.opacity = "0.55";
+
+        feedbackEl.style.color = "#E07A5F";
+        feedbackEl.textContent = `That's ${chosenData.word}. Try again! Listen carefully.`;
+
+        audio.playGentleBoop();
+        const targetData = NUMBERS_DATA[state.listenTarget - 1];
+        audio.speak(`That is ${chosenData.word}. Try again! Find number ${targetData.word}.`);
+      }
+    }
+
+    /**
+     * MODE 3: COUNT THE STARS ROUND GENERATOR
+     */
+    function startCountRound() {
+      state.countLocked = false;
+      state.countTapped = 0;
+      document.getElementById("tapped-star-counter").textContent = "0";
+      document.getElementById("count-feedback").textContent = "";
+
+      // Pick random star count 1–20
+      const target = Math.floor(Math.random() * 20) + 1;
+      state.countTarget = target;
+
+      const starsBox = document.getElementById("count-stars-box");
+      starsBox.innerHTML = "";
+
+      // Render interactive stars so kids can tap each one to count aloud!
+      for (let i = 1; i <= target; i++) {
+        const starBtn = document.createElement("button");
+        starBtn.type = "button";
+        starBtn.dataset.counted = "false";
+        starBtn.className = "text-4xl sm:text-5xl transition-transform duration-200 hover:scale-125 active:scale-95 cursor-pointer focus:outline-none";
+        starBtn.textContent = "⭐";
+        starBtn.setAttribute("aria-label", `Star ${i}`);
+
+        starBtn.addEventListener("click", () => {
+          if (starBtn.dataset.counted === "false") {
+            starBtn.dataset.counted = "true";
+            state.countTapped += 1;
+            starBtn.textContent = "🌟";
+            starBtn.classList.add("scale-125");
+          } else {
+            // Allow re-tapping to hear the current count again
+            starBtn.classList.remove("animate-pop");
+            void starBtn.offsetWidth;
+            starBtn.classList.add("animate-pop");
+          }
+          const countNow = state.countTapped || 1;
+          document.getElementById("tapped-star-counter").textContent = countNow;
+          audio.playMarimbaNote(countNow);
+          audio.speak(NUMBERS_DATA[countNow - 1].word, { rate: 0.95 });
+        });
+
+        starsBox.appendChild(starBtn);
+      }
+
+      // Generate 4 number card choices
+      const choices = new Set([target]);
+      while (choices.size < 4) {
+        choices.add(Math.floor(Math.random() * 20) + 1);
+      }
+      const shuffled = Array.from(choices).sort(() => Math.random() - 0.5);
+
+      const choicesBox = document.getElementById("count-choices");
+      choicesBox.innerHTML = "";
+
+      shuffled.forEach(num => {
+        const item = NUMBERS_DATA[num - 1];
+        const btn = document.createElement("button");
+        btn.className = "btn-bubbly rounded-3xl py-4 px-3 bg-[#FFF8E7] hover:bg-[#FFD166]/30 border-4 border-[#FFD166] flex flex-col items-center justify-center cursor-pointer";
+        btn.innerHTML = `
+          <span class="font-display text-4xl sm:text-5xl font-bold" style="color: ${item.color}">${item.num}</span>
+          <span class="text-xs sm:text-sm font-extrabold text-[#073B4C] mt-0.5">${item.word}</span>
+        `;
+        btn.addEventListener("click", () => handleCountChoice(num, btn));
+        choicesBox.appendChild(btn);
+      });
+
+      audio.speak("How many stars do you see?");
+    }
+
+    function handleCountChoice(chosenNum, btnEl) {
+      if (state.countLocked) return;
+      const feedbackEl = document.getElementById("count-feedback");
+      const chosenData = NUMBERS_DATA[chosenNum - 1];
+
+      if (chosenNum === state.countTarget) {
+        state.countLocked = true;
+        btnEl.style.backgroundColor = "#D1FAE5";
+        btnEl.style.borderColor = "#06D6A0";
+        btnEl.classList.add("animate-pop");
+
+        const praise = PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
+        feedbackEl.style.color = "#059669";
+        feedbackEl.textContent = `🌟 ${praise} There are ${chosenData.word} stars!`;
+
+        audio.playSuccessChime();
+        launchConfetti();
+        addStarReward();
+        audio.speak(`${praise} ${chosenData.word} stars!`);
+
+        setTimeout(() => {
+          if (state.mode === "count") startCountRound();
+        }, 2400);
+      } else {
+        btnEl.classList.remove("animate-wiggle");
+        void btnEl.offsetWidth;
+        btnEl.classList.add("animate-wiggle");
+        btnEl.style.opacity = "0.55";
+
+        feedbackEl.style.color = "#E07A5F";
+        feedbackEl.textContent = `Not ${chosenData.word}. Tap the stars to count them!`;
+
+        audio.playGentleBoop();
+        audio.speak(`Not ${chosenData.word}. Try counting the stars again!`);
+      }
+    }
+
+    /**
+     * 5. NAVIGATION & EVENT WIRING
+     */
+    function switchMode(newMode) {
+      state.mode = newMode;
+
+      // Update Tab Styling
+      document.querySelectorAll(".mode-tab").forEach(tab => {
+        if (tab.dataset.mode === newMode) {
+          tab.classList.remove("bg-white", "text-[#073B4C]");
+          tab.classList.add("bg-[#118AB2]", "text-white");
+        } else {
+          tab.classList.remove("bg-[#118AB2]", "text-white");
+          tab.classList.add("bg-white", "text-[#073B4C]");
+        }
+      });
+
+      // Toggle Views
+      document.getElementById("view-learn").classList.toggle("hidden", newMode !== "learn");
+      document.getElementById("view-listen").classList.toggle("hidden", newMode !== "listen");
+      document.getElementById("view-count").classList.toggle("hidden", newMode !== "count");
+
+      if (newMode === "learn") {
+        selectLearnNumber(state.currentNumber, true);
+      } else if (newMode === "listen") {
+        startListenRound();
+      } else if (newMode === "count") {
+        startCountRound();
+      }
+    }
+
+    // Initialize Application on Window Load
+    window.addEventListener("load", () => {
+      initLearnGrid();
+      selectLearnNumber(1, false);
+      animateConfetti();
+
+      // First-Tap Unlock Overlay
+      const overlay = document.getElementById("audio-unlock-overlay");
+      document.getElementById("btn-start-game").addEventListener("click", () => {
+        audio.unlock();
+        audio.playSuccessChime();
+        overlay.classList.add("opacity-0", "pointer-events-none");
+        setTimeout(() => overlay.remove(), 350);
+        selectLearnNumber(1, true);
+      });
+
+      // Mode Tabs
+      document.querySelectorAll(".mode-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          audio.unlock();
+          switchMode(tab.dataset.mode);
+        });
+      });
+
+      // Learn Mode Controls
+      document.getElementById("btn-spotlight-speak").addEventListener("click", () => {
+        audio.unlock();
+        selectLearnNumber(state.currentNumber, true);
+      });
+      document.getElementById("spotlight-display").addEventListener("click", () => {
+        audio.unlock();
+        selectLearnNumber(state.currentNumber, true);
+      });
+      document.getElementById("btn-prev-num").addEventListener("click", () => {
+        audio.unlock();
+        const prev = state.currentNumber > 1 ? state.currentNumber - 1 : 20;
+        selectLearnNumber(prev, true);
+      });
+      document.getElementById("btn-next-num").addEventListener("click", () => {
+        audio.unlock();
+        const next = state.currentNumber < 20 ? state.currentNumber + 1 : 1;
+        selectLearnNumber(next, true);
+      });
+
+      // Listen & Find Replay Buttons
+      document.getElementById("btn-listen-replay").addEventListener("click", () => {
+        audio.unlock();
+        speakListenPrompt();
+      });
+      document.getElementById("btn-listen-replay-pill").addEventListener("click", () => {
+        audio.unlock();
+        speakListenPrompt();
+      });
+
+      // Count Stars Repeat Question
+      document.getElementById("btn-count-repeat").addEventListener("click", () => {
+        audio.unlock();
+        audio.speak("How many stars do you see?");
+      });
+
+      // Top Bar Voice & Music Controls
+      document.getElementById("voice-select").addEventListener("change", (e) => {
+        audio.unlock();
+        audio.setVoiceByName(e.target.value);
+        audio.speak("Hello! Let's count from one to twenty!");
+      });
+
+      document.getElementById("btn-test-voice").addEventListener("click", () => {
+        audio.unlock();
+        audio.playMarimbaNote(5);
+        audio.speak("Hello! Let's learn English numbers together!");
+      });
+
+      document.getElementById("btn-bgm-toggle").addEventListener("click", () => {
+        audio.unlock();
+        const isPlaying = audio.toggleBGM();
+        document.getElementById("bgm-icon").textContent = isPlaying ? "🎶" : "🎵";
+        document.getElementById("bgm-label").textContent = isPlaying ? "Music: On" : "Music: Off";
+      });
+
+      // Physical Keyboard Accessibility Support (Laptop/Chromebook)
+      window.addEventListener("keydown", (e) => {
+        if (document.getElementById("audio-unlock-overlay")) return;
+
+        if (state.mode === "learn") {
+          if (e.key === "ArrowRight") {
+            const next = state.currentNumber < 20 ? state.currentNumber + 1 : 1;
+            selectLearnNumber(next, true);
+          } else if (e.key === "ArrowLeft") {
+            const prev = state.currentNumber > 1 ? state.currentNumber - 1 : 20;
+            selectLearnNumber(prev, true);
+          } else if (e.key === " " || e.key === "Enter") {
+            e.preventDefault();
+            selectLearnNumber(state.currentNumber, true);
+          } else if (e.key >= "1" && e.key <= "9") {
+            selectLearnNumber(parseInt(e.key, 10), true);
+          }
+        } else if (state.mode === "listen" && (e.key === " " || e.key === "Enter")) {
+          e.preventDefault();
+          speakListenPrompt();
+        } else if (state.mode === "count" && (e.key === " " || e.key === "Enter")) {
+          e.preventDefault();
+          audio.speak("How many stars do you see?");
+        }
+      });
+    });
+  </script>
+</body>
+</html>
