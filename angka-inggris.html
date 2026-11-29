@@ -28,13 +28,35 @@
       user-select: none;
     }
 
-    body {
-      font-family: 'Nunito', sans-serif;
-      background: linear-gradient(180deg, #CBEBFF 0%, #EAF8FF 55%, #FFF8E7 100%);
-      color: var(--deep-navy);
-      min-height: 100vh;
+    html, body {
+      width: 100vw;
+      height: 100dvh;
       margin: 0;
-      overflow-x: hidden;
+      padding: 0;
+      overflow: hidden;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nunito', sans-serif;
+      color: var(--deep-navy);
+    }
+
+    /* Strict 16:9 Logical Stage (1280x720) auto-scaled to fit viewport */
+    #app-stage {
+      width: 1280px;
+      height: 720px;
+      flex-shrink: 0;
+      transform-origin: center center;
+      background: linear-gradient(180deg, #CBEBFF 0%, #EAF8FF 55%, #FFF8E7 100%);
+      border-radius: 28px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
     }
 
     h1, h2, h3, .font-display {
@@ -101,615 +123,288 @@
       animation: pulseRing 1.1s infinite;
       pointer-events: none;
     }
-
-    /* Confetti Canvas */
+    /* Confetti Canvas inside 1280x720 stage */
     #confetti-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
       pointer-events: none;
       z-index: 60;
     }
-
-    /* Custom Scrollbar for clean tablet view */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(17, 138, 178, 0.25);
-      border-radius: 9999px;
-    }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body>
 
-  <!-- Celebratory Confetti Overlay -->
-  <canvas id="confetti-canvas"></canvas>
-
-  <!-- First-Tap Audio Unlock Banner (Ensures instant crystal-clear audio on iPad/Mobile Safari/Chrome) -->
-  <div id="audio-unlock-overlay" class="fixed inset-0 z-50 bg-[#073B4C]/75 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
-    <div class="bg-white rounded-3xl max-w-md w-full p-7 text-center shadow-2xl border-4 border-[#FFD166] animate-pop">
-      <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-tr from-[#FFD166] to-[#FF9F1C] flex items-center justify-center text-5xl shadow-lg">
-        🔊
-      </div>
-      <h1 class="font-display text-3xl sm:text-4xl font-bold text-[#073B4C] mb-2">
-        English Numbers Fun!
-      </h1>
-      <p class="text-lg font-bold text-[#118AB2] mb-1">Numbers 1 to 20</p>
-      <p class="text-slate-600 text-base mb-6">
-        Tap the big green button to turn on cheerful voices and musical chimes!
-      </p>
-      <button id="btn-start-game" class="btn-bubbly w-full py-4 px-6 rounded-2xl bg-[#06D6A0] hover:bg-[#05c391] text-white font-display text-2xl font-bold tracking-wide flex items-center justify-center gap-3 cursor-pointer">
-        <span>Let's Play!</span>
-        <span class="text-3xl">🚀</span>
-      </button>
-    </div>
+  <!-- Dismissible Portrait Orientation Helper Pill (shown only when tablet is held vertically) -->
+  <div id="portrait-hint" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[70] bg-[#073B4C]/95 text-white px-4 py-2 rounded-full shadow-xl border-2 border-[#FFD166] flex items-center gap-2.5 text-xs sm:text-sm font-bold whitespace-nowrap">
+    <span class="text-lg">🔄</span>
+    <span>Rotate tablet to landscape for bigger buttons</span>
+    <button id="btn-dismiss-portrait" class="ml-1 w-6 h-6 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xs cursor-pointer" aria-label="Dismiss hint">✕</button>
   </div>
 
-  <!-- Top Header & Parent Audio Controls -->
-  <header class="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-2">
-    <div class="bg-white/90 backdrop-blur-md rounded-3xl p-3 sm:px-5 shadow-md border-2 border-white flex flex-wrap items-center justify-between gap-3">
-      
-      <!-- Brand Logo & Title -->
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FF6B6B] to-[#FFD166] flex items-center justify-center text-white font-display font-bold text-2xl shadow-sm">
-          123
-        </div>
-        <div>
-          <h1 class="font-display text-xl sm:text-2xl font-bold text-[#073B4C] leading-tight">
-            English Numbers Fun!
-          </h1>
-          <p class="text-xs sm:text-sm font-bold text-[#118AB2]">Learn & Play 1 – 20</p>
-        </div>
-      </div>
+  <!-- Fixed 16:9 (1280x720) Auto-Scaling Game Stage -->
+  <div id="app-stage">
 
-      <!-- Star Progress & Unlocked Badges Pill -->
-      <div class="flex items-center gap-2 sm:gap-3 bg-[#FFF8E7] px-3.5 py-2 rounded-2xl border-2 border-[#FFD166]">
-        <div class="flex items-center gap-1.5">
-          <span class="text-2xl">⭐</span>
-          <span id="star-count" class="font-display text-xl sm:text-2xl font-bold text-[#073B4C]">0</span>
-        </div>
-        <div class="h-6 w-0.5 bg-[#FFD166]"></div>
-        <div id="badge-tray" class="flex items-center gap-1 text-xl" title="Earn stars to unlock stickers!">
-          <span class="opacity-30 grayscale" data-req="3">🚀</span>
-          <span class="opacity-30 grayscale" data-req="6">🦄</span>
-          <span class="opacity-30 grayscale" data-req="10">🦖</span>
-          <span class="opacity-30 grayscale" data-req="15">🏆</span>
-        </div>
-      </div>
+    <!-- Celebratory Confetti Overlay -->
+    <canvas id="confetti-canvas" width="1280" height="720"></canvas>
 
-      <!-- Audio & Voice Selector Controls -->
-      <div class="flex items-center gap-2">
-        <!-- Background Music Box Toggle -->
-        <button id="btn-bgm-toggle" class="btn-bubbly p-2.5 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[#E0F4FF] text-[#073B4C] font-bold text-sm flex items-center gap-1.5 cursor-pointer" title="Toggle Gentle Background Melody">
-          <span id="bgm-icon" class="text-lg">🎵</span>
-          <span class="hidden md:inline" id="bgm-label">Music: Off</span>
-        </button>
-
-        <!-- Voice Picker Pill (For Parents/Teachers to switch voices) -->
-        <div class="relative flex items-center bg-[#E0F4FF] rounded-2xl px-2.5 py-1.5 border border-[#118AB2]/20">
-          <span class="text-base mr-1">🗣️</span>
-          <select id="voice-select" aria-label="Select English Voice" class="bg-transparent text-xs sm:text-sm font-bold text-[#073B4C] max-w-[125px] sm:max-w-[165px] truncate focus:outline-none cursor-pointer">
-            <option value="">Auto Best Voice</option>
-          </select>
-        </div>
-
-        <!-- Test Voice Button -->
-        <button id="btn-test-voice" class="btn-bubbly p-2.5 rounded-2xl bg-[#FFD166] text-[#073B4C] font-bold text-sm cursor-pointer" title="Test Voice">
+    <!-- First-Tap Audio Unlock Banner (Ensures instant crystal-clear audio on iPad/Mobile Safari/Chrome) -->
+    <div id="audio-unlock-overlay" class="absolute inset-0 z-50 bg-[#073B4C]/80 backdrop-blur-sm flex items-center justify-center p-6 transition-opacity duration-300">
+      <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl border-4 border-[#FFD166] animate-pop">
+        <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-tr from-[#FFD166] to-[#FF9F1C] flex items-center justify-center text-5xl shadow-lg">
           🔊
+        </div>
+        <h1 class="font-display text-4xl font-bold text-[#073B4C] mb-2">
+          English Numbers Fun!
+        </h1>
+        <p class="text-xl font-bold text-[#118AB2] mb-1">Numbers 1 to 20</p>
+        <p class="text-slate-600 text-base mb-6">
+          Tap the big green button to turn on cheerful voices and musical chimes!
+        </p>
+        <button id="btn-start-game" class="btn-bubbly w-full py-4 px-6 rounded-2xl bg-[#06D6A0] hover:bg-[#05c391] text-white font-display text-2xl font-bold tracking-wide flex items-center justify-center gap-3 cursor-pointer">
+          <span>Let's Play!</span>
+          <span class="text-3xl">🚀</span>
         </button>
       </div>
     </div>
 
-    <!-- Navigation Mode Tabs -->
-    <nav class="grid grid-cols-3 gap-2 sm:gap-4 mt-3" role="tablist">
-      <button id="tab-learn" data-mode="learn" class="mode-tab btn-bubbly py-3 px-2 sm:px-5 rounded-2xl font-display text-base sm:text-xl font-bold flex items-center justify-center gap-2 bg-[#118AB2] text-white cursor-pointer">
-        <span class="text-xl sm:text-2xl">🎨</span>
-        <span>Learn 1–20</span>
-      </button>
-      <button id="tab-listen" data-mode="listen" class="mode-tab btn-bubbly py-3 px-2 sm:px-5 rounded-2xl font-display text-base sm:text-xl font-bold flex items-center justify-center gap-2 bg-white text-[#073B4C] cursor-pointer">
-        <span class="text-xl sm:text-2xl">🎧</span>
-        <span>Listen & Find</span>
-      </button>
-      <button id="tab-count" data-mode="count" class="mode-tab btn-bubbly py-3 px-2 sm:px-5 rounded-2xl font-display text-base sm:text-xl font-bold flex items-center justify-center gap-2 bg-white text-[#073B4C] cursor-pointer">
-        <span class="text-xl sm:text-2xl">🌟</span>
-        <span>Count Stars</span>
-      </button>
-    </nav>
-  </header>
+    <!-- Top Header & Parent Audio Controls -->
+    <header class="w-full px-6 pt-3.5 pb-1.5 shrink-0">
+      <div class="bg-white/95 backdrop-blur-md rounded-2xl px-4 py-2 shadow-md border-2 border-white flex items-center justify-between gap-3">
+        
+        <!-- Brand Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#FF6B6B] to-[#FFD166] flex items-center justify-center text-white font-display font-bold text-xl shadow-sm">
+            123
+          </div>
+          <div>
+            <h1 class="font-display text-2xl font-bold text-[#073B4C] leading-none">
+              English Numbers Fun!
+            </h1>
+            <p class="text-xs font-bold text-[#118AB2] mt-0.5">Learn & Play 1 – 20</p>
+          </div>
+        </div>
 
-  <!-- Main Interactive Game Stage -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-col">
+        <!-- Star Progress & Unlocked Badges Pill -->
+        <div class="flex items-center gap-3 bg-[#FFF8E7] px-4 py-1.5 rounded-xl border-2 border-[#FFD166]">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xl">⭐</span>
+            <span id="star-count" class="font-display text-2xl font-bold text-[#073B4C] leading-none">0</span>
+          </div>
+          <div class="h-5 w-0.5 bg-[#FFD166]"></div>
+          <div id="badge-tray" class="flex items-center gap-1.5 text-xl" title="Earn stars to unlock stickers!">
+            <span class="opacity-30 grayscale" data-req="3">🚀</span>
+            <span class="opacity-30 grayscale" data-req="6">🦄</span>
+            <span class="opacity-30 grayscale" data-req="10">🦖</span>
+            <span class="opacity-30 grayscale" data-req="15">🏆</span>
+          </div>
+        </div>
 
-    <!-- =========================================================
-         MODE 1: LEARN & EXPLORE (1–20)
-         ========================================================= -->
-    <section id="view-learn" class="flex-1 flex flex-col lg:flex-row gap-4">
-      
-      <!-- Spotlight Card (Left/Top) -->
-      <div class="lg:w-5/12 bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-4 border-[#FFD166] flex flex-col items-center justify-between text-center relative">
-        <div class="w-full flex items-center justify-between">
-          <span class="px-3 py-1 rounded-full bg-[#E0F4FF] text-[#118AB2] font-bold text-xs sm:text-sm">
-            Tap any number!
-          </span>
-          <button id="btn-spotlight-speak" class="btn-bubbly relative w-14 h-14 rounded-full bg-[#FFD166] text-[#073B4C] text-2xl flex items-center justify-center cursor-pointer" aria-label="Speak Number">
+        <!-- Audio & Voice Selector Controls -->
+        <div class="flex items-center gap-2">
+          <!-- Background Music Box Toggle -->
+          <button id="btn-bgm-toggle" class="btn-bubbly px-3 py-2 rounded-xl bg-[#E0F4FF] text-[#073B4C] font-bold text-sm flex items-center gap-1.5 cursor-pointer" title="Toggle Gentle Background Melody">
+            <span id="bgm-icon" class="text-base">🎵</span>
+            <span id="bgm-label">Music: Off</span>
+          </button>
+
+          <!-- Voice Picker Pill (For Parents/Teachers to switch voices) -->
+          <div class="relative flex items-center bg-[#E0F4FF] rounded-xl px-2.5 py-1.5 border border-[#118AB2]/20">
+            <span class="text-base mr-1">🗣️</span>
+            <select id="voice-select" aria-label="Select English Voice" class="bg-transparent text-sm font-bold text-[#073B4C] max-w-[175px] truncate focus:outline-none cursor-pointer">
+              <option value="">✨ Best English Voice</option>
+            </select>
+          </div>
+
+          <!-- Test Voice Button -->
+          <button id="btn-test-voice" class="btn-bubbly p-2 rounded-xl bg-[#FFD166] text-[#073B4C] font-bold text-base cursor-pointer" title="Test Voice">
             🔊
           </button>
         </div>
-
-        <!-- Big Number & English Word -->
-        <div id="spotlight-display" class="my-3 cursor-pointer" title="Tap to hear again!">
-          <div id="spotlight-num" class="font-display text-7xl sm:text-8xl font-bold text-[#FF6B6B] drop-shadow-sm leading-none">
-            1
-          </div>
-          <div id="spotlight-word" class="font-display text-3xl sm:text-4xl font-bold text-[#073B4C] tracking-wider uppercase mt-2">
-            ONE
-          </div>
-        </div>
-
-        <!-- Interactive Visual Counting Box -->
-        <div class="w-full bg-[#F4FBFF] rounded-2xl p-4 border-2 border-dashed border-[#118AB2]/30 min-h-[135px] flex flex-col items-center justify-center">
-          <div id="spotlight-icons" class="flex flex-wrap items-center justify-center gap-2 text-2xl sm:text-3xl">
-            <!-- Populated dynamically with cute items up to N -->
-          </div>
-          <p id="spotlight-caption" class="text-xs sm:text-sm font-bold text-[#118AB2] mt-2">
-            1 red apple!
-          </p>
-        </div>
-
-        <!-- Prev / Next Number Buttons for easy tablet/keyboard stepping -->
-        <div class="w-full grid grid-cols-2 gap-3 mt-4">
-          <button id="btn-prev-num" class="btn-bubbly py-3 px-4 rounded-2xl bg-[#E0F4FF] hover:bg-[#d0eeff] text-[#073B4C] font-display font-bold text-lg flex items-center justify-center gap-2 cursor-pointer">
-            <span>⬅️</span>
-            <span>Previous</span>
-          </button>
-          <button id="btn-next-num" class="btn-bubbly py-3 px-4 rounded-2xl bg-[#06D6A0] hover:bg-[#05c391] text-white font-display font-bold text-lg flex items-center justify-center gap-2 cursor-pointer">
-            <span>Next</span>
-            <span>➡️</span>
-          </button>
-        </div>
       </div>
 
-      <!-- 1–20 Number Grid (Right/Bottom) -->
-      <div class="lg:w-7/12 bg-white/80 rounded-3xl p-3 sm:p-5 shadow-md border-2 border-white flex flex-col justify-center">
-        <div id="number-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 sm:gap-3">
-          <!-- 20 Number Cards injected by JS -->
-        </div>
-      </div>
-    </section>
+      <!-- Navigation Mode Tabs -->
+      <nav class="grid grid-cols-3 gap-4 mt-2.5" role="tablist">
+        <button id="tab-learn" data-mode="learn" class="mode-tab btn-bubbly py-2.5 px-5 rounded-2xl font-display text-xl font-bold flex items-center justify-center gap-2.5 bg-[#118AB2] text-white cursor-pointer">
+          <span class="text-2xl">🎨</span>
+          <span>Learn 1–20</span>
+        </button>
+        <button id="tab-listen" data-mode="listen" class="mode-tab btn-bubbly py-2.5 px-5 rounded-2xl font-display text-xl font-bold flex items-center justify-center gap-2.5 bg-white text-[#073B4C] cursor-pointer">
+          <span class="text-2xl">🎧</span>
+          <span>Listen & Find</span>
+        </button>
+        <button id="tab-count" data-mode="count" class="mode-tab btn-bubbly py-2.5 px-5 rounded-2xl font-display text-xl font-bold flex items-center justify-center gap-2.5 bg-white text-[#073B4C] cursor-pointer">
+          <span class="text-2xl">🌟</span>
+          <span>Count Stars</span>
+        </button>
+      </nav>
+    </header>
 
-    <!-- =========================================================
-         MODE 2: LISTEN & FIND QUIZ
-         ========================================================= -->
-    <section id="view-listen" class="hidden flex-1 flex flex-col items-center justify-center">
-      <div class="w-full max-w-3xl bg-white rounded-3xl p-5 sm:p-8 shadow-xl border-4 border-[#118AB2] text-center">
+    <!-- Main Interactive Game Stage (Fills exact remaining height inside 1280x720) -->
+    <main class="flex-1 w-full px-6 py-2.5 flex flex-col min-h-0">
+
+      <!-- =========================================================
+           MODE 1: LEARN & EXPLORE (1–20)
+           ========================================================= -->
+      <section id="view-learn" class="flex-1 flex flex-row gap-4 min-h-0">
         
-        <div class="inline-block px-4 py-1.5 rounded-full bg-[#E0F4FF] text-[#118AB2] font-bold text-sm sm:text-base mb-3">
-          Listen carefully and tap the matching number!
+        <!-- 5x4 Number Grid (Left 7/12) -->
+        <div class="w-7/12 bg-white/85 rounded-3xl p-4 shadow-md border-2 border-white flex flex-col justify-center">
+          <div id="number-grid" class="grid grid-cols-5 grid-rows-4 gap-2.5 h-full">
+            <!-- 20 Number Cards injected by JS -->
+          </div>
         </div>
 
-        <!-- Big Replay Speaker Prompt -->
-        <div class="flex flex-col items-center justify-center my-3">
-          <button id="btn-listen-replay" class="btn-bubbly relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-[#FFD166] to-[#FF9F1C] text-[#073B4C] text-5xl flex items-center justify-center shadow-lg cursor-pointer" aria-label="Listen Again">
-            🔊
-          </button>
-          <p id="listen-prompt-text" class="font-display text-2xl sm:text-3xl font-bold text-[#073B4C] mt-4">
-            "Can you find number ... ?"
-          </p>
-          <button id="btn-listen-replay-pill" class="mt-2 px-4 py-1.5 rounded-full bg-[#FFF8E7] border-2 border-[#FFD166] text-sm font-bold text-[#073B4C] hover:bg-[#FFD166]/30 cursor-pointer">
-            🔄 Listen Again
-          </button>
+        <!-- Interactive Showcase Card (Right 5/12) -->
+        <div class="w-5/12 bg-white rounded-3xl p-5 shadow-lg border-4 border-[#FFD166] flex flex-col items-center justify-between text-center relative">
+          <div class="w-full flex items-center justify-between">
+            <span class="px-3.5 py-1 rounded-full bg-[#E0F4FF] text-[#118AB2] font-bold text-sm">
+              Tap any number!
+            </span>
+            <button id="btn-spotlight-speak" class="btn-bubbly relative w-12 h-12 rounded-full bg-[#FFD166] text-[#073B4C] text-2xl flex items-center justify-center cursor-pointer" aria-label="Speak Number">
+              🔊
+            </button>
+          </div>
+
+          <!-- Big Number & English Word -->
+          <div id="spotlight-display" class="cursor-pointer" title="Tap to hear again!">
+            <div id="spotlight-num" class="font-display text-8xl font-bold text-[#FF6B6B] drop-shadow-sm leading-none">
+              1
+            </div>
+            <div id="spotlight-word" class="font-display text-4xl font-bold text-[#073B4C] tracking-wider uppercase mt-1">
+              ONE
+            </div>
+          </div>
+
+          <!-- Interactive Visual Counting Box -->
+          <div class="w-full bg-[#F4FBFF] rounded-2xl p-3 border-2 border-dashed border-[#118AB2]/30 h-[155px] flex flex-col items-center justify-center">
+            <div id="spotlight-icons" class="flex flex-wrap items-center justify-center gap-1.5 text-3xl leading-none">
+              <!-- Populated dynamically with cute items up to N -->
+            </div>
+            <p id="spotlight-caption" class="text-sm font-bold text-[#118AB2] mt-2">
+              1 red apple!
+            </p>
+          </div>
+
+          <!-- Prev / Next Number Buttons for easy tablet/keyboard stepping -->
+          <div class="w-full grid grid-cols-2 gap-3">
+            <button id="btn-prev-num" class="btn-bubbly py-2.5 px-4 rounded-2xl bg-[#E0F4FF] hover:bg-[#d0eeff] text-[#073B4C] font-display font-bold text-lg flex items-center justify-center gap-2 cursor-pointer">
+              <span>⬅️</span>
+              <span>Previous</span>
+            </button>
+            <button id="btn-next-num" class="btn-bubbly py-2.5 px-4 rounded-2xl bg-[#06D6A0] hover:bg-[#05c391] text-white font-display font-bold text-lg flex items-center justify-center gap-2 cursor-pointer">
+              <span>Next</span>
+              <span>➡️</span>
+            </button>
+          </div>
         </div>
+      </section>
 
-        <!-- Encouraging Feedback Banner -->
-        <div id="listen-feedback" class="h-10 flex items-center justify-center font-display text-xl sm:text-2xl font-bold text-[#06D6A0] my-1">
-          <!-- Dynamic feedback -->
+      <!-- =========================================================
+           MODE 2: LISTEN & FIND QUIZ
+           ========================================================= -->
+      <section id="view-listen" class="hidden flex-1 flex flex-col items-center justify-center min-h-0">
+        <div class="w-full h-full bg-white rounded-3xl p-6 shadow-xl border-4 border-[#118AB2] flex flex-col items-center justify-between text-center">
+          
+          <!-- Top Prompt Row -->
+          <div class="w-full flex items-center justify-between gap-4 bg-[#F4FBFF] px-6 py-3 rounded-2xl border-2 border-[#E0F4FF]">
+            <div class="flex items-center gap-4">
+              <button id="btn-listen-replay" class="btn-bubbly relative w-16 h-16 rounded-full bg-gradient-to-tr from-[#FFD166] to-[#FF9F1C] text-[#073B4C] text-3xl flex items-center justify-center shadow-md cursor-pointer shrink-0" aria-label="Listen Again">
+                🔊
+              </button>
+              <div class="text-left">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[#118AB2]">Listen & Tap the Number</span>
+                <p id="listen-prompt-text" class="font-display text-3xl font-bold text-[#073B4C] leading-tight">
+                  Can you find number "One"?
+                </p>
+              </div>
+            </div>
+
+            <button id="btn-listen-replay-pill" class="btn-bubbly px-5 py-3 rounded-2xl bg-[#FFF8E7] border-2 border-[#FFD166] text-base font-display font-bold text-[#073B4C] hover:bg-[#FFD166]/30 cursor-pointer shrink-0">
+              🔄 Listen Again
+            </button>
+          </div>
+
+          <!-- Encouraging Feedback Banner -->
+          <div id="listen-feedback" class="h-8 flex items-center justify-center font-display text-2xl font-bold text-[#06D6A0]">
+            <!-- Dynamic feedback -->
+          </div>
+
+          <!-- Full 1-20 Interactive Number Grid for Listen & Find -->
+          <div id="listen-choices" class="w-full flex-1 grid grid-cols-5 grid-rows-4 gap-3">
+            <!-- Populated dynamically -->
+          </div>
         </div>
+      </section>
 
-        <!-- 4 Big Choice Cards -->
-        <div id="listen-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-3">
-          <!-- Populated dynamically -->
+      <!-- =========================================================
+           MODE 3: COUNT THE STARS
+           ========================================================= -->
+      <section id="view-count" class="hidden flex-1 flex flex-col items-center justify-center min-h-0">
+        <div class="w-full h-full bg-white rounded-3xl p-5 shadow-xl border-4 border-[#06D6A0] flex flex-col justify-between text-center">
+          
+          <div class="flex items-center justify-between gap-3">
+            <span class="px-4 py-1.5 rounded-full bg-[#E6FBF5] text-[#059669] font-bold text-sm">
+              Tap each star to count along! ✨
+            </span>
+            <h2 id="count-question-title" class="font-display text-3xl font-bold text-[#073B4C]">
+              How many stars do you see?
+            </h2>
+            <button id="btn-count-repeat" class="btn-bubbly px-4 py-2 rounded-2xl bg-[#FFD166] text-[#073B4C] font-bold text-sm flex items-center gap-1.5 cursor-pointer">
+              <span>🔊</span>
+              <span>Hear Question</span>
+            </button>
+          </div>
+
+          <!-- Interactive Star Stage -->
+          <div id="count-stars-box" class="bg-gradient-to-b from-[#073B4C] to-[#114B5F] rounded-3xl p-5 h-[245px] flex flex-wrap items-center justify-center gap-4 shadow-inner border-4 border-[#FFD166]/60">
+            <!-- Interactive tappable stars injected here -->
+          </div>
+
+          <!-- Live Tap Counter Helper & Feedback Row -->
+          <div class="flex items-center justify-center gap-6 h-8">
+            <div class="text-base font-bold text-[#118AB2] bg-[#E0F4FF] px-4 py-1 rounded-full">
+              Tapped count: <span id="tapped-star-counter" class="font-display text-xl text-[#FF6B6B]">0</span>
+            </div>
+            <div id="count-feedback" class="font-display text-2xl font-bold text-[#06D6A0]"></div>
+          </div>
+
+          <!-- Answer Choices -->
+          <div id="count-choices" class="grid grid-cols-4 gap-4">
+            <!-- Populated dynamically -->
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- =========================================================
-         MODE 3: COUNT THE STARS
-         ========================================================= -->
-    <section id="view-count" class="hidden flex-1 flex flex-col items-center justify-center">
-      <div class="w-full max-w-4xl bg-white rounded-3xl p-5 sm:p-7 shadow-xl border-4 border-[#06D6A0] text-center">
-        
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span class="px-4 py-1.5 rounded-full bg-[#E6FBF5] text-[#059669] font-bold text-sm sm:text-base">
-            Tap each star to count along! ✨
-          </span>
-          <button id="btn-count-repeat" class="btn-bubbly px-4 py-2 rounded-2xl bg-[#FFD166] text-[#073B4C] font-bold text-sm flex items-center gap-1.5 cursor-pointer">
-            <span>🔊</span>
-            <span>Hear Question</span>
-          </button>
-        </div>
+    </main>
 
-        <h2 id="count-question-title" class="font-display text-2xl sm:text-3xl font-bold text-[#073B4C] mb-3">
-          How many stars do you see?
-        </h2>
-
-        <!-- Interactive Star Stage -->
-        <div id="count-stars-box" class="bg-gradient-to-b from-[#073B4C] to-[#114B5F] rounded-3xl p-5 sm:p-7 min-h-[190px] sm:min-h-[220px] flex flex-wrap items-center justify-center gap-3 sm:gap-4 shadow-inner border-4 border-[#FFD166]/60">
-          <!-- Interactive tappable stars injected here -->
-        </div>
-
-        <!-- Live Tap Counter Helper -->
-        <div class="mt-2 text-sm sm:text-base font-bold text-[#118AB2]">
-          Tapped count: <span id="tapped-star-counter" class="font-display text-xl text-[#FF6B6B]">0</span>
-        </div>
-
-        <!-- Feedback Message -->
-        <div id="count-feedback" class="h-9 flex items-center justify-center font-display text-xl sm:text-2xl font-bold text-[#06D6A0] my-1"></div>
-
-        <!-- Answer Choices -->
-        <div id="count-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-2">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Subtle Footer Tip for Keyboard/Tablet -->
-  <footer class="w-full max-w-6xl mx-auto px-4 py-2 text-center text-xs sm:text-sm font-semibold text-[#073B4C]/60">
-    Tip: Tap any card on your tablet, or use keyboard Arrow keys & Spacebar to listen!
-  </footer>
+    <!-- Subtle Footer Tip inside 1280x720 Stage -->
+    <footer class="w-full px-6 pb-2.5 text-center text-xs font-bold text-[#073B4C]/60 shrink-0">
+      Tip: Tap any card on your tablet, or use keyboard Arrow keys, Numbers & Spacebar to listen!
+    </footer>
+  </div>
 
   <!-- =========================================================
        GAME ENGINE & HIGH-PRECISION HYBRID AUDIO SYSTEM
        ========================================================= -->
   <script>
     /**
-     * 1. NUMBER DATA DICTIONARY (1 to 20)
-     * Includes English spelling, kid-friendly visual object emoji, and labels.
-     */
-    const NUMBERS_DATA = [
-      { num: 1,  word: "One",       emoji: "🍎", singular: "red apple",       plural: "red apples",       color: "#FF6B6B" },
-      { num: 2,  word: "Two",       emoji: "🐶", singular: "happy puppy",     plural: "happy puppies",    color: "#FF9F1C" },
-      { num: 3,  word: "Three",     emoji: "🍌", singular: "yellow banana",   plural: "yellow bananas",   color: "#F4A261" },
-      { num: 4,  word: "Four",      emoji: "🚗", singular: "zooming car",     plural: "zooming cars",     color: "#2EC4B6" },
-      { num: 5,  word: "Five",      emoji: "⭐", singular: "shiny star",      plural: "shiny stars",      color: "#118AB2" },
-      { num: 6,  word: "Six",       emoji: "🍓", singular: "sweet strawberry",plural: "sweet strawberries",color: "#E63946" },
-      { num: 7,  word: "Seven",     emoji: "🌈", singular: "bright rainbow",  plural: "bright rainbows",  color: "#8338EC" },
-      { num: 8,  word: "Eight",     emoji: "🐙", singular: "cute octopus",    plural: "cute octopuses",   color: "#FF006E" },
-      { num: 9,  word: "Nine",      emoji: "🎈", singular: "party balloon",   plural: "party balloons",   color: "#3A86FF" },
-      { num: 10, word: "Ten",       emoji: "🦋", singular: "flutter butterfly",plural:"flutter butterflies",color: "#06D6A0" },
-      { num: 11, word: "Eleven",    emoji: "🚀", singular: "space rocket",    plural: "space rockets",    color: "#FF6B6B" },
-      { num: 12, word: "Twelve",    emoji: "🧁", singular: "yummy cupcake",   plural: "yummy cupcakes",   color: "#F72585" },
-      { num: 13, word: "Thirteen",  emoji: "🦖", singular: "friendly dino",   plural: "friendly dinos",   color: "#2A9D8F" },
-      { num: 14, word: "Fourteen",  emoji: "🍊", singular: "juicy orange",    plural: "juicy oranges",    color: "#FB8500" },
-      { num: 15, word: "Fifteen",   emoji: "🐠", singular: "ocean fish",      plural: "ocean fish",       color: "#0096C7" },
-      { num: 16, word: "Sixteen",   emoji: "🌸", singular: "pink flower",     plural: "pink flowers",     color: "#FF70A6" },
-      { num: 17, word: "Seventeen", emoji: "🐢", singular: "little turtle",   plural: "little turtles",   color: "#52B788" },
-      { num: 18, word: "Eighteen",  emoji: "🍦", singular: "ice cream cone",  plural: "ice cream cones",  color: "#9B5DE5" },
-      { num: 19, word: "Nineteen",  emoji: "🐝", singular: "buzzy bee",       plural: "buzzy bees",       color: "#E09F3E" },
-      { num: 20, word: "Twenty",    emoji: "💎", singular: "sparkling gem",   plural: "sparkling gems",   color: "#00BBF9" }
-    ];
-
-    const PRAISE_PHRASES = [
-      "Awesome job!",
-      "Yay! You did it!",
-      "Super star!",
-      "Wonderful! That is right!",
-      "Great job! Keep going!"
-    ];
-
-    /**
-     * 2. UPGRADED HYBRID AUDIO ENGINE (Web Speech API + Web Audio API Synthesizer)
-     * - Prevents mobile Safari/Chrome silence via first-touch unlock
-     * - Automatically scores and selects the warmest, highest-quality English voice
-     * - Synthesizes marimba ascending notes (1-20), celebration chimes, gentle boops, and optional music box loop
-     */
-    class KidAudioEngine {
-      constructor() {
-        this.ctx = null;
-        this.synth = window.speechSynthesis || null;
-        this.voices = [];
-        this.selectedVoice = null;
-        this.isUnlocked = false;
-        this.bgmPlaying = false;
-        this.bgmTimer = null;
-        this.bgmStep = 0;
-
-        // C-Major Pentatonic & Diatonic frequencies for pleasant marimba notes
-        this.scaleFreqs = [
-          261.63, 293.66, 329.63, 392.00, 440.00, // C4 D4 E4 G4 A4 (1-5)
-          523.25, 587.33, 659.25, 783.99, 880.00, // C5 D5 E5 G5 A5 (6-10)
-          523.25, 587.33, 659.25, 698.46, 783.99, // C5 D5 E5 F5 G5 (11-15)
-          880.00, 987.77, 1046.50, 1174.66, 1318.51 // A5 B5 C6 D6 E6 (16-20)
-        ];
-
-        if (this.synth) {
-          this.loadVoices();
-          if (typeof this.synth.onvoiceschanged !== "undefined") {
-            this.synth.onvoiceschanged = () => this.loadVoices();
-          }
-        }
-      }
-
-      /**
-       * Unlocks Web Audio & Speech Synthesis on first user tap (crucial for iPad/Android)
-       */
-      unlock() {
-        try {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            this.ctx = new AudioCtx();
-          }
-          if (this.ctx.state === "suspended") {
-            this.ctx.resume();
-          }
-          // Play silent buffer to unlock iOS audio hardware
-          const buffer = this.ctx.createBuffer(1, 1, 22050);
-          const source = this.ctx.createBufferSource();
-          source.buffer = buffer;
-          source.connect(this.ctx.destination);
-          source.start(0);
-
-          this.loadVoices();
-          this.isUnlocked = true;
-        } catch (err) {
-          console.warn("Audio unlock notice:", err);
-        }
-      }
-
-      /**
-       * Ranks available device voices so natural/enhanced English voices are chosen automatically
-       */
-      loadVoices() {
-        if (!this.synth) return;
-        const allVoices = this.synth.getVoices();
-        if (!allVoices || allVoices.length === 0) return;
-
-        // Filter English voices
-        const enVoices = allVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
-        this.voices = enVoices.length > 0 ? enVoices : allVoices;
-
-        // Score voices for natural, warm child-friendly clarity
-        const scoreVoice = (v) => {
-          const name = v.name.toLowerCase();
-          let score = 0;
-          if (v.lang === "en-US") score += 25;
-          else if (v.lang === "en-GB" || v.lang === "en-AU") score += 18;
-          if (name.includes("natural") || name.includes("neural") || name.includes("enhanced") || name.includes("premium")) score += 45;
-          if (name.includes("google us english")) score += 40;
-          if (name.includes("samantha") || name.includes("ava") || name.includes("allison") || name.includes("karen") || name.includes("aria") || name.includes("jenny")) score += 35;
-          if (name.includes("female") || name.includes("woman")) score += 15;
-          if (name.includes("espeak") || name.includes("compact")) score -= 30;
-          return score;
-        };
-
-        this.voices.sort((a, b) => scoreVoice(b) - scoreVoice(a));
-
-        // Populate parent voice selector dropdown
-        const selectEl = document.getElementById("voice-select");
-        if (selectEl) {
-          const prevVal = selectEl.value;
-          selectEl.innerHTML = `<option value="">✨ Best English Voice</option>`;
-          this.voices.forEach((voice, idx) => {
-            const opt = document.createElement("option");
-            opt.value = voice.name;
-            opt.textContent = `${voice.name.replace(/Microsoft |Google |Apple /g, "")} (${voice.lang})`;
-            selectEl.appendChild(opt);
-          });
-          if (prevVal) selectEl.value = prevVal;
-        }
-
-        if (!this.selectedVoice && this.voices.length > 0) {
-          this.selectedVoice = this.voices[0];
-        }
-      }
-
-      setVoiceByName(name) {
-        if (!name) {
-          this.selectedVoice = this.voices[0] || null;
-          return;
-        }
-        const found = this.voices.find(v => v.name === name);
-        if (found) this.selectedVoice = found;
-      }
-
-      /**
-       * Speaks English text clearly with warm kid-friendly pitch & rate
-       */
-      speak(text, { rate = 0.88, pitch = 1.08, onStart = null, onEnd = null } = {}) {
-        if (!this.synth) return;
-        try {
-          // Cancel ongoing speech cleanly so rapid taps never queue or clip
-          this.synth.cancel();
-
-          const utter = new SpeechSynthesisUtterance(text);
-          if (this.selectedVoice) {
-            utter.voice = this.selectedVoice;
-          }
-          utter.lang = (this.selectedVoice && this.selectedVoice.lang) || "en-US";
-          utter.rate = rate;   // Slightly slower (0.88) for clear toddler/kid comprehension
-          utter.pitch = pitch; // Slightly warmer, cheerful tone
-          utter.volume = 1.0;
-
-          utter.onstart = () => { if (onStart) onStart(); };
-          utter.onend = () => { if (onEnd) onEnd(); };
-          utter.onerror = () => { if (onEnd) onEnd(); };
-
-          // Tiny timeout helps Chrome/Safari avoid cutting off the first syllable after cancel()
-          setTimeout(() => {
-            this.synth.speak(utter);
-          }, 35);
-        } catch (e) {
-          console.warn("Speech error:", e);
-        }
-      }
-
-      /**
-       * Plays a warm wooden Marimba tone mapped to numbers 1–20
-       */
-      playMarimbaNote(number1To20 = 1) {
-        if (!this.ctx) this.unlock();
-        if (!this.ctx) return;
-
-        const now = this.ctx.currentTime;
-        const idx = Math.max(0, Math.min(19, number1To20 - 1));
-        const freq = this.scaleFreqs[idx];
-
-        // Fundamental + harmonic overtone for rich marimba timbre
-        const osc1 = this.ctx.createOscillator();
-        const osc2 = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc1.type = "sine";
-        osc1.frequency.setValueAtTime(freq, now);
-
-        osc2.type = "triangle";
-        osc2.frequency.setValueAtTime(freq * 2, now);
-
-        const overtoneGain = this.ctx.createGain();
-        overtoneGain.gain.setValueAtTime(0.18, now);
-        overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.32, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-
-        osc1.connect(gain);
-        osc2.connect(overtoneGain);
-        overtoneGain.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + 0.48);
-        osc2.stop(now + 0.48);
-      }
-
-      /**
-       * Plays a sparkling ascending arpeggio chime for correct answers
-       */
-      playSuccessChime() {
-        if (!this.ctx) this.unlock();
-        if (!this.ctx) return;
-
-        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 - E5 - G5 - C6
-        const now = this.ctx.currentTime;
-
-        notes.forEach((freq, i) => {
-          const start = now + i * 0.085;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, start);
-
-          gain.gain.setValueAtTime(0.001, start);
-          gain.gain.linearRampToValueAtTime(0.28, start + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
-
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-
-          osc.start(start);
-          osc.stop(start + 0.45);
-        });
-      }
-
-      /**
-       * Plays a soft, friendly marimba double-boop for gentle encouragement on wrong choice
-       */
-      playGentleBoop() {
-        if (!this.ctx) this.unlock();
-        if (!this.ctx) return;
-
-        const now = this.ctx.currentTime;
-        [330, 261.63].forEach((freq, i) => {
-          const start = now + i * 0.14;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, start);
-
-          gain.gain.setValueAtTime(0.001, start);
-          gain.gain.linearRampToValueAtTime(0.2, start + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
-
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-
-          osc.start(start);
-          osc.stop(start + 0.25);
-        });
-      }
-
-      /**
-       * Toggles a soft, lullaby-like background music box melody
-       */
-      toggleBGM() {
-        if (!this.ctx) this.unlock();
-        this.bgmPlaying = !this.bgmPlaying;
-
-        if (this.bgmPlaying) {
-          // Gentle Twinkle-inspired pentatonic music box pattern
-          const melody = [
-            261.63, 261.63, 392.00, 392.00, 440.00, 440.00, 392.00, 0,
-            349.23, 349.23, 329.63, 329.63, 293.66, 293.66, 261.63, 0
-          ];
-          this.bgmStep = 0;
-          this.bgmTimer = setInterval(() => {
-            if (!this.bgmPlaying || !this.ctx) return;
-            const freq = melody[this.bgmStep % melody.length];
-            this.bgmStep++;
-            if (freq > 0) {
-              const now = this.ctx.currentTime;
-              const osc = this.ctx.createOscillator();
-              const gain = this.ctx.createGain();
-              osc.type = "sine";
-              osc.frequency.setValueAtTime(freq, now);
-              gain.gain.setValueAtTime(0.001, now);
-              gain.gain.linearRampToValueAtTime(0.045, now + 0.03); // Very soft so voice stands out
-              gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
-              osc.connect(gain);
-              gain.connect(this.ctx.destination);
-              osc.start(now);
-              osc.stop(now + 0.48);
-            }
-          }, 520);
-        } else {
-          clearInterval(this.bgmTimer);
-        }
-        return this.bgmPlaying;
-      }
-    }
-
-    /**
-     * 3. CELEBRATION CONFETTI SYSTEM (Canvas)
+     * 3. CELEBRATION CONFETTI SYSTEM (1280x720 Logical Canvas)
      */
     const confettiCanvas = document.getElementById("confetti-canvas");
     const cCtx = confettiCanvas.getContext("2d");
     let confettiParticles = [];
 
-    function resizeConfetti() {
-      confettiCanvas.width = window.innerWidth;
-      confettiCanvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resizeConfetti);
-    resizeConfetti();
-
     function launchConfetti() {
       const colors = ["#FF6B6B", "#FFD166", "#06D6A0", "#118AB2", "#9B5DE5", "#FF9F1C"];
-      for (let i = 0; i < 65; i++) {
+      for (let i = 0; i < 75; i++) {
         confettiParticles.push({
-          x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
-          y: confettiCanvas.height * 0.45,
-          vx: (Math.random() - 0.5) * 14,
-          vy: (Math.random() - 1.2) * 14,
-          size: 7 + Math.random() * 7,
+          x: 1280 * (0.2 + Math.random() * 0.6),
+          y: 720 * 0.45,
+          vx: (Math.random() - 0.5) * 15,
+          vy: (Math.random() - 1.2) * 15,
+          size: 8 + Math.random() * 7,
           color: colors[Math.floor(Math.random() * colors.length)],
           rot: Math.random() * 360,
           vRot: (Math.random() - 0.5) * 12,
@@ -719,7 +414,7 @@
     }
 
     function animateConfetti() {
-      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      cCtx.clearRect(0, 0, 1280, 720);
       confettiParticles.forEach((p) => {
         p.x += p.vx;
         p.y += p.vy;
@@ -737,6 +432,39 @@
       });
       confettiParticles = confettiParticles.filter(p => p.alpha > 0);
       requestAnimationFrame(animateConfetti);
+    }
+
+    /**
+     * 3B. STRICT 16:9 AUTO-SCALING STAGE ENGINE (1280x720)
+     * Guarantees zero scrolling and exact 1-page fit on tablets, iPads, and desktops
+     */
+    let portraitHintDismissed = false;
+
+    function updateStageScale() {
+      const stage = document.getElementById("app-stage");
+      const portraitHint = document.getElementById("portrait-hint");
+      if (!stage) return;
+
+      const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+
+      const scale = Math.min(vw / 1280, vh / 720);
+      stage.style.transform = `scale(${scale})`;
+
+      // Show gentle dismissible hint if tablet is held in portrait orientation
+      if (portraitHint) {
+        if (vh > vw && !portraitHintDismissed) {
+          portraitHint.classList.remove("hidden");
+        } else {
+          portraitHint.classList.add("hidden");
+        }
+      }
+    }
+
+    window.addEventListener("resize", updateStageScale);
+    window.addEventListener("orientationchange", updateStageScale);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", updateStageScale);
     }
 
     /**
@@ -784,17 +512,17 @@
     }
 
     /**
-     * Builds the 1–20 Interactive Grid in Learn Mode
+     * Builds the 1–20 Interactive Grid in Learn Mode (5x4)
      */
     function initLearnGrid() {
       elNumberGrid.innerHTML = "";
       NUMBERS_DATA.forEach(item => {
         const btn = document.createElement("button");
         btn.id = `grid-card-${item.num}`;
-        btn.className = "btn-bubbly rounded-2xl p-2.5 sm:p-3.5 bg-white border-2 border-slate-100 flex flex-col items-center justify-center cursor-pointer transition-colors";
+        btn.className = "btn-bubbly rounded-2xl p-2 bg-white border-2 border-slate-100 flex flex-col items-center justify-center cursor-pointer transition-colors";
         btn.innerHTML = `
-          <span class="font-display text-2xl sm:text-3xl font-bold" style="color: ${item.color}">${item.num}</span>
-          <span class="text-xs sm:text-sm font-extrabold text-[#073B4C] tracking-tight mt-0.5">${item.word}</span>
+          <span class="font-display text-4xl font-bold leading-none" style="color: ${item.color}">${item.num}</span>
+          <span class="text-xs font-extrabold text-[#073B4C] tracking-tight mt-1">${item.word}</span>
         `;
         btn.addEventListener("click", () => selectLearnNumber(item.num, true));
         elNumberGrid.appendChild(btn);
@@ -855,7 +583,7 @@
     }
 
     /**
-     * MODE 2: LISTEN & FIND QUIZ ROUND GENERATOR
+     * MODE 2: LISTEN & FIND QUIZ ROUND GENERATOR (Interactive 1-20 Grid)
      */
     function startListenRound() {
       state.listenLocked = false;
@@ -867,27 +595,19 @@
       state.listenTarget = target;
       const targetData = NUMBERS_DATA[target - 1];
 
-      // Build 3 unique distractors + target
-      const choices = new Set([target]);
-      while (choices.size < 4) {
-        choices.add(Math.floor(Math.random() * 20) + 1);
-      }
-      const shuffled = Array.from(choices).sort(() => Math.random() - 0.5);
-
       const promptTextEl = document.getElementById("listen-prompt-text");
       promptTextEl.textContent = `Can you find number "${targetData.word}"?`;
 
       const choicesBox = document.getElementById("listen-choices");
       choicesBox.innerHTML = "";
 
-      shuffled.forEach(num => {
-        const item = NUMBERS_DATA[num - 1];
+      NUMBERS_DATA.forEach(item => {
         const btn = document.createElement("button");
-        btn.className = "btn-bubbly rounded-3xl py-6 px-4 bg-[#F4FBFF] hover:bg-[#E0F4FF] border-4 border-[#118AB2]/25 flex flex-col items-center justify-center cursor-pointer";
+        btn.className = "btn-bubbly rounded-2xl bg-[#F4FBFF] hover:bg-[#E0F4FF] border-2 border-[#118AB2]/25 flex items-center justify-center cursor-pointer";
         btn.innerHTML = `
-          <span class="font-display text-5xl sm:text-6xl font-bold" style="color: ${item.color}">${item.num}</span>
+          <span class="font-display text-4xl font-bold" style="color: ${item.color}">${item.num}</span>
         `;
-        btn.addEventListener("click", () => handleListenChoice(num, btn));
+        btn.addEventListener("click", () => handleListenChoice(item.num, btn));
         choicesBox.appendChild(btn);
       });
 
@@ -1000,10 +720,10 @@
       shuffled.forEach(num => {
         const item = NUMBERS_DATA[num - 1];
         const btn = document.createElement("button");
-        btn.className = "btn-bubbly rounded-3xl py-4 px-3 bg-[#FFF8E7] hover:bg-[#FFD166]/30 border-4 border-[#FFD166] flex flex-col items-center justify-center cursor-pointer";
+        btn.className = "btn-bubbly rounded-2xl py-3 px-3 bg-[#FFF8E7] hover:bg-[#FFD166]/30 border-4 border-[#FFD166] flex flex-col items-center justify-center cursor-pointer";
         btn.innerHTML = `
-          <span class="font-display text-4xl sm:text-5xl font-bold" style="color: ${item.color}">${item.num}</span>
-          <span class="text-xs sm:text-sm font-extrabold text-[#073B4C] mt-0.5">${item.word}</span>
+          <span class="font-display text-4xl font-bold leading-none" style="color: ${item.color}">${item.num}</span>
+          <span class="text-sm font-extrabold text-[#073B4C] mt-1">${item.word}</span>
         `;
         btn.addEventListener("click", () => handleCountChoice(num, btn));
         choicesBox.appendChild(btn);
@@ -1082,9 +802,19 @@
 
     // Initialize Application on Window Load
     window.addEventListener("load", () => {
+      updateStageScale();
       initLearnGrid();
       selectLearnNumber(1, false);
       animateConfetti();
+
+      // Dismissible Portrait Orientation Hint
+      const btnDismissPortrait = document.getElementById("btn-dismiss-portrait");
+      if (btnDismissPortrait) {
+        btnDismissPortrait.addEventListener("click", () => {
+          portraitHintDismissed = true;
+          document.getElementById("portrait-hint").classList.add("hidden");
+        });
+      }
 
       // First-Tap Unlock Overlay
       const overlay = document.getElementById("audio-unlock-overlay");
