@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title>Belajar Membaca Ceria - 16:9 Widescreen</title>
     <style>
         /* ===================================================================== */
@@ -1415,10 +1416,34 @@
                                 }
                             };
 
+                            // Beberapa browser (mis. Mi Browser) punya daftar suara
+                            // tetapi tidak benar-benar mengeluarkan bunyi. Kalau suara
+                            // tidak mulai dalam 1,2 detik, pindah permanen ke suara audio.
+                            let started = false;
+                            const switchToAudioVoice = () => {
+                                if (started || settled || currentToken !== speechToken) return;
+                                settled = true;
+                                clearTimeout(endFallbackTimer);
+                                try { window.speechSynthesis.cancel(); } catch (e) {}
+                                lockedEngine = 'html5tts';
+                                lockedIndoFemaleVoice = null;
+                                updateVoiceProfileBadge('Suara: Wanita Indonesia (id-ID)');
+                                speakIndonesian(text, options);
+                            };
+
+                            utterance.onstart = () => { started = true; };
                             utterance.onend = finishUtterance;
-                            utterance.onerror = finishUtterance;
+                            utterance.onerror = (ev) => {
+                                const err = ev && ev.error;
+                                if (!started && err !== 'interrupted' && err !== 'canceled') {
+                                    switchToAudioVoice();
+                                } else {
+                                    finishUtterance();
+                                }
+                            };
 
                             endFallbackTimer = setTimeout(finishUtterance, 2400);
+                            setTimeout(switchToAudioVoice, 1200);
 
                             window.speechSynthesis.speak(utterance);
                         }, 45);

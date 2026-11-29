@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="no-referrer" />
   <title>English Numbers Fun! (1–20)</title>
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -454,7 +455,17 @@
           1046.50, 1174.66, 1318.51, 1396.91, 1567.98, 1760.00
         ];
 
+        // Cadangan suara: dipakai bila browser tidak punya suara bawaan
+        // atau suaranya tidak keluar (mis. Mi Browser)
+        this.useAudioTts = !("speechSynthesis" in window);
+        this.ttsAudio = null;
+        this.speakToken = 0;
+
         this.initSpeechVoices();
+
+        setTimeout(() => {
+          if (!this.voices.length) this.useAudioTts = true;
+        }, 1500);
       }
 
       initSpeechVoices() {
@@ -612,11 +623,15 @@
 
       speak(text, options = {}) {
         const { rate = 0.92, pitch = 1.12, onStart, onEnd } = options;
+        const token = ++this.speakToken;
+        this.stopAudioTts();
+
+        if (this.useAudioTts) {
+          this.speakWithAudio(text, rate, onStart, onEnd);
+          return;
+        }
+
         try {
-          if (!("speechSynthesis" in window)) {
-            if (onEnd) onEnd();
-            return;
-          }
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = "en-US";
@@ -625,10 +640,71 @@
           if (this.selectedVoice) {
             utter.voice = this.selectedVoice;
           }
-          utter.onstart = () => { if (onStart) onStart(); };
-          utter.onend = () => { if (onEnd) onEnd(); };
-          utter.onerror = () => { if (onEnd) onEnd(); };
+
+          let started = false;
+          let done = false;
+          let startCheck = null;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(startCheck);
+            if (onEnd) onEnd();
+          };
+          // Suara bawaan tidak mulai bicara: pindah ke suara audio
+          const fallback = () => {
+            if (done || started) return;
+            if (token !== this.speakToken) { finish(); return; }
+            done = true;
+            clearTimeout(startCheck);
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            this.useAudioTts = true;
+            this.speakWithAudio(text, rate, onStart, onEnd);
+          };
+
+          utter.onstart = () => { started = true; if (onStart) onStart(); };
+          utter.onend = finish;
+          utter.onerror = (ev) => {
+            const err = ev && ev.error;
+            if (!started && err !== "interrupted" && err !== "canceled") fallback();
+            else finish();
+          };
+
+          startCheck = setTimeout(fallback, 1200);
           window.speechSynthesis.speak(utter);
+        } catch (err) {
+          this.useAudioTts = true;
+          this.speakWithAudio(text, rate, onStart, onEnd);
+        }
+      }
+
+      stopAudioTts() {
+        if (this.ttsAudio) {
+          try { this.ttsAudio.pause(); } catch (e) {}
+          this.ttsAudio = null;
+        }
+      }
+
+      speakWithAudio(text, rate, onStart, onEnd) {
+        try {
+          const url = "https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=" +
+            encodeURIComponent(String(text || "").slice(0, 190));
+          const a = new Audio(url);
+          this.ttsAudio = a;
+          a.playbackRate = Math.min(Math.max(rate, 0.85), 1.1);
+
+          let begun = false;
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            if (onEnd) onEnd();
+          };
+          a.onplaying = () => { if (!begun) { begun = true; if (onStart) onStart(); } };
+          a.onended = finish;
+          a.onerror = finish;
+          a.onpause = () => { if (this.ttsAudio !== a) finish(); };
+          const p = a.play();
+          if (p && typeof p.catch === "function") p.catch(finish);
         } catch (err) {
           if (onEnd) onEnd();
         }
