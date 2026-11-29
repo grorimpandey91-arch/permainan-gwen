@@ -216,16 +216,32 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: #ffffff;
+      /* Latar sama dengan menu, jadi tidak ada layar putih saat permainan dimuat */
+      background: linear-gradient(135deg, #bae6fd 0%, #fef08a 50%, #fbcfe8 100%);
       display: none;
     }
     #gameLayer.open { display: block; }
-    #gameFrame {
+    .game-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+    .game-frame {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       border: 0;
       display: block;
+      opacity: 0;
+      transition: opacity 0.2s ease;
     }
+    .game-frame.ready { opacity: 1; }
     #homeBtn {
       position: absolute;
       top: 10px;
@@ -291,7 +307,7 @@
 
   <div id="gameLayer" aria-hidden="true">
     <button id="homeBtn" type="button" aria-label="Kembali ke menu">🏠</button>
-    <iframe id="gameFrame" title="Permainan" allow="autoplay; fullscreen"></iframe>
+    <div class="game-loading">🎈 Memuat permainan…</div>
   </div>
 
   <script>
@@ -369,11 +385,35 @@
     document.addEventListener('pointerdown', goFullscreen);
 
     const gameLayer = document.getElementById('gameLayer');
-    const gameFrame = document.getElementById('gameFrame');
     const homeBtn = document.getElementById('homeBtn');
+    let gameFrame = null;
+
+    // Iframe dibuat baru setiap kali permainan dibuka dan dibuang saat ditutup.
+    // Dengan begitu riwayat tombol Kembali tidak menumpuk halaman kosong.
+    function removeFrame() {
+      if (gameFrame) {
+        gameFrame.remove();
+        gameFrame = null;
+      }
+    }
 
     function openGame(url) {
-      gameFrame.src = url;
+      removeFrame();
+      const frame = document.createElement('iframe');
+      frame.className = 'game-frame';
+      frame.title = 'Permainan';
+      frame.allow = 'autoplay; fullscreen';
+      frame.addEventListener('load', () => {
+        frame.classList.add('ready');
+        // Sentuhan di dalam permainan juga bisa mengaktifkan layar penuh lagi
+        try {
+          frame.contentDocument.addEventListener('pointerdown', goFullscreen);
+        } catch (err) { /* abaikan */ }
+      });
+      frame.src = url;
+      gameLayer.appendChild(frame);
+      gameFrame = frame;
+
       gameLayer.classList.add('open');
       gameLayer.setAttribute('aria-hidden', 'false');
       history.pushState({ game: url }, '');
@@ -382,7 +422,12 @@
     function closeGame() {
       gameLayer.classList.remove('open');
       gameLayer.setAttribute('aria-hidden', 'true');
-      gameFrame.src = 'about:blank';
+      removeFrame();
+    }
+
+    // Kalau browser memulihkan halaman dengan status permainan lama, bersihkan
+    if (history.state && history.state.game) {
+      history.replaceState(null, '');
     }
 
     document.querySelectorAll('.card').forEach((card) => {
@@ -390,14 +435,6 @@
         e.preventDefault();
         openGame(card.getAttribute('href'));
       });
-    });
-
-    // Sentuhan di dalam permainan juga bisa mengaktifkan layar penuh lagi
-    // (misalnya setelah anak menekan tombol Kembali sekali)
-    gameFrame.addEventListener('load', () => {
-      try {
-        gameFrame.contentDocument.addEventListener('pointerdown', goFullscreen);
-      } catch (err) { /* abaikan */ }
     });
 
     // Tombol 🏠 dan tombol Kembali Android sama-sama menutup permainan
