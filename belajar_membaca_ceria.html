@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Membaca Ceria - 16:9 Widescreen</title>
+    <style>
+        /* ===================================================================== */
+        /* 1. RESET & VARIABEL DESAIN RAMAH ANAK (100% SELF-CONTAINED CSS)       */
+        /* ===================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --font-display: 'Fredoka', 'Nunito', 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', system-ui, sans-serif;
+            --font-body: 'Nunito', 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            max-height: 100vh;
+            overflow: hidden;
+            font-family: var(--font-body);
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1, h2, h3, h4, .font-kid {
+            font-family: var(--font-display);
+        }
+
+        /* ===================================================================== */
+        /* 2. PANGGUNG UTAMA 16:9 PRESISI TANPA SCROLL VERTIKAL                  */
+        /* ===================================================================== */
+        #stage16x9 {
+            width: min(100vw, calc(100vh * (16 / 9)));
+            height: min(100vh, calc(100vw * (9 / 16)));
+            max-width: 100vw;
+            max-height: 100vh;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(135deg, #FEF9C3 0%, #E0F2FE 50%, #FCE7F3 100%);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.4vh 1.3vw;
+            gap: 1.3vh;
+            border-radius: 20px;
+            border: 4px solid rgba(255, 255, 255, 0.85);
+        }
+
+        @media (max-width: 1280px) {
+            #stage16x9 {
+                border-radius: 0;
+                border: none;
+            }
+        }
+
+        /* ===================================================================== */
+        /* 3. KOMPONEN TOMBOL MAINAN 3D & ANIMASI                                */
+        /* ===================================================================== */
+        .toy-btn {
+            cursor: pointer;
+            font-family: var(--font-display);
+            font-weight: 800;
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+            box-shadow: 0 0.45vh 0 rgba(0, 0, 0, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .toy-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .toy-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        .toy-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .toy-btn > *, [data-action] > * {
+            pointer-events: none;
+        }
+
+        @keyframes popBounce {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.12) rotate(-2deg); }
+            70% { transform: scale(0.96) rotate(2deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .animate-pop {
+            animation: popBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        .animate-float {
+            animation: floatSlow 2.6s ease-in-out infinite;
+        }
+
+        /* ===================================================================== */
+        /* 4. HEADER ATAS RINGKAS (11% TINGGI)                                   */
+        /* ===================================================================== */
+        .app-header {
+            height: 11%;
+            min-height: 46px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 18px;
+            border: 3px solid #7dd3fc;
+            padding: 0.5vh 1vw;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6vw;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.12);
+            flex-shrink: 0;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 0.55vw;
+            flex-shrink: 0;
+        }
+
+        .brand-icon {
+            width: 4.6vh;
+            height: 4.6vh;
+            background: #fbbf24;
+            border: 2px solid #d97706;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.6vh;
+            box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.12);
+        }
+
+        .brand-title {
+            font-size: 2.1vh;
+            font-weight: 800;
+            color: #0284c7;
+            line-height: 1.05;
+        }
+
+        .voice-profile-badge {
+            font-size: 1.2vh;
+            font-weight: 800;
+            color: #0369a1;
+            background: #e0f2fe;
+            border: 1px solid #7dd3fc;
+            border-radius: 8px;
+            padding: 0.12vh 0.45vw;
+            margin-top: 0.2vh;
+            display: inline-block;
+        }
+
+        .nav-tabs {
+            display: flex;
+            align-items: center;
+            gap: 0.45vw;
+            height: 100%;
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            height: 92%;
+            padding: 0 0.85vw;
+            border-radius: 14px;
+            font-size: 1.65vh;
+            gap: 0.35vw;
+            border: 3px solid #e2e8f0;
+            background: #ffffff;
+            color: #475569;
+        }
+
+        .tab-btn.active-sky {
+            background: #0ea5e9;
+            color: #ffffff;
+            border-color: #0369a1;
+        }
+
+        .tab-btn.active-purple {
+            background: #9333ea;
+            color: #ffffff;
+            border-color: #6b21a8;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.4vw;
+            height: 100%;
+        }
+
+        .speaking-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.35vw;
+            height: 90%;
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            color: #475569;
+            padding: 0 0.65vw;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 1.4vh;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .speaking-pill.active {
+            background: #d1fae5;
+            border-color: #34d399;
+            color: #065f46;
+        }
+
+        .wave-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 1.6vh;
+        }
+
+        @keyframes waveMove {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+
+        .wave-bar {
+            width: 3px;
+            height: 5px;
+            background: #94a3b8;
+            border-radius: 3px;
+        }
+
+        .speaking-pill.active .wave-bar {
+            background: #10b981;
+            animation: waveMove 0.48s ease-in-out infinite;
+        }
+        .speaking-pill.active .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+        .speaking-pill.active .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+        .speaking-pill.active .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+
+        .ctrl-btn {
+            height: 90%;
+            padding: 0 0.6vw;
+            border-radius: 12px;
+            font-size: 1.42vh;
+            gap: 0.25vw;
+            white-space: nowrap;
+        }
+
+        .btn-test-vowel {
+            background: #fce7f3;
+            border: 2px solid #f472b6;
+            color: #be185d;
+        }
+
+        .btn-test-alpha {
+            background: #e0e7ff;
+            border: 2px solid #818cf8;
+            color: #3730a3;
+        }
+
+        .btn-mute {
+            background: #fef3c7;
+            border: 2px solid #fbbf24;
+            color: #92400e;
+        }
+
+        .btn-mute.muted {
+            background: #fee2e2;
+            border-color: #f87171;
+            color: #991b1b;
+        }
+
+        /* ===================================================================== */
+        /* 5. AREA UTAMA & MODE 1: RAKIT SUKU KATA (3 KOLOM HORIZONTAL)          */
+        /* ===================================================================== */
+        .main-workspace {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #mode1Section {
+            height: 100%;
+            display: grid;
+            grid-template-columns: 44fr 15fr 41fr;
+            gap: 1.1vw;
+            min-height: 0;
+        }
+
+        .panel-card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 22px;
+            padding: 1.4vh 1.1vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            min-height: 0;
+        }
+
+        .panel-sky { border: 4px solid #7dd3fc; }
+        .panel-pink { border: 4px solid #f9a8d4; }
+        .panel-amber { border: 4px solid #fcd34d; }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1vh;
+            flex-shrink: 0;
+        }
+
+        .panel-title {
+            font-size: 2.05vh;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.45vw;
+        }
+
+        .badge-pill {
+            font-size: 1.35vh;
+            font-weight: 800;
+            padding: 0.3vh 0.75vw;
+            border-radius: 999px;
+        }
+
+        /* Grid 21 Huruf Konsonan (7 Kolom x 3 Baris) */
+        #consonantGrid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 0.85vh 0.55vw;
+            min-height: 0;
+        }
+
+        .letter-btn {
+            border-radius: 16px;
+            border-width: 3px;
+            border-style: solid;
+            font-size: 3.35vh;
+            width: 100%;
+            height: 100%;
+        }
+
+        .cons-c0 { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+        .cons-c1 { background: #e0e7ff; border-color: #a5b4fc; color: #3730a3; }
+        .cons-c2 { background: #ccfbf1; border-color: #5eead4; color: #0f766e; }
+        .cons-active {
+            background: #0ea5e9 !important;
+            border-color: #0369a1 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 0 4px #bae6fd, 0 0.45vh 0 #0369a1 !important;
+        }
+
+        /* Grid 5 Huruf Vokal (1 Kolom x 5 Baris) */
+        #vowelGrid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: repeat(5, 1fr);
+            gap: 0.9vh;
+            min-height: 0;
+        }
+
+        .vowel-btn {
+            border-radius: 16px;
+            border-width: 3px;
+            border-style: solid;
+            font-size: 3.55vh;
+            width: 100%;
+            height: 100%;
+        }
+
+        .vow-0 { background: #ffe4e6; border-color: #fda4af; color: #be123c; }
+        .vow-1 { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+        .vow-2 { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
+        .vow-3 { background: #f3e8ff; border-color: #d8b4fe; color: #7e22ce; }
+        .vow-4 { background: #ffedd5; border-color: #fdba74; color: #c2410c; }
+        .vow-active {
+            background: #ec4899 !important;
+            border-color: #be185d !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 0 4px #fbcfe8, 0 0.45vh 0 #be185d !important;
+        }
+
+        /* Panel Kanan Mode 1: Hasil Kombinasi (Tanpa kotak contoh kata) */
+        .combo-formula {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.1vw;
+            margin-top: 0.5vh;
+        }
+
+        .slot-box {
+            width: 11.5vh;
+            height: 11.5vh;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .slot-cons {
+            background: #e0f2fe;
+            border: 4px dashed #38bdf8;
+            color: #0284c7;
+        }
+
+        .slot-cons.filled {
+            background: #bae6fd;
+            border-style: solid;
+            border-color: #0284c7;
+        }
+
+        .slot-vow {
+            background: #fce7f3;
+            border: 4px dashed #f472b6;
+            color: #db2777;
+        }
+
+        .slot-vow.filled {
+            background: #fbcfe8;
+            border-style: solid;
+            border-color: #db2777;
+        }
+
+        .slot-char {
+            font-family: var(--font-display);
+            font-size: 5.2vh;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .slot-label {
+            font-size: 1.25vh;
+            font-weight: 800;
+            margin-top: 0.35vh;
+        }
+
+        .result-box {
+            width: 88%;
+            max-width: 34vh;
+            height: 19vh;
+            margin: 0 auto;
+            border-radius: 26px;
+            background: linear-gradient(135deg, #d1fae5 0%, #ccfbf1 100%);
+            border: 4px solid #34d399;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease;
+        }
+
+        .result-box.ready {
+            background: linear-gradient(135deg, #6ee7b7 0%, #5eead4 100%);
+            border-color: #059669;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+        }
+
+        #displayResult {
+            font-family: var(--font-display);
+            font-size: 9vh;
+            font-weight: 800;
+            color: #047857;
+            line-height: 1;
+            letter-spacing: 3px;
+        }
+
+        #resultHint {
+            font-size: 1.65vh;
+            font-weight: 800;
+            color: #065f46;
+            margin-top: 0.7vh;
+        }
+
+        .combo-status-tip {
+            font-size: 1.65vh;
+            font-weight: 800;
+            color: #64748b;
+            text-align: center;
+            padding: 0.6vh 0.8vw;
+            background: #f8fafc;
+            border-radius: 14px;
+            border: 2px dashed #cbd5e1;
+        }
+
+        .action-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8vw;
+        }
+
+        .big-action-btn {
+            padding: 1.35vh 0.8vw;
+            border-radius: 16px;
+            font-size: 2vh;
+            gap: 0.45vw;
+            border-width: 3px;
+            border-style: solid;
+        }
+
+        .btn-green {
+            background: #10b981;
+            border-color: #047857;
+            color: #ffffff;
+        }
+
+        .btn-amber {
+            background: #fbbf24;
+            border-color: #d97706;
+            color: #451a03;
+        }
+
+        /* ===================================================================== */
+        /* 6. MODE 2: BEDAH KATA (LAYOUT HORIZONTAL 16:9)                        */
+        /* ===================================================================== */
+        #mode2Section {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2vh;
+            min-height: 0;
+        }
+
+        .mode2-topbar {
+            background: rgba(255, 255, 255, 0.96);
+            border: 3px solid #d8b4fe;
+            border-radius: 18px;
+            padding: 0.8vh 1vw;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1vw;
+            flex-shrink: 0;
+        }
+
+        .cat-group {
+            display: flex;
+            align-items: center;
+            gap: 0.6vw;
+            flex-shrink: 0;
+        }
+
+        .cat-btn {
+            padding: 0.75vh 1vw;
+            border-radius: 13px;
+            font-size: 1.8vh;
+            gap: 0.4vw;
+            border: 3px solid #e2e8f0;
+            background: #ffffff;
+            color: #334155;
+        }
+
+        .cat-btn.active-orange { background: #f97316; border-color: #c2410c; color: #fff; }
+        .cat-btn.active-pink { background: #ec4899; border-color: #be185d; color: #fff; }
+        .cat-btn.active-teal { background: #14b8a6; border-color: #0f766e; color: #fff; }
+
+        #wordPickerGrid {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.5vw;
+            overflow-x: auto;
+            flex: 1;
+            padding: 2px 0;
+        }
+
+        .word-pill-btn {
+            padding: 0.65vh 0.85vw;
+            border-radius: 12px;
+            font-size: 1.65vh;
+            gap: 0.35vw;
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .word-pill-btn.active {
+            background: #fde047;
+            border-color: #eab308;
+            color: #422006;
+        }
+
+        .mode2-body {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 34fr 66fr;
+            gap: 1.1vw;
+            min-height: 0;
+        }
+
+        .word-hero-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 4px solid #6ee7b7;
+            border-radius: 22px;
+            padding: 1.5vh 1.1vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            min-height: 0;
+        }
+
+        .hero-top-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .next-word-btn {
+            background: #e0f2fe;
+            border: 2px solid #38bdf8;
+            color: #0369a1;
+            padding: 0.45vh 0.75vw;
+            border-radius: 11px;
+            font-size: 1.45vh;
+        }
+
+        .emoji-stage {
+            width: 14.5vh;
+            height: 14.5vh;
+            background: #fef3c7;
+            border: 4px solid #fbbf24;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8.5vh;
+            cursor: pointer;
+            box-shadow: inset 0 -3px 8px rgba(0, 0, 0, 0.08);
+            transition: transform 0.18s ease;
+        }
+
+        .emoji-stage:hover {
+            transform: scale(1.05);
+        }
+
+        #fullWordDisplay {
+            font-size: 5vh;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 2px;
+            margin-top: 1vh;
+            line-height: 1;
+        }
+
+        #wordDescription {
+            font-size: 1.55vh;
+            font-weight: 700;
+            color: #64748b;
+            margin-top: 0.6vh;
+            padding: 0 0.5vw;
+        }
+
+        .hero-actions {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85vh;
+        }
+
+        .btn-indigo { background: #6366f1; border-color: #4338ca; color: #fff; }
+        .btn-rose { background: #f43f5e; border-color: #be123c; color: #fff; }
+
+        .mode2-right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2vh;
+            min-height: 0;
+        }
+
+        .breakdown-card {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 22px;
+            padding: 1.5vh 1.3vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 0;
+        }
+
+        .card-indigo { border: 4px solid #a5b4fc; }
+        .card-rose { border: 4px solid #fda4af; }
+
+        .tiles-stage {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 1.1vw;
+        }
+
+        .syl-tile {
+            border-radius: 22px;
+            border-width: 4px;
+            border-style: solid;
+            padding: 2.2vh 2.8vw;
+            font-size: 5.2vh;
+            letter-spacing: 1px;
+            line-height: 1;
+        }
+
+        .syl-c0 { background: #e0e7ff; border-color: #818cf8; color: #3730a3; }
+        .syl-c1 { background: #fef3c7; border-color: #fbbf24; color: #92400e; }
+        .syl-c2 { background: #d1fae5; border-color: #34d399; color: #065f46; }
+        .syl-c3 { background: #fce7f3; border-color: #f472b6; color: #9d174d; }
+
+        .tile-highlight {
+            background: #facc15 !important;
+            border-color: #ca8a04 !important;
+            color: #422006 !important;
+            box-shadow: 0 0 0 5px #fef08a, 0 0.45vh 0 #ca8a04 !important;
+        }
+
+        .char-tile {
+            width: 7.4vh;
+            height: 8.8vh;
+            border-radius: 18px;
+            border-width: 4px;
+            border-style: solid;
+            font-size: 4.5vh;
+            line-height: 1;
+        }
+
+        .char-cons { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+        .char-vow { background: #ffe4e6; border-color: #fda4af; color: #be123c; }
+
+        /* Partikel Konfeti Bintang */
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 2.8vh;
+            animation: confettiFly 1.2s ease-out forwards;
+        }
+
+        @keyframes confettiFly {
+            0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.35) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================================================================== -->
+    <!-- PANGGUNG UTAMA 16:9 WIDESCREEN (SINGLE EVENT DELEGATION)              -->
+    <!-- ===================================================================== -->
+    <div id="stage16x9">
+
+        <!-- 1. HEADER ATAS RINGKAS -->
+        <header class="app-header">
+            <div class="brand-box">
+                <div class="brand-icon animate-float">📚</div>
+                <div>
+                    <h1 class="brand-title">Belajar Membaca Ceria</h1>
+                    <span id="activeVoiceProfile" class="voice-profile-badge">Suara: Wanita Indonesia (id-ID)</span>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <button id="tabMode1" type="button" data-action="switch-mode" data-val="1" class="toy-btn tab-btn active-sky">
+                    <span>🧩</span>
+                    <span>1. Rakit Suku Kata</span>
+                </button>
+                <button id="tabMode2" type="button" data-action="switch-mode" data-val="2" class="toy-btn tab-btn">
+                    <span>🔍</span>
+                    <span>2. Bedah Kata</span>
+                </button>
+            </nav>
+
+            <div class="header-controls">
+                <div id="speakingIndicator" class="speaking-pill">
+                    <div class="wave-bars">
+                        <span class="wave-bar"></span>
+                        <span class="wave-bar"></span>
+                        <span class="wave-bar"></span>
+                        <span class="wave-bar"></span>
+                    </div>
+                    <span id="speakingText">Siap Belajar</span>
+                </div>
+
+                <button id="btnTestVowels" type="button" data-action="test-vowels" class="toy-btn ctrl-btn btn-test-vowel" title="Tes Pelafalan Vokal A-I-U-E-O">
+                    <span>🅰️</span>
+                    <span>Tes Vokal</span>
+                </button>
+
+                <button id="btnTestAlphabet" type="button" data-action="test-az" class="toy-btn ctrl-btn btn-test-alpha" title="Tes Pelafalan Semua Huruf A-Z">
+                    <span>🔤</span>
+                    <span>Tes A-Z</span>
+                </button>
+
+                <button id="toggleSoundBtn" type="button" data-action="toggle-sound" class="toy-btn ctrl-btn btn-mute" title="Aktif/Matikan Suara">
+                    <span id="soundIcon">🔊</span>
+                    <span id="soundLabel">Suara Aktif</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. AREA KONTEN UTAMA -->
+        <main class="main-workspace">
+
+            <!-- ============================================================= -->
+            <!-- MODE 1: RAKIT SUKU KATA (3 KOLOM HORIZONTAL)                  -->
+            <!-- ============================================================= -->
+            <section id="mode1Section">
+                
+                <!-- KOLOM KIRI: 21 HURUF KONSONAN -->
+                <div class="panel-card panel-sky">
+                    <div class="panel-header">
+                        <h2 class="panel-title" style="color: #0369a1;">
+                            <span>🔤</span>
+                            <span>1. Pilih Konsonan</span>
+                        </h2>
+                        <span class="badge-pill" style="background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;">
+                            21 Konsonan
+                        </span>
+                    </div>
+                    <div id="consonantGrid">
+                        <button id="consBtn_B" type="button" data-action="consonant" data-val="B" data-base-color="cons-c0" class="toy-btn letter-btn cons-c0">B</button>
+                        <button id="consBtn_C" type="button" data-action="consonant" data-val="C" data-base-color="cons-c1" class="toy-btn letter-btn cons-c1">C</button>
+                        <button id="consBtn_D" type="button" data-action="consonant" data-val="D" data-base-color="cons-c2" class="toy-btn letter-btn cons-c2">D</button>
+                        <button id="consBtn_F" type="button" data-action="consonant" data-val="F" data-base-color="cons-c0" class="toy-btn letter-btn cons-c0">F</button>
+                        <button id="consBtn_G" type="button" data-action="consonant" data-val="G" data-base-color="cons-c1" class="toy-btn letter-btn cons-c1">G</button>
+                        <button id="consBtn_H" type="button" data-action="consonant" data-val="H" data-base-color="cons-c2" class="toy-btn letter-btn cons-c2">H</button>
+                        <button id="consBtn_J" type="button" data-action="consonant" data-val="J" data-base-color="cons-c0" class="toy-btn letter-btn cons-c0">J</button>
+                        <button id="consBtn_K" type="button" data-action="consonant" data-val="K" data-base-color="cons-c1" class="toy-btn letter-btn cons-c1">K</button>
+                        <button id="consBtn_L" type="button" data-action="consonant" data-val="L" data-base-color="cons-c2" class="toy-btn letter-btn cons-c2">L</button>
+                        <button id="consBtn_M" type="button" data-action="consonant" data-val="M" data-base-color="cons-c0" class="toy-btn letter-btn cons-c0">M</button>
+                        <button id="consBtn_N" type="button" data-action="consonant" data-val="N" data-base-color="cons-c1" class="toy-btn letter-btn cons-c1">N</button>
+                        <button id="consBtn_P" type="button" data-action="consonant" data-val="P" data-base-color="cons-c2" class="toy-btn letter-btn cons-c2">P</button>
+                        <button id="consBtn_Q" type="button" data-action="consonant" data-val="Q" data-base-color="cons-c0" class="toy-btn letter-btn cons-c0">Q</button>
+                        <button id="consBtn_R" type="button" data-action="consonant" data-val="R" data-base-color="cons-c1" class="toy-btn letter-btn cons-c1">R</button>
+                        <button id="consBtn_S" type="button" data-action="consonant" data-val="S" data-base-color="cons-c2" class="toy-btn letter-btn cons-c2">S</button>
+                        <button id="consBtn_T" type="button" data-action="consonant" data-val="T" data-base-color="cons-c0" class="toy-btn letter-btn cons-c0">T</button>
+                        <button id="consBtn_V" type="button" data-action="consonant" data-val="V" data-base-color="cons-c1" class="toy-btn letter-btn cons-c1">V</button>
+                        <button id="consBtn_W" type="button" data-action="consonant" data-val="W" data-base-color="cons-c2" class="toy-btn letter-btn cons-c2">W</button>
+                        <button id="consBtn_X" type="button" data-action="consonant" data-val="X" data-base-color="cons-c0" class="toy-btn letter-btn cons-c0">X</button>
+                        <button id="consBtn_Y" type="button" data-action="consonant" data-val="Y" data-base-color="cons-c1" class="toy-btn letter-btn cons-c1">Y</button>
+                        <button id="consBtn_Z" type="button" data-action="consonant" data-val="Z" data-base-color="cons-c2" class="toy-btn letter-btn cons-c2">Z</button>
+                    </div>
+                </div>
+
+                <!-- KOLOM TENGAH: 5 HURUF VOKAL -->
+                <div class="panel-card panel-pink">
+                    <div class="panel-header" style="justify-content: center;">
+                        <h2 class="panel-title" style="color: #be185d;">
+                            <span>🅰️</span>
+                            <span>2. Vokal</span>
+                        </h2>
+                    </div>
+                    <div id="vowelGrid">
+                        <button id="vowelBtn_A" type="button" data-action="vowel" data-val="A" data-base-color="vow-0" class="toy-btn vowel-btn vow-0">A</button>
+                        <button id="vowelBtn_I" type="button" data-action="vowel" data-val="I" data-base-color="vow-1" class="toy-btn vowel-btn vow-1">I</button>
+                        <button id="vowelBtn_U" type="button" data-action="vowel" data-val="U" data-base-color="vow-2" class="toy-btn vowel-btn vow-2">U</button>
+                        <button id="vowelBtn_E" type="button" data-action="vowel" data-val="E" data-base-color="vow-3" class="toy-btn vowel-btn vow-3">E</button>
+                        <button id="vowelBtn_O" type="button" data-action="vowel" data-val="O" data-base-color="vow-4" class="toy-btn vowel-btn vow-4">O</button>
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN: KARTU HASIL KOMBINASI SUKU KATA (TANPA CONTOH KATA) -->
+                <div class="panel-card panel-amber">
+                    <div class="panel-header" style="justify-content: center;">
+                        <span class="badge-pill" style="background: #fef3c7; color: #92400e; border: 2px solid #fbbf24; font-size: 1.55vh;">
+                            ✨ 3. Hasil Gabungan Suku Kata
+                        </span>
+                    </div>
+
+                    <div class="combo-formula">
+                        <div id="slotConsonant" data-action="speak-slot-consonant" class="slot-box slot-cons">
+                            <span id="displayConsonant" class="slot-char">?</span>
+                            <span class="slot-label">Konsonan</span>
+                        </div>
+
+                        <span class="font-kid" style="font-size: 4vh; font-weight: 800; color: #94a3b8;">+</span>
+
+                        <div id="slotVowel" data-action="speak-slot-vowel" class="slot-box slot-vow">
+                            <span id="displayVowel" class="slot-char">?</span>
+                            <span class="slot-label">Vokal</span>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; font-size: 2.6vh; line-height: 1;">⬇️</div>
+
+                    <div id="slotResult" data-action="repeat-combo" class="result-box">
+                        <span id="displayResult">...</span>
+                        <span id="resultHint">Pilih Konsonan &amp; Vokal</span>
+                    </div>
+
+                    <p id="syllableStatusTip" class="combo-status-tip">
+                        💡 Ketuk huruf konsonan &amp; vokal untuk mendengar bacaannya!
+                    </p>
+
+                    <div class="action-row-2">
+                        <button id="btnSpeakCombo" type="button" data-action="repeat-combo" class="toy-btn big-action-btn btn-green" disabled>
+                            <span>🔊</span>
+                            <span>Ulangi Suara</span>
+                        </button>
+                        <button type="button" data-action="reset-combo" class="toy-btn big-action-btn btn-amber">
+                            <span>🗑️</span>
+                            <span>Hapus Pilihan</span>
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- MODE 2: BEDAH KATA (HORIZONTAL WIDESCREEN)                    -->
+            <!-- ============================================================= -->
+            <section id="mode2Section" class="hidden">
+
+                <!-- BARIS ATAS: 3 TAB KATEGORI & 8 PILIHAN KATA -->
+                <div class="mode2-topbar">
+                    <div class="cat-group">
+                        <button id="catBtn_hewan" type="button" data-action="select-category" data-val="hewan" class="toy-btn cat-btn active-orange">
+                            <span>🦁</span>
+                            <span>Hewan</span>
+                        </button>
+                        <button id="catBtn_sifat" type="button" data-action="select-category" data-val="sifat" class="toy-btn cat-btn">
+                            <span>🌟</span>
+                            <span>Kata Sifat</span>
+                        </button>
+                        <button id="catBtn_kerja" type="button" data-action="select-category" data-val="kerja" class="toy-btn cat-btn">
+                            <span>🏃</span>
+                            <span>Kata Kerja</span>
+                        </button>
+                    </div>
+
+                    <div id="wordPickerGrid"></div>
+                </div>
+
+                <!-- AREA KONTEN MODE 2 -->
+                <div class="mode2-body">
+                    
+                    <!-- KOLOM KIRI: KARTU KATA, EMOJI & 3 TOMBOL AKSI -->
+                    <div class="word-hero-card">
+                        <div class="hero-top-row">
+                            <span id="wordCategoryBadge" class="badge-pill" style="background: #ffedd5; color: #9a3412; border: 1px solid #fdba74;">
+                                Kategori: Hewan
+                            </span>
+                            <button type="button" data-action="next-word" class="toy-btn next-word-btn">
+                                Kata Berikutnya ➡️
+                            </button>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <div id="wordEmojiBox" data-action="speak-full-word" class="emoji-stage">🐱</div>
+                            <h3 id="fullWordDisplay" class="font-kid">KUCING</h3>
+                            <p id="wordDescription">Hewan berbulu lembut yang suka mengeong</p>
+                        </div>
+
+                        <div class="hero-actions">
+                            <button type="button" data-action="speak-full-word" class="toy-btn big-action-btn btn-green" style="width: 100%; padding: 1.05vh;">
+                                <span>🔊 Baca Kata Utuh</span>
+                            </button>
+                            <div class="action-row-2">
+                                <button type="button" data-action="spell-syllables" class="toy-btn big-action-btn btn-indigo" style="font-size: 1.7vh; padding: 0.95vh 0.4vw;">
+                                    <span>▶️ Eja Per Suku Kata</span>
+                                </button>
+                                <button type="button" data-action="spell-letters" class="toy-btn big-action-btn btn-rose" style="font-size: 1.7vh; padding: 0.95vh 0.4vw;">
+                                    <span>🔤 Eja Per Huruf</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KOLOM KANAN: KOTAK SUKU KATA & KOTAK HURUF INDIVIDU -->
+                    <div class="mode2-right-col">
+                        
+                        <div class="breakdown-card card-indigo">
+                            <div class="panel-header">
+                                <h4 class="panel-title" style="color: #3730a3;">
+                                    <span>🧩</span>
+                                    <span>Kotak Suku Kata</span>
+                                </h4>
+                                <span class="badge-pill" style="background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;">
+                                    Klik satu per satu untuk mendengar bunyinya!
+                                </span>
+                            </div>
+                            <div id="syllableTilesContainer" class="tiles-stage"></div>
+                        </div>
+
+                        <div class="breakdown-card card-rose">
+                            <div class="panel-header">
+                                <h4 class="panel-title" style="color: #be123c;">
+                                    <span>🔤</span>
+                                    <span>Kotak Huruf Individu</span>
+                                </h4>
+                                <div style="display: flex; gap: 0.5vw;">
+                                    <span class="badge-pill" style="background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;">Biru = Konsonan</span>
+                                    <span class="badge-pill" style="background: #ffe4e6; color: #be123c; border: 1px solid #fda4af;">Merah = Vokal</span>
+                                </div>
+                            </div>
+                            <div id="letterTilesContainer" class="tiles-stage"></div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIKA GAME: ORTOGRAFI FONETIK ID-ID (-EY) & 1 SUARA WANITA TUNGGAL   -->
+    <!-- ===================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            // =================================================================
+            // 1. DATA HURUF, KAMUS FONETIK ORTOGRAFI INDONESIA (-EY), & KATA
+            // =================================================================
+            const CONSONANTS = [
+                'B', 'C', 'D', 'F', 'G', 'H', 'J',
+                'K', 'L', 'M', 'N', 'P', 'Q', 'R',
+                'S', 'T', 'V', 'W', 'X', 'Y', 'Z'
+            ];
+
+            const VOWELS = ['A', 'I', 'U', 'E', 'O'];
+
+            // Kamus Fonetik 26 Huruf Tunggal Bahasa Indonesia:
+            // Pola ortografi 'éh' memastikan E tinggi (e taling) terdengar alami
+            // tanpa bunyi '-y' di belakang, tanpa terbaca Inggris (bi/wi), dan tanpa e pepet (deu).
+            const INDONESIAN_LETTER_PHONETICS = {
+                'A': { tts: 'aah', label: 'A (dibaca: "a")' },
+                'B': { tts: 'béh', label: 'B (dibaca: "bé")' },
+                'C': { tts: 'céh', label: 'C (dibaca: "cé")' },
+                'D': { tts: 'déh', label: 'D (dibaca: "dé")' },
+                'E': { tts: 'éh',  label: 'E (dibaca: "é")' },
+                'F': { tts: 'èf',  label: 'F (dibaca: "èf")' },
+                'G': { tts: 'géh', label: 'G (dibaca: "gé")' },
+                'H': { tts: 'hah', label: 'H (dibaca: "ha")' },
+                'I': { tts: 'iih', label: 'I (dibaca: "i")' },
+                'J': { tts: 'jéh', label: 'J (dibaca: "jé")' },
+                'K': { tts: 'kah', label: 'K (dibaca: "ka")' },
+                'L': { tts: 'èl',  label: 'L (dibaca: "èl")' },
+                'M': { tts: 'èm',  label: 'M (dibaca: "èm")' },
+                'N': { tts: 'èn',  label: 'N (dibaca: "èn")' },
+                'O': { tts: 'ooh', label: 'O (dibaca: "o")' },
+                'P': { tts: 'péh', label: 'P (dibaca: "pé")' },
+                'Q': { tts: 'ki',  label: 'Q (dibaca: "ki")' },
+                'R': { tts: 'èr',  label: 'R (dibaca: "èr")' },
+                'S': { tts: 'ès',  label: 'S (dibaca: "ès")' },
+                'T': { tts: 'téh', label: 'T (dibaca: "té")' },
+                'U': { tts: 'uuh', label: 'U (dibaca: "u")' },
+                'V': { tts: 'véh', label: 'V (dibaca: "vé")' },
+                'W': { tts: 'wéh', label: 'W (dibaca: "wé")' },
+                'X': { tts: 'èks', label: 'X (dibaca: "èks")' },
+                'Y': { tts: 'yéh', label: 'Y (dibaca: "yé")' },
+                'Z': { tts: 'zèt', label: 'Z (dibaca: "zèt")' }
+            };
+
+            // Kamus Fonetik 105 Kombinasi Suku Kata (BA..ZO) & Suku Kata Tertutup:
+            // Semua suku kata dengan vokal E menggunakan 'éh' (béh, céh, déh, ..., zéh)
+            // sehingga melafalkan E tinggi alami tanpa bunyi '-y' tambahan.
+            const INDONESIAN_SYLLABLE_PHONETICS = {
+                'BA': 'ba',  'BI': 'bi.', 'BU': 'bu',  'BE': 'béh',   'BO': 'bo.',
+                'CA': 'ca',  'CI': 'ci',  'CU': 'cu',  'CE': 'céh',   'CO': 'co',
+                'DA': 'da',  'DI': 'di.', 'DU': 'du',  'DE': 'déh',   'DO': 'do.',
+                'FA': 'fa',  'FI': 'fi.', 'FU': 'fu',  'FE': 'féh',   'FO': 'fo.',
+                'GA': 'ga',  'GI': 'gi.', 'GU': 'gu',  'GE': 'géh',   'GO': 'go.',
+                'HA': 'ha',  'HI': 'hi.', 'HU': 'hu',  'HE': 'héh',   'HO': 'ho.',
+                'JA': 'ja',  'JI': 'ji',  'JU': 'ju',  'JE': 'jéh',   'JO': 'jo',
+                'KA': 'ka',  'KI': 'ki',  'KU': 'ku',  'KE': 'kéh',   'KO': 'ko',
+                'LA': 'la',  'LI': 'li',  'LU': 'lu',  'LE': 'léh',   'LO': 'lo',
+                'MA': 'ma',  'MI': 'mi.', 'MU': 'mu',  'ME': 'méh',   'MO': 'mo.',
+                'NA': 'na',  'NI': 'ni',  'NU': 'nu',  'NE': 'néh',   'NO': 'no.',
+                'PA': 'pa.', 'PI': 'pi.', 'PU': 'pu',  'PE': 'péh',   'PO': 'po.',
+                'QA': 'ka',  'QI': 'ki',  'QU': 'ku',  'QE': 'kéh',   'QO': 'ko',
+                'RA': 'ra',  'RI': 'ri',  'RU': 'ru',  'RE': 'réh',   'RO': 'ro',
+                'SA': 'sa',  'SI': 'si',  'SU': 'su',  'SE': 'séh',   'SO': 'so.',
+                'TA': 'ta',  'TI': 'ti',  'TU': 'tu',  'TE': 'téh',   'TO': 'to.',
+                'VA': 'va',  'VI': 'vi',  'VU': 'vu',  'VE': 'véh',   'VO': 'vo',
+                'WA': 'wa',  'WI': 'wi.', 'WU': 'wu',  'WE': 'wéh',   'WO': 'wo.',
+                'XA': 'sa',  'XI': 'si',  'XU': 'su',  'XE': 'èkséh', 'XO': 'so.',
+                'YA': 'ya',  'YI': 'yi',  'YU': 'yu',  'YE': 'yéh',   'YO': 'yo',
+                'ZA': 'za',  'ZI': 'zi',  'ZU': 'zu',  'ZE': 'zéh',   'ZO': 'zo',
+                // Suku kata tertutup khusus di Mode 2
+                'CING': 'cing', 'JAH': 'jah', 'YAM': 'yam', 'KAN': 'kan',
+                'LIN': 'lin',   'BEK': 'bèk', 'SAR': 'sar', 'CIL': 'cil',
+                'PAT': 'pat',   'PIN': 'pin', 'TAR': 'tar', 'NIS': 'nis',
+                'TING': 'ting', 'JIN': 'jin', 'NUM': 'num', 'LOM': 'lom',
+                'LIS': 'lis',   'DUR': 'dur', 'NYA': 'nya', 'NYI': 'nyi'
+            };
+
+            const WORD_CATEGORIES = {
+                hewan: {
+                    label: 'Hewan',
+                    badgeStyle: 'background: #ffedd5; color: #9a3412; border: 1px solid #fdba74;',
+                    words: [
+                        { word: 'KUCING', emoji: '🐱', syllables: ['KU', 'CING'], desc: 'Hewan berbulu lembut yang suka mengeong' },
+                        { word: 'SAPI', emoji: '🐮', syllables: ['SA', 'PI'], desc: 'Hewan ternak penghasil susu segar' },
+                        { word: 'GAJAH', emoji: '🐘', syllables: ['GA', 'JAH'], desc: 'Hewan darat besar dengan belalai panjang' },
+                        { word: 'AYAM', emoji: '🐔', syllables: ['A', 'YAM'], desc: 'Unggas yang berkokok di pagi hari' },
+                        { word: 'IKAN', emoji: '🐟', syllables: ['I', 'KAN'], desc: 'Hewan yang berenang di dalam air' },
+                        { word: 'KELINCI', emoji: '🐰', syllables: ['KE', 'LIN', 'CI'], desc: 'Hewan bertelinga panjang yang suka melompat' },
+                        { word: 'BEBEK', emoji: '🦆', syllables: ['BE', 'BEK'], desc: 'Unggas yang pandai berenang di kolam' },
+                        { word: 'RUSA', emoji: '🦌', syllables: ['RU', 'SA'], desc: 'Hewan gesit yang memiliki tanduk bercabang' }
+                    ]
+                },
+                sifat: {
+                    label: 'Kata Sifat',
+                    badgeStyle: 'background: #fce7f3; color: #9d174d; border: 1px solid #f9a8d4;',
+                    words: [
+                        { word: 'BESAR', emoji: '🦖', syllables: ['BE', 'SAR'], desc: 'Ukurannya sangat luas dan tinggi' },
+                        { word: 'KECIL', emoji: '🐜', syllables: ['KE', 'CIL'], desc: 'Ukurannya mungil seperti semut' },
+                        { word: 'CEPAT', emoji: '🐆', syllables: ['CE', 'PAT'], desc: 'Bergerak dengan sangat kencang' },
+                        { word: 'PINTAR', emoji: '🎓', syllables: ['PIN', 'TAR'], desc: 'Pandai dan cepat memahami pelajaran' },
+                        { word: 'CERIA', emoji: '😄', syllables: ['CE', 'RI', 'A'], desc: 'Wajah berseri-seri dan penuh gembira' },
+                        { word: 'MANIS', emoji: '🍯', syllables: ['MA', 'NIS'], desc: 'Rasanya enak seperti madu dan gula' },
+                        { word: 'TINGGI', emoji: '🦒', syllables: ['TING', 'GI'], desc: 'Jaraknya jauh menjulang ke atas' },
+                        { word: 'RAJIN', emoji: '📖', syllables: ['RA', 'JIN'], desc: 'Suka berusaha dan tekun belajar' }
+                    ]
+                },
+                kerja: {
+                    label: 'Kata Kerja',
+                    badgeStyle: 'background: #ccfbf1; color: #115e59; border: 1px solid #5eead4;',
+                    words: [
+                        { word: 'MAKAN', emoji: '🍽️', syllables: ['MA', 'KAN'], desc: 'Memasukkan makanan bergizi ke tubuh' },
+                        { word: 'MINUM', emoji: '🥛', syllables: ['MI', 'NUM'], desc: 'Meneguk air putih atau susu sehat' },
+                        { word: 'LARI', emoji: '🏃', syllables: ['LA', 'RI'], desc: 'Melangkah cepat menggunakan kedua kaki' },
+                        { word: 'LOMPAT', emoji: '🦘', syllables: ['LOM', 'PAT'], desc: 'Mengangkat tubuh ke udara dengan kaki' },
+                        { word: 'BACA', emoji: '📖', syllables: ['BA', 'CA'], desc: 'Melihat dan memahami tulisan di buku' },
+                        { word: 'TULIS', emoji: '✏️', syllables: ['TU', 'LIS'], desc: 'Membuat huruf atau kata dengan pensil' },
+                        { word: 'TIDUR', emoji: '😴', syllables: ['TI', 'DUR'], desc: 'Mengistirahatkan tubuh di malam hari' },
+                        { word: 'NYANYI', emoji: '🎤', syllables: ['NYA', 'NYI'], desc: 'Melantunkan lagu dengan suara merdu' }
+                    ]
+                }
+            };
+
+            // =================================================================
+            // 2. STATE APLIKASI & KUNCI ENGINE 1 SUARA WANITA ID-ID TUNGGAL
+            // =================================================================
+            const state = {
+                activeMode: 1,
+                selectedConsonant: null,
+                selectedVowel: null,
+                activeCategory: 'hewan',
+                activeWordIndex: 0,
+                isMuted: false
+            };
+
+            // Mengunci 1 engine secara permanen tanpa pernah berpindah ke suara sintetis robotik:
+            // 'webspeech' -> 1 objek SpeechSynthesisVoice wanita id-ID
+            // 'html5tts'  -> 1 sumber HTML5 Audio TTS wanita id-ID dengan preloading
+            let lockedEngine = null;
+            let lockedIndoFemaleVoice = null;
+            let speechToken = 0;
+            let sequenceTimer = null;
+            let endFallbackTimer = null;
+            let activeHtmlAudio = null;
+            const audioCache = new Map();
+
+            function getLetterPronunciation(letter) {
+                const up = String(letter || '').toUpperCase();
+                return INDONESIAN_LETTER_PHONETICS[up] || { tts: up.toLowerCase(), label: up };
+            }
+
+            function getSyllablePronunciation(syllable) {
+                const up = String(syllable || '').toUpperCase();
+                return INDONESIAN_SYLLABLE_PHONETICS[up] || up.toLowerCase();
+            }
+
+            function updateVoiceProfileBadge(text) {
+                const badge = document.getElementById('activeVoiceProfile');
+                if (badge) badge.textContent = text;
+            }
+
+            // =================================================================
+            // 3. INISIALISASI & PENGUNCIAN 1 SUARA WANITA INDONESIA (id-ID)
+            // =================================================================
+            function detectAndLockSingleVoiceEngine() {
+                if (lockedEngine) return;
+
+                try {
+                    if ('speechSynthesis' in window) {
+                        const voices = window.speechSynthesis.getVoices();
+                        if (voices && voices.length > 0) {
+                            const indoVoices = voices.filter(v => {
+                                const lang = (v.lang || '').toLowerCase();
+                                const name = (v.name || '').toLowerCase();
+                                return lang.startsWith('id') || lang.startsWith('in-id') || name.includes('indonesia') || name.includes('damayanti') || name.includes('gadis');
+                            });
+
+                            if (indoVoices.length > 0) {
+                                // Prioritaskan suara wanita Indonesia alami
+                                const sortedFemaleFirst = [...indoVoices].sort((a, b) => {
+                                    const score = (v) => {
+                                        const n = (v.name || '').toLowerCase();
+                                        if (/google bahasa indonesia|damayanti|gadis|siti|puteri|female|wanita/.test(n)) return 0;
+                                        if (/ardi|male|pria/.test(n)) return 2;
+                                        return 1;
+                                    };
+                                    return score(a) - score(b);
+                                });
+
+                                lockedEngine = 'webspeech';
+                                lockedIndoFemaleVoice = sortedFemaleFirst[0];
+                                const shortName = (lockedIndoFemaleVoice.name || 'Wanita Indonesia').replace(/Microsoft |Google /g, '');
+                                updateVoiceProfileBadge('Suara: ' + shortName + ' (id-ID)');
+                                return;
+                            }
+                        }
+                    }
+                } catch (e) {}
+
+                setTimeout(() => {
+                    if (lockedEngine) return;
+                    lockedEngine = 'html5tts';
+                    updateVoiceProfileBadge('Suara: Wanita Indonesia (id-ID)');
+                    preloadEssentialAudio();
+                }, 380);
+            }
+
+            try {
+                if ('speechSynthesis' in window) {
+                    detectAndLockSingleVoiceEngine();
+                    window.speechSynthesis.onvoiceschanged = function () {
+                        if (!lockedEngine) {
+                            detectAndLockSingleVoiceEngine();
+                        }
+                    };
+                } else {
+                    lockedEngine = 'html5tts';
+                    updateVoiceProfileBadge('Suara: Wanita Indonesia (id-ID)');
+                    preloadEssentialAudio();
+                }
+            } catch (e) {
+                lockedEngine = 'html5tts';
+                updateVoiceProfileBadge('Suara: Wanita Indonesia (id-ID)');
+            }
+
+            // Preloading HTML5 Audio TTS wanita id-ID untuk 26 huruf & suku kata
+            function getTtsAudioUrl(cleanText) {
+                return 'https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=' + encodeURIComponent(cleanText);
+            }
+
+            function getOrCreateCachedAudio(cleanText) {
+                const key = cleanText.toLowerCase();
+                if (audioCache.has(key)) {
+                    return audioCache.get(key);
+                }
+                const audio = new Audio();
+                audio.preload = 'auto';
+                audio.src = getTtsAudioUrl(cleanText);
+                audioCache.set(key, audio);
+                return audio;
+            }
+
+            function preloadEssentialAudio() {
+                try {
+                    const priorityTexts = ['aah', 'iih', 'uuh', 'éh', 'ooh', 'béh', 'céh', 'déh', 'péh', 'wéh', 'géh', 'jéh', 'téh', 'véh', 'yéh', 'èf', 'èl', 'èm', 'èn', 'èr', 'ès'];
+                    priorityTexts.forEach((txt, idx) => {
+                        setTimeout(() => getOrCreateCachedAudio(txt), idx * 45);
+                    });
+
+                    const remainingLetters = Object.values(INDONESIAN_LETTER_PHONETICS)
+                        .map(item => item.tts)
+                        .filter(txt => !priorityTexts.includes(txt));
+                    remainingLetters.forEach((txt, idx) => {
+                        setTimeout(() => getOrCreateCachedAudio(txt), 1000 + idx * 55);
+                    });
+                } catch (e) {}
+            }
+
+            function setSpeakingIndicator(isActive, labelText) {
+                try {
+                    const indicator = document.getElementById('speakingIndicator');
+                    const speakingText = document.getElementById('speakingText');
+                    if (!indicator || !speakingText) return;
+                    if (isActive) {
+                        indicator.classList.add('active');
+                        speakingText.textContent = labelText || 'Membaca...';
+                    } else {
+                        indicator.classList.remove('active');
+                        if (labelText) speakingText.textContent = labelText;
+                    }
+                } catch (e) {}
+            }
+
+            function stopAllSpeech() {
+                speechToken++;
+                clearTimeout(sequenceTimer);
+                clearTimeout(endFallbackTimer);
+
+                if (activeHtmlAudio) {
+                    try {
+                        activeHtmlAudio.pause();
+                        activeHtmlAudio.currentTime = 0;
+                    } catch (e) {}
+                    activeHtmlAudio = null;
+                }
+
+                try {
+                    if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+                        window.speechSynthesis.cancel();
+                    }
+                } catch (e) {}
+
+                setSpeakingIndicator(false);
+            }
+
+            // =================================================================
+            // PEMUTAR SUARA TUNGGAL (100% KONSISTEN, TANPA SUARA SINTETIS ROBOT)
+            // =================================================================
+            function speakIndonesian(text, options) {
+                const opts = options || {};
+                const rate = opts.rate || 0.88;
+                const pitch = opts.pitch || 1.05;
+                const onEnd = opts.onEnd || null;
+                const displayLabel = opts.displayLabel || null;
+
+                if (state.isMuted) {
+                    if (displayLabel) setSpeakingIndicator(false, displayLabel);
+                    if (onEnd) {
+                        sequenceTimer = setTimeout(onEnd, 320);
+                    }
+                    return;
+                }
+
+                if (!lockedEngine) {
+                    detectAndLockSingleVoiceEngine();
+                    if (!lockedEngine) {
+                        lockedEngine = 'html5tts';
+                        updateVoiceProfileBadge('Suara: Wanita Indonesia (id-ID)');
+                    }
+                }
+
+                stopAllSpeech();
+
+                const currentToken = ++speechToken;
+                const cleanText = String(text || '').trim();
+                if (!cleanText) {
+                    if (onEnd) onEnd();
+                    return;
+                }
+
+                const label = displayLabel || ('"' + cleanText.replace(/\./g, '').toUpperCase() + '"');
+                setSpeakingIndicator(true, label);
+
+                // JALUR A: WEB SPEECH API TERKUNCI PADA 1 SUARA WANITA ID-ID
+                if (lockedEngine === 'webspeech' && lockedIndoFemaleVoice && ('speechSynthesis' in window)) {
+                    try {
+                        if (window.speechSynthesis.paused) {
+                            window.speechSynthesis.resume();
+                        }
+
+                        sequenceTimer = setTimeout(() => {
+                            if (currentToken !== speechToken) return;
+
+                            const utterance = new SpeechSynthesisUtterance(cleanText);
+                            utterance.voice = lockedIndoFemaleVoice;
+                            utterance.lang = lockedIndoFemaleVoice.lang || 'id-ID';
+                            utterance.volume = 1.0;
+                            utterance.rate = rate;
+                            utterance.pitch = pitch;
+                            window.currentUtterance = utterance;
+
+                            let settled = false;
+                            const finishUtterance = () => {
+                                if (settled) return;
+                                settled = true;
+                                clearTimeout(endFallbackTimer);
+                                if (currentToken === speechToken) {
+                                    setSpeakingIndicator(false, label);
+                                    if (onEnd) onEnd();
+                                }
+                            };
+
+                            utterance.onend = finishUtterance;
+                            utterance.onerror = finishUtterance;
+
+                            endFallbackTimer = setTimeout(finishUtterance, 2400);
+
+                            window.speechSynthesis.speak(utterance);
+                        }, 45);
+                    } catch (e) {
+                        setSpeakingIndicator(false, label);
+                        if (onEnd) onEnd();
+                    }
+                    return;
+                }
+
+                // JALUR B: HTML5 AUDIO TTS WANITA ID-ID SERAGAM DENGAN PRELOADING
+                try {
+                    const audio = getOrCreateCachedAudio(cleanText);
+                    activeHtmlAudio = audio;
+                    audio.playbackRate = Math.min(Math.max(rate, 0.85), 1.08);
+                    try { audio.currentTime = 0; } catch (e) {}
+
+                    let settled = false;
+                    const finishAudio = () => {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(endFallbackTimer);
+                        if (currentToken === speechToken) {
+                            setSpeakingIndicator(false, label);
+                            if (onEnd) onEnd();
+                        }
+                    };
+
+                    audio.onended = finishAudio;
+                    audio.onerror = finishAudio;
+
+                    endFallbackTimer = setTimeout(finishAudio, 2600);
+
+                    const playPromise = audio.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch(() => {
+                            if (currentToken !== speechToken || settled) return;
+                            const freshAudio = new Audio(getTtsAudioUrl(cleanText));
+                            activeHtmlAudio = freshAudio;
+                            freshAudio.onended = finishAudio;
+                            freshAudio.onerror = finishAudio;
+                            freshAudio.play().catch(finishAudio);
+                        });
+                    }
+                } catch (e) {
+                    setSpeakingIndicator(false, label);
+                    if (onEnd) onEnd();
+                }
+            }
+
+            // =================================================================
+            // 4. EFEK KONFETI & ANIMASI DOM
+            // =================================================================
+            function triggerPopAnimation(el) {
+                if (!el) return;
+                el.classList.remove('animate-pop');
+                void el.offsetWidth;
+                el.classList.add('animate-pop');
+            }
+
+            function spawnCelebrationConfetti(anchorEl) {
+                try {
+                    const rect = anchorEl ? anchorEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+                    const cx = rect.left + rect.width / 2;
+                    const cy = rect.top + rect.height / 2;
+                    const icons = ['⭐', '🌟', '✨', '🎉', '🎈'];
+
+                    for (let i = 0; i < 10; i++) {
+                        const span = document.createElement('span');
+                        span.className = 'confetti-piece';
+                        span.textContent = icons[i % icons.length];
+                        const angle = (Math.PI * 2 * i) / 10;
+                        const dist = 55 + Math.random() * 75;
+                        span.style.left = cx + 'px';
+                        span.style.top = cy + 'px';
+                        span.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                        span.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+                        document.body.appendChild(span);
+                        setTimeout(() => {
+                            if (span.parentNode) span.parentNode.removeChild(span);
+                        }, 1250);
+                    }
+                } catch (e) {}
+            }
+
+            // =================================================================
+            // 5. LOGIKA MODE 1: RAKIT SUKU KATA (UI SINKRON PERTAMA)
+            // =================================================================
+            function updateMode1UI() {
+                CONSONANTS.forEach(c => {
+                    const btn = document.getElementById('consBtn_' + c);
+                    if (!btn) return;
+                    const base = btn.getAttribute('data-base-color') || 'cons-c0';
+                    btn.className = state.selectedConsonant === c
+                        ? 'toy-btn letter-btn cons-active'
+                        : 'toy-btn letter-btn ' + base;
+                });
+
+                VOWELS.forEach(v => {
+                    const btn = document.getElementById('vowelBtn_' + v);
+                    if (!btn) return;
+                    const base = btn.getAttribute('data-base-color') || 'vow-0';
+                    btn.className = state.selectedVowel === v
+                        ? 'toy-btn vowel-btn vow-active'
+                        : 'toy-btn vowel-btn ' + base;
+                });
+
+                const slotC = document.getElementById('slotConsonant');
+                const dispC = document.getElementById('displayConsonant');
+                const slotV = document.getElementById('slotVowel');
+                const dispV = document.getElementById('displayVowel');
+                const slotRes = document.getElementById('slotResult');
+                const dispRes = document.getElementById('displayResult');
+                const resHint = document.getElementById('resultHint');
+                const statusTip = document.getElementById('syllableStatusTip');
+                const btnRepeat = document.getElementById('btnSpeakCombo');
+
+                if (dispC) dispC.textContent = state.selectedConsonant || '?';
+                if (slotC) slotC.classList.toggle('filled', Boolean(state.selectedConsonant));
+
+                if (dispV) dispV.textContent = state.selectedVowel || '?';
+                if (slotV) slotV.classList.toggle('filled', Boolean(state.selectedVowel));
+
+                if (state.selectedConsonant && state.selectedVowel) {
+                    const syllable = state.selectedConsonant + state.selectedVowel;
+                    if (dispRes) dispRes.textContent = syllable;
+                    if (resHint) resHint.textContent = 'Ketuk untuk dengar lagi!';
+                    if (slotRes) slotRes.classList.add('ready');
+                    if (btnRepeat) btnRepeat.disabled = false;
+                    if (statusTip) statusTip.textContent = '🎉 Hebat! "' + state.selectedConsonant + '" + "' + state.selectedVowel + '" dibaca "' + syllable + '"';
+                } else if (state.selectedConsonant) {
+                    if (dispRes) dispRes.textContent = state.selectedConsonant + '_';
+                    if (resHint) resHint.textContent = 'Sekarang pilih huruf Vokal!';
+                    if (slotRes) slotRes.classList.remove('ready');
+                    if (btnRepeat) btnRepeat.disabled = true;
+                    if (statusTip) statusTip.textContent = '👉 Huruf konsonan "' + state.selectedConsonant + '" dipilih. Pilih vokal A, I, U, E, atau O!';
+                } else if (state.selectedVowel) {
+                    if (dispRes) dispRes.textContent = '_' + state.selectedVowel;
+                    if (resHint) resHint.textContent = 'Sekarang pilih huruf Konsonan!';
+                    if (slotRes) slotRes.classList.remove('ready');
+                    if (btnRepeat) btnRepeat.disabled = true;
+                    if (statusTip) statusTip.textContent = '👉 Huruf vokal "' + state.selectedVowel + '" dipilih. Pilih salah satu huruf konsonan!';
+                } else {
+                    if (dispRes) dispRes.textContent = '...';
+                    if (resHint) resHint.textContent = 'Pilih Konsonan & Vokal';
+                    if (slotRes) slotRes.classList.remove('ready');
+                    if (btnRepeat) btnRepeat.disabled = true;
+                    if (statusTip) statusTip.textContent = '💡 Ketuk huruf konsonan & vokal untuk mendengar bacaannya!';
+                }
+            }
+
+            function handleSelectConsonant(letter) {
+                state.selectedConsonant = letter;
+                updateMode1UI();
+                triggerPopAnimation(document.getElementById('consBtn_' + letter));
+                triggerPopAnimation(document.getElementById('slotConsonant'));
+
+                try {
+                    const phon = getLetterPronunciation(letter);
+                    if (state.selectedVowel) {
+                        const syllable = state.selectedConsonant + state.selectedVowel;
+                        const sylPhon = getSyllablePronunciation(syllable);
+                        const slotRes = document.getElementById('slotResult');
+                        triggerPopAnimation(slotRes);
+                        spawnCelebrationConfetti(slotRes);
+
+                        // Sebutkan huruf yang baru dipilih dulu -> jeda 280ms -> suku kata gabungan
+                        speakIndonesian(phon.tts, {
+                            rate: 0.88,
+                            displayLabel: phon.label,
+                            onEnd: function () {
+                                sequenceTimer = setTimeout(function () {
+                                    speakIndonesian(sylPhon, {
+                                        rate: 0.86,
+                                        displayLabel: 'Suku Kata: "' + syllable + '"'
+                                    });
+                                }, 280);
+                            }
+                        });
+                    } else {
+                        speakIndonesian(phon.tts, {
+                            rate: 0.88,
+                            displayLabel: phon.label
+                        });
+                    }
+                } catch (e) {}
+            }
+
+            function handleSelectVowel(letter) {
+                state.selectedVowel = letter;
+                updateMode1UI();
+                triggerPopAnimation(document.getElementById('vowelBtn_' + letter));
+                triggerPopAnimation(document.getElementById('slotVowel'));
+
+                try {
+                    const phon = getLetterPronunciation(letter);
+                    if (state.selectedConsonant) {
+                        const syllable = state.selectedConsonant + state.selectedVowel;
+                        const sylPhon = getSyllablePronunciation(syllable);
+                        const slotRes = document.getElementById('slotResult');
+                        triggerPopAnimation(slotRes);
+                        spawnCelebrationConfetti(slotRes);
+
+                        // Sebutkan vokalnya dulu -> jeda 280ms -> suku kata gabungan
+                        speakIndonesian(phon.tts, {
+                            rate: 0.88,
+                            displayLabel: phon.label,
+                            onEnd: function () {
+                                sequenceTimer = setTimeout(function () {
+                                    speakIndonesian(sylPhon, {
+                                        rate: 0.86,
+                                        displayLabel: 'Suku Kata: "' + syllable + '"'
+                                    });
+                                }, 280);
+                            }
+                        });
+                    } else {
+                        speakIndonesian(phon.tts, {
+                            rate: 0.88,
+                            displayLabel: phon.label
+                        });
+                    }
+                } catch (e) {}
+            }
+
+            function handleRepeatCombo() {
+                if (!state.selectedConsonant || !state.selectedVowel) return;
+                const syllable = state.selectedConsonant + state.selectedVowel;
+                triggerPopAnimation(document.getElementById('slotResult'));
+                try {
+                    const sylPhon = getSyllablePronunciation(syllable);
+                    speakIndonesian(sylPhon, {
+                        rate: 0.86,
+                        displayLabel: 'Suku Kata: "' + syllable + '"'
+                    });
+                } catch (e) {}
+            }
+
+            function handleResetCombo() {
+                state.selectedConsonant = null;
+                state.selectedVowel = null;
+                updateMode1UI();
+                try {
+                    stopAllSpeech();
+                    setSpeakingIndicator(false, 'Siap Belajar');
+                } catch (e) {}
+            }
+
+            // =================================================================
+            // 6. LOGIKA MODE 2: BEDAH KATA (UI SINKRON PERTAMA)
+            // =================================================================
+            function renderMode2() {
+                const catData = WORD_CATEGORIES[state.activeCategory] || WORD_CATEGORIES.hewan;
+                const currentWordObj = catData.words[state.activeWordIndex] || catData.words[0];
+
+                ['hewan', 'sifat', 'kerja'].forEach(catKey => {
+                    const btn = document.getElementById('catBtn_' + catKey);
+                    if (!btn) return;
+                    btn.classList.remove('active-orange', 'active-pink', 'active-teal');
+                    if (catKey === state.activeCategory) {
+                        if (catKey === 'hewan') btn.classList.add('active-orange');
+                        if (catKey === 'sifat') btn.classList.add('active-pink');
+                        if (catKey === 'kerja') btn.classList.add('active-teal');
+                    }
+                });
+
+                const pickerGrid = document.getElementById('wordPickerGrid');
+                if (pickerGrid) {
+                    pickerGrid.innerHTML = catData.words.map((item, idx) => {
+                        const activeCls = idx === state.activeWordIndex ? ' active' : '';
+                        return '<button type="button" data-action="select-word" data-val="' + idx + '" class="toy-btn word-pill-btn' + activeCls + '">' +
+                            '<span>' + item.emoji + '</span>' +
+                            '<span>' + item.word + '</span>' +
+                            '</button>';
+                    }).join('');
+                }
+
+                const badge = document.getElementById('wordCategoryBadge');
+                if (badge) {
+                    badge.textContent = 'Kategori: ' + catData.label;
+                    badge.setAttribute('style', catData.badgeStyle);
+                }
+                const emojiBox = document.getElementById('wordEmojiBox');
+                if (emojiBox) emojiBox.textContent = currentWordObj.emoji;
+
+                const wordDisp = document.getElementById('fullWordDisplay');
+                if (wordDisp) wordDisp.textContent = currentWordObj.word;
+
+                const wordDesc = document.getElementById('wordDescription');
+                if (wordDesc) wordDesc.textContent = currentWordObj.desc;
+
+                const sylContainer = document.getElementById('syllableTilesContainer');
+                if (sylContainer) {
+                    const colors = ['syl-c0', 'syl-c1', 'syl-c2', 'syl-c3'];
+                    sylContainer.innerHTML = currentWordObj.syllables.map((syl, idx) => {
+                        const cCls = colors[idx % colors.length];
+                        return '<button id="sylTile_' + idx + '" type="button" data-action="click-syllable" data-val="' + idx + '" class="toy-btn syl-tile ' + cCls + '">' +
+                            syl +
+                            '</button>';
+                    }).join('');
+                }
+
+                const charContainer = document.getElementById('letterTilesContainer');
+                if (charContainer) {
+                    const letters = currentWordObj.word.split('');
+                    charContainer.innerHTML = letters.map((ch, idx) => {
+                        const isVowel = VOWELS.includes(ch);
+                        const cCls = isVowel ? 'char-vow' : 'char-cons';
+                        return '<button id="charTile_' + idx + '" type="button" data-action="click-letter" data-val="' + idx + '" class="toy-btn char-tile ' + cCls + '">' +
+                            ch +
+                            '</button>';
+                    }).join('');
+                }
+            }
+
+            function handleSelectCategory(catKey) {
+                if (!WORD_CATEGORIES[catKey]) return;
+                state.activeCategory = catKey;
+                state.activeWordIndex = 0;
+                renderMode2();
+                try {
+                    const wordObj = WORD_CATEGORIES[catKey].words[0];
+                    speakIndonesian(wordObj.word.toLowerCase(), {
+                        rate: 0.88,
+                        displayLabel: 'Kata: "' + wordObj.word + '"'
+                    });
+                } catch (e) {}
+            }
+
+            function handleSelectWord(index) {
+                const catData = WORD_CATEGORIES[state.activeCategory];
+                const idx = parseInt(index, 10);
+                if (isNaN(idx) || !catData.words[idx]) return;
+                state.activeWordIndex = idx;
+                renderMode2();
+                triggerPopAnimation(document.getElementById('wordEmojiBox'));
+                try {
+                    const wordObj = catData.words[idx];
+                    speakIndonesian(wordObj.word.toLowerCase(), {
+                        rate: 0.88,
+                        displayLabel: 'Kata: "' + wordObj.word + '"'
+                    });
+                } catch (e) {}
+            }
+
+            function handleNextWord() {
+                const catData = WORD_CATEGORIES[state.activeCategory];
+                state.activeWordIndex = (state.activeWordIndex + 1) % catData.words.length;
+                renderMode2();
+                triggerPopAnimation(document.getElementById('wordEmojiBox'));
+                try {
+                    const wordObj = catData.words[state.activeWordIndex];
+                    speakIndonesian(wordObj.word.toLowerCase(), {
+                        rate: 0.88,
+                        displayLabel: 'Kata: "' + wordObj.word + '"'
+                    });
+                } catch (e) {}
+            }
+
+            function handleSpeakFullWord() {
+                const catData = WORD_CATEGORIES[state.activeCategory];
+                const wordObj = catData.words[state.activeWordIndex];
+                triggerPopAnimation(document.getElementById('wordEmojiBox'));
+                try {
+                    speakIndonesian(wordObj.word.toLowerCase(), {
+                        rate: 0.86,
+                        displayLabel: 'Kata: "' + wordObj.word + '"'
+                    });
+                } catch (e) {}
+            }
+
+            function handleClickSyllable(sylIndex) {
+                const catData = WORD_CATEGORIES[state.activeCategory];
+                const wordObj = catData.words[state.activeWordIndex];
+                const idx = parseInt(sylIndex, 10);
+                const syl = wordObj.syllables[idx];
+                if (!syl) return;
+
+                const tile = document.getElementById('sylTile_' + idx);
+                if (tile) {
+                    tile.classList.add('tile-highlight');
+                    triggerPopAnimation(tile);
+                    setTimeout(() => tile.classList.remove('tile-highlight'), 550);
+                }
+
+                try {
+                    const sylPhon = getSyllablePronunciation(syl);
+                    speakIndonesian(sylPhon, {
+                        rate: 0.85,
+                        displayLabel: 'Suku Kata: "' + syl + '"'
+                    });
+                } catch (e) {}
+            }
+
+            function handleClickLetter(charIndex) {
+                const catData = WORD_CATEGORIES[state.activeCategory];
+                const wordObj = catData.words[state.activeWordIndex];
+                const idx = parseInt(charIndex, 10);
+                const letters = wordObj.word.split('');
+                const ch = letters[idx];
+                if (!ch) return;
+
+                const tile = document.getElementById('charTile_' + idx);
+                if (tile) {
+                    tile.classList.add('tile-highlight');
+                    triggerPopAnimation(tile);
+                    setTimeout(() => tile.classList.remove('tile-highlight'), 550);
+                }
+
+                try {
+                    const phon = getLetterPronunciation(ch);
+                    speakIndonesian(phon.tts, {
+                        rate: 0.88,
+                        displayLabel: phon.label
+                    });
+                } catch (e) {}
+            }
+
+            function handleSpellBySyllables() {
+                const catData = WORD_CATEGORIES[state.activeCategory];
+                const wordObj = catData.words[state.activeWordIndex];
+                const syllables = wordObj.syllables;
+                let step = 0;
+
+                stopAllSpeech();
+
+                function nextSyl() {
+                    document.querySelectorAll('.syl-tile').forEach(el => el.classList.remove('tile-highlight'));
+                    if (step < syllables.length) {
+                        const syl = syllables[step];
+                        const tile = document.getElementById('sylTile_' + step);
+                        if (tile) {
+                            tile.classList.add('tile-highlight');
+                            triggerPopAnimation(tile);
+                        }
+                        const sylPhon = getSyllablePronunciation(syl);
+                        step++;
+                        speakIndonesian(sylPhon, {
+                            rate: 0.84,
+                            displayLabel: 'Suku Kata: "' + syl + '"',
+                            onEnd: function () {
+                                sequenceTimer = setTimeout(nextSyl, 300);
+                            }
+                        });
+                    } else {
+                        triggerPopAnimation(document.getElementById('wordEmojiBox'));
+                        speakIndonesian(wordObj.word.toLowerCase(), {
+                            rate: 0.86,
+                            displayLabel: 'Kata Utuh: "' + wordObj.word + '"'
+                        });
+                    }
+                }
+                nextSyl();
+            }
+
+            function handleSpellByLetters() {
+                const catData = WORD_CATEGORIES[state.activeCategory];
+                const wordObj = catData.words[state.activeWordIndex];
+                const letters = wordObj.word.split('');
+                let step = 0;
+
+                stopAllSpeech();
+
+                function nextChar() {
+                    document.querySelectorAll('.char-tile').forEach(el => el.classList.remove('tile-highlight'));
+                    if (step < letters.length) {
+                        const ch = letters[step];
+                        const tile = document.getElementById('charTile_' + step);
+                        if (tile) {
+                            tile.classList.add('tile-highlight');
+                            triggerPopAnimation(tile);
+                        }
+                        const phon = getLetterPronunciation(ch);
+                        step++;
+                        speakIndonesian(phon.tts, {
+                            rate: 0.88,
+                            displayLabel: phon.label,
+                            onEnd: function () {
+                                sequenceTimer = setTimeout(nextChar, 250);
+                            }
+                        });
+                    } else {
+                        triggerPopAnimation(document.getElementById('wordEmojiBox'));
+                        speakIndonesian(wordObj.word.toLowerCase(), {
+                            rate: 0.86,
+                            displayLabel: 'Kata Utuh: "' + wordObj.word + '"'
+                        });
+                    }
+                }
+                nextChar();
+            }
+
+            // =================================================================
+            // 7. NAVIGASI MODE, TES VOKAL, TES A-Z, & TOGGLE SUARA
+            // =================================================================
+            function handleSwitchMode(modeNumber) {
+                const m = parseInt(modeNumber, 10);
+                state.activeMode = m;
+
+                const tab1 = document.getElementById('tabMode1');
+                const tab2 = document.getElementById('tabMode2');
+                const sec1 = document.getElementById('mode1Section');
+                const sec2 = document.getElementById('mode2Section');
+
+                if (m === 1) {
+                    if (tab1) tab1.className = 'toy-btn tab-btn active-sky';
+                    if (tab2) tab2.className = 'toy-btn tab-btn';
+                    if (sec1) sec1.classList.remove('hidden');
+                    if (sec2) sec2.classList.add('hidden');
+                } else {
+                    if (tab1) tab1.className = 'toy-btn tab-btn';
+                    if (tab2) tab2.className = 'toy-btn tab-btn active-purple';
+                    if (sec1) sec1.classList.add('hidden');
+                    if (sec2) sec2.classList.remove('hidden');
+                    renderMode2();
+                }
+
+                try {
+                    stopAllSpeech();
+                } catch (e) {}
+            }
+
+            function handleTestVowels() {
+                if (state.activeMode !== 1) handleSwitchMode(1);
+                stopAllSpeech();
+                let idx = 0;
+
+                function stepVowel() {
+                    if (idx >= VOWELS.length) {
+                        setSpeakingIndicator(false, 'Selesai Tes Vokal');
+                        return;
+                    }
+                    const v = VOWELS[idx++];
+                    const btn = document.getElementById('vowelBtn_' + v);
+                    triggerPopAnimation(btn);
+                    const phon = getLetterPronunciation(v);
+                    speakIndonesian(phon.tts, {
+                        rate: 0.88,
+                        displayLabel: phon.label,
+                        onEnd: function () {
+                            sequenceTimer = setTimeout(stepVowel, 260);
+                        }
+                    });
+                }
+                stepVowel();
+            }
+
+            function handleTestAZ() {
+                if (state.activeMode !== 1) handleSwitchMode(1);
+                stopAllSpeech();
+                const allLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+                let idx = 0;
+
+                function stepAlpha() {
+                    if (idx >= allLetters.length) {
+                        setSpeakingIndicator(false, 'Selesai Tes A-Z');
+                        return;
+                    }
+                    const ch = allLetters[idx++];
+                    const btn = document.getElementById('consBtn_' + ch) || document.getElementById('vowelBtn_' + ch);
+                    triggerPopAnimation(btn);
+                    const phon = getLetterPronunciation(ch);
+                    speakIndonesian(phon.tts, {
+                        rate: 0.90,
+                        displayLabel: phon.label,
+                        onEnd: function () {
+                            sequenceTimer = setTimeout(stepAlpha, 220);
+                        }
+                    });
+                }
+                stepAlpha();
+            }
+
+            function handleToggleSound() {
+                state.isMuted = !state.isMuted;
+                const btn = document.getElementById('toggleSoundBtn');
+                const icon = document.getElementById('soundIcon');
+                const label = document.getElementById('soundLabel');
+
+                if (state.isMuted) {
+                    if (btn) btn.classList.add('muted');
+                    if (icon) icon.textContent = '🔇';
+                    if (label) label.textContent = 'Suara Mati';
+                    stopAllSpeech();
+                    setSpeakingIndicator(false, 'Suara Dimatikan');
+                } else {
+                    if (btn) btn.classList.remove('muted');
+                    if (icon) icon.textContent = '🔊';
+                    if (label) label.textContent = 'Suara Aktif';
+                    setSpeakingIndicator(false, 'Suara Aktif');
+                }
+            }
+
+            // =================================================================
+            // 8. SINGLE EVENT DELEGATION (data-action & data-val)
+            // =================================================================
+            document.addEventListener('click', function (event) {
+                const target = event.target.closest('[data-action]');
+                if (!target) return;
+
+                const action = target.getAttribute('data-action');
+                const val = target.getAttribute('data-val');
+
+                try {
+                    switch (action) {
+                        case 'switch-mode':
+                            handleSwitchMode(val);
+                            break;
+                        case 'consonant':
+                        case 'select-consonant':
+                            handleSelectConsonant(val);
+                            break;
+                        case 'vowel':
+                        case 'select-vowel':
+                            handleSelectVowel(val);
+                            break;
+                        case 'speak-slot-consonant':
+                            if (state.selectedConsonant) handleSelectConsonant(state.selectedConsonant);
+                            break;
+                        case 'speak-slot-vowel':
+                            if (state.selectedVowel) handleSelectVowel(state.selectedVowel);
+                            break;
+                        case 'repeat-combo':
+                            handleRepeatCombo();
+                            break;
+                        case 'reset-combo':
+                            handleResetCombo();
+                            break;
+                        case 'select-category':
+                            handleSelectCategory(val);
+                            break;
+                        case 'select-word':
+                            handleSelectWord(val);
+                            break;
+                        case 'next-word':
+                            handleNextWord();
+                            break;
+                        case 'speak-full-word':
+                            handleSpeakFullWord();
+                            break;
+                        case 'spell-syllables':
+                            handleSpellBySyllables();
+                            break;
+                        case 'spell-letters':
+                            handleSpellByLetters();
+                            break;
+                        case 'click-syllable':
+                            handleClickSyllable(val);
+                            break;
+                        case 'click-letter':
+                            handleClickLetter(val);
+                            break;
+                        case 'test-vowels':
+                            handleTestVowels();
+                            break;
+                        case 'test-az':
+                            handleTestAZ();
+                            break;
+                        case 'toggle-sound':
+                            handleToggleSound();
+                            break;
+                        default:
+                            break;
+                    }
+                } catch (err) {
+                    console.error('Action error:', action, err);
+                }
+            });
+
+            // Inisialisasi awal saat DOM siap
+            function initApp() {
+                updateMode1UI();
+                renderMode2();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>

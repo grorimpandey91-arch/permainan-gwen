@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Berhitung Ceria - Simpan di Mulut & Hitung di Jari</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (tebal, bulat, ramah balita/PAUD) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Pengaturan 1 Halaman Penuh 16:9 Tanpa Scroll */
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Fredoka', sans-serif;
+            background-color: #FFFDF7;
+            background-image: 
+                radial-gradient(#FFD6E0 2.5px, transparent 2.5px),
+                radial-gradient(#C8E7FF 2.5px, #FFFDF7 2.5px);
+            background-size: 44px 44px;
+            background-position: 0 0, 22px 22px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Angka Utama Super Tebal & Menonjol */
+        .hero-number {
+            font-weight: 700;
+            font-size: clamp(3.6rem, 8.2vh, 5.8rem);
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        /* Animasi Awan Latar */
+        @keyframes floatCloud {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            50% { transform: translateY(-6px) translateX(10px); }
+        }
+        .cloud-float {
+            animation: floatCloud 7s ease-in-out infinite;
+        }
+
+        /* Animasi Denyut Mulut */
+        @keyframes mouthPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.07); }
+        }
+        .mouth-pulse {
+            animation: mouthPulse 2.2s ease-in-out infinite;
+        }
+
+        /* Animasi Pop saat Jari Diketuk */
+        @keyframes fingerTapAnim {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.06) translateY(-4px); }
+            100% { transform: scale(1); }
+        }
+        .finger-tapped {
+            animation: fingerTapAnim 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Animasi Getar Lembut Saat Salah */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .shake-gentle {
+            animation: gentleShake 0.45s ease-in-out;
+        }
+
+        /* Animasi Melompat Gembira Saat Benar */
+        @keyframes happyBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-6px) scale(1.02); }
+        }
+        .bounce-happy {
+            animation: happyBounce 0.75s ease-in-out infinite;
+        }
+
+        /* Tombol Pastel 3D Empuk */
+        .btn-pastel {
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+        }
+        .btn-pastel:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        /* Kanvas Konfeti */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        /* Kontainer SVG Tangan Responsif & Anti-Terpotong */
+        .hands-svg-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+        }
+        .hands-svg-wrapper svg {
+            width: 100%;
+            height: 100%;
+            max-height: 29vh;
+            overflow: visible;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen flex flex-col justify-between p-2.5 sm:p-3.5 lg:p-4 text-slate-700 relative">
+
+    <!-- Kanvas Konfeti Selebrasi -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Dekorasi Awan Latar -->
+    <div class="fixed top-2 left-3 text-4xl opacity-50 pointer-events-none cloud-float z-0">☁️</div>
+    <div class="fixed top-3 right-4 text-5xl opacity-50 pointer-events-none cloud-float z-0">☁️</div>
+
+    <!-- HEADER BAR KOMPAK -->
+    <header class="w-full max-w-[1440px] mx-auto h-[8.5vh] min-h-[50px] max-h-[68px] flex items-center justify-between bg-white/95 backdrop-blur-sm px-4 sm:px-6 rounded-2xl border-4 border-[#C8E7FF] shadow-sm z-10 shrink-0">
+        <div class="flex items-center gap-2.5">
+            <span class="text-2xl sm:text-3xl">🧸</span>
+            <h1 class="text-lg sm:text-2xl font-bold text-pink-500 tracking-tight">Berhitung Ceria</h1>
+            <span class="hidden md:inline-block bg-[#FFF3B0] text-amber-800 text-xs sm:text-sm font-semibold px-3 py-1 rounded-full border border-amber-300">
+                Simpan di Mulut 👄 & Hitung di Jari 🖐️
+            </span>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <!-- Badge Nomor Soal -->
+            <span id="question-badge" class="bg-[#D0F4DE] text-emerald-900 font-bold px-3.5 py-1 rounded-xl text-sm sm:text-base border-2 border-emerald-300">
+                Soal ke-1
+            </span>
+
+            <!-- Tombol Bantu Hitung Otomatis -->
+            <button id="btn-help" onclick="autoCountFingers()" class="bg-[#E4C1F9] hover:bg-[#d8a7f5] text-purple-950 font-bold px-3 py-1.5 rounded-xl btn-pastel text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer" title="Jalankan hitung jari otomatis">
+                <span>💡</span>
+                <span>Bantu Hitung</span>
+            </button>
+
+            <!-- Tombol Suara -->
+            <button id="btn-sound" onclick="toggleSound()" title="Suara" class="bg-[#C8E7FF] hover:bg-[#addbff] text-sky-950 px-2.5 py-1.5 rounded-xl btn-pastel text-base sm:text-lg cursor-pointer">
+                🔊
+            </button>
+
+            <!-- Skor Bintang -->
+            <div class="bg-[#FFF3B0] border-2 border-amber-300 px-3.5 py-1 rounded-xl flex items-center gap-1.5 shadow-inner">
+                <span class="text-xl sm:text-2xl">⭐</span>
+                <span id="score-display" class="text-lg sm:text-2xl font-bold text-amber-800">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE: 2 KOLOM 16:9 WIDESCREEN -->
+    <main class="w-full max-w-[1440px] mx-auto flex-1 grid grid-cols-12 gap-3 sm:gap-4 my-2.5 min-h-0 z-10">
+        
+        <!-- KOLOM KIRI (7 KOLOM): HIGHLIGHT ANGKA BESAR + VISUAL MULUT & JARI -->
+        <section class="col-span-7 bg-white/95 rounded-[2rem] border-4 border-[#FFD6E0] shadow-lg p-3 sm:p-4 flex flex-col justify-between min-h-0">
+            
+            <!-- Area 2 Kartu Soal: Angka Pertama (Mulut) + Angka Kedua (Jari) -->
+            <div class="flex-1 grid grid-cols-12 gap-2.5 sm:gap-3 items-stretch min-h-0">
+                
+                <!-- KARTU 1: ANGKA PERTAMA (SIMPAN DI MULUT) -->
+                <div onclick="speakMouthNumber()" class="col-span-5 bg-gradient-to-b from-[#FFF8D6] to-[#FFF3B0]/70 border-4 border-amber-300 rounded-3xl p-2.5 sm:p-3.5 flex flex-col items-center justify-between cursor-pointer hover:border-amber-400 transition-all relative overflow-hidden">
+                    
+                    <!-- HIGHLIGHT ANGKA PERTAMA SANGAT BESAR -->
+                    <div class="w-full flex flex-col items-center">
+                        <span class="bg-amber-400 text-amber-950 font-bold text-[11px] sm:text-xs px-3 py-0.5 rounded-full uppercase tracking-wider shadow-sm mb-1.5">
+                            1. Simpan di Mulut
+                        </span>
+                        <div class="w-24 sm:w-32 h-20 sm:h-28 bg-white rounded-3xl border-4 border-amber-400 shadow-md flex items-center justify-center">
+                            <span id="num1-display" class="hero-number text-amber-600 drop-shadow-sm">3</span>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi Wajah Ceria Menyimpan Angka di Mulut -->
+                    <div class="flex-1 flex flex-col items-center justify-center my-1">
+                        <div id="mouth-avatar" class="relative flex flex-col items-center mouth-pulse">
+                            <!-- SVG Wajah Ramah Anak -->
+                            <svg viewBox="0 0 140 120" class="w-24 h-20 sm:w-32 sm:h-28 overflow-visible">
+                                <!-- Rambut / Pita Lucu -->
+                                <circle cx="32" cy="30" r="14" fill="#FF8FAB" stroke="#E11D48" stroke-width="3"/>
+                                <circle cx="108" cy="30" r="14" fill="#FF8FAB" stroke="#E11D48" stroke-width="3"/>
+                                <!-- Kepala -->
+                                <circle cx="70" cy="64" r="46" fill="#FFE5D9" stroke="#F4A261" stroke-width="4"/>
+                                <!-- Pipi Merona -->
+                                <ellipse cx="44" cy="70" rx="8" ry="5" fill="#FF9EBB" opacity="0.75"/>
+                                <ellipse cx="96" cy="70" rx="8" ry="5" fill="#FF9EBB" opacity="0.75"/>
+                                <!-- Mata -->
+                                <circle cx="52" cy="54" r="5.5" fill="#334155"/>
+                                <circle cx="54" cy="52" r="2" fill="#FFFFFF"/>
+                                <circle cx="88" cy="54" r="5.5" fill="#334155"/>
+                                <circle cx="90" cy="52" r="2" fill="#FFFFFF"/>
+                                <!-- Mulut Tersenyum Lebar Menyimpan Angka -->
+                                <path d="M 52 78 Q 70 96 88 78 Z" fill="#FB7185" stroke="#BE123C" stroke-width="3" stroke-linejoin="round"/>
+                                <!-- Balon Pikiran / Suara Mulut -->
+                                <rect x="88" y="8" width="48" height="32" rx="14" fill="#FFFFFF" stroke="#F59E0B" stroke-width="3.5"/>
+                                <polygon points="94,38 86,47 104,39" fill="#FFFFFF" stroke="#F59E0B" stroke-width="3" stroke-linejoin="round"/>
+                                <text id="mouth-bubble-num" x="112" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#D97706">3</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Keterangan Singkat -->
+                    <div class="w-full bg-white/90 border-2 border-amber-200 rounded-2xl py-1.5 px-2 text-center">
+                        <p class="text-xs sm:text-sm font-bold text-amber-900 leading-tight">
+                            Ingat angka <span id="mouth-text-num" class="text-amber-600 underline">3</span> di mulut!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- TANDA TAMBAH (+) BESAR DI TENGAH -->
+                <div class="col-span-1 flex items-center justify-center">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 bg-[#FFD6E0] border-4 border-pink-300 rounded-2xl flex items-center justify-center shadow-sm">
+                        <span class="text-3xl sm:text-4xl font-bold text-pink-600 leading-none">+</span>
+                    </div>
+                </div>
+
+                <!-- KARTU 2: ANGKA KEDUA (HITUNG DI JARI) -->
+                <div class="col-span-6 bg-gradient-to-b from-[#E3F3FF] to-[#C8E7FF]/70 border-4 border-sky-300 rounded-3xl p-2.5 sm:p-3.5 flex flex-col items-center justify-between min-h-0">
+                    
+                    <!-- HIGHLIGHT ANGKA KEDUA SANGAT BESAR -->
+                    <div class="w-full flex flex-col items-center shrink-0">
+                        <span class="bg-sky-500 text-white font-bold text-[11px] sm:text-xs px-3 py-0.5 rounded-full uppercase tracking-wider shadow-sm mb-1.5">
+                            2. Buka & Ketuk Jari
+                        </span>
+                        <div class="w-24 sm:w-32 h-20 sm:h-28 bg-white rounded-3xl border-4 border-sky-400 shadow-md flex items-center justify-center">
+                            <span id="num2-display" class="hero-number text-sky-600 drop-shadow-sm">4</span>
+                        </div>
+                    </div>
+
+                    <!-- AREA LAPANG KHUSUS SVG JARI TANGAN UTUH -->
+                    <div class="w-full flex-1 flex items-center justify-center my-1 px-1 min-h-0">
+                        <div id="hands-container" class="hands-svg-wrapper">
+                            <!-- SVG Tangan dirender utuh via JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Status Hitungan Jari -->
+                    <div class="w-full bg-white/95 border-2 border-sky-200 rounded-2xl py-1.5 px-2.5 text-center shrink-0">
+                        <p id="finger-instruction" class="text-xs sm:text-sm font-bold text-sky-900 leading-tight truncate">
+                            Ketuk jari yang berdiri untuk menghitung maju! 👆
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- KOTAK UMPAN BALIK (FEEDBACK) DI BAGIAN BAWAH KOLOM KIRI -->
+            <div id="feedback-box" class="mt-2.5 rounded-2xl px-4 py-2.5 border-4 flex items-center justify-between transition-all duration-300 bg-[#F8FAFC] border-slate-200 text-slate-700 shrink-0 min-h-[62px]">
+                <div class="flex items-center gap-3">
+                    <span id="feedback-emoji" class="text-3xl sm:text-4xl">👉</span>
+                    <div>
+                        <h2 id="feedback-title" class="text-base sm:text-lg font-bold leading-tight">
+                            Simpan angka pertama di mulut, lalu hitung jari!
+                        </h2>
+                        <p id="feedback-subtitle" class="text-xs sm:text-sm font-medium opacity-85">
+                            Ketuk jari satu per satu atau langsung tekan jawaban di sebelah kanan.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- KOLOM KANAN (5 KOLOM): KOTAK JAWABAN, KEYPAD ANGKA & TOMBOL NEXT -->
+        <section class="col-span-5 bg-white/95 rounded-[2rem] border-4 border-[#E4C1F9] shadow-lg p-3 sm:p-4 flex flex-col justify-between min-h-0">
+            
+            <!-- Tampilan Persamaan & Kotak Jawaban Besar -->
+            <div class="bg-[#FAF5FF] border-4 border-[#E4C1F9] rounded-3xl p-2.5 sm:p-3.5 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 pl-1">
+                    <span id="eq-num1" class="text-2xl sm:text-4xl font-bold text-amber-600">3</span>
+                    <span class="text-2xl sm:text-3xl font-bold text-pink-400">+</span>
+                    <span id="eq-num2" class="text-2xl sm:text-4xl font-bold text-sky-600">4</span>
+                    <span class="text-2xl sm:text-4xl font-bold text-purple-500">=</span>
+                </div>
+
+                <!-- Kotak Jawaban Anak -->
+                <div id="answer-box" class="w-24 sm:w-32 h-14 sm:h-16 bg-white border-4 border-purple-400 rounded-2xl flex items-center justify-center shadow-inner">
+                    <span id="answer-display" class="text-4xl sm:text-5xl font-bold text-purple-300">?</span>
+                </div>
+            </div>
+
+            <!-- Keypad Angka Besar Ramah Balita (3x4 Grid) -->
+            <div class="flex-1 grid grid-cols-3 gap-2 sm:gap-2.5 my-2.5 min-h-0">
+                <button onclick="pressNumber(1)" class="bg-[#FFF3B0] hover:bg-[#ffe875] border-b-4 border-amber-300 text-amber-950 font-bold text-2xl sm:text-4xl rounded-2xl btn-pastel flex items-center justify-center cursor-pointer">1</button>
+                <button onclick="pressNumber(2)" class="bg-[#FFF3B0] hover:bg-[#ffe875] border-b-4 border-amber-300 text-amber-950 font-bold text-2xl sm:text-4xl rounded-2xl btn-pastel flex items-center justify-center cursor-pointer">2</button>
+                <button onclick="pressNumber(3)" class="bg-[#FFF3B0] hover:bg-[#ffe875] border-b-4 border-amber-300 text-amber-950 font-bold text-2xl sm:text-4xl rounded-2xl btn-pastel flex items-center justify-center cursor-pointer">3</button>
+
+                <button onclick="pressNumber(4)" class="bg-[#C8E7FF] hover:bg-[#a9d9ff] border-b-4 border-sky-300 text-sky-950 font-bold text-2xl sm:text-4xl rounded-2xl btn-pastel flex items-center justify-center cursor-pointer">4</button>
+                <button onclick="pressNumber(5)" class="bg-[#C8E7FF] hover:bg-[#a9d9ff] border-b-4 border-sky-300 text-sky-950 font-bold text-2xl sm:text-4xl rounded-2xl btn-pastel flex items-center justify-center cursor-pointer">5</button>
+                <button onclick="pressNumber(6)" class="bg-[#C8E7FF] hover:bg-[#a9d9ff] border-b-4 border-sky-300 text-sky-950 font-bold text-2xl sm:text-4xl rounded-2xl btn-pastel flex items-center justify-center cursor-pointer">6</button>
+
+                <button onclick="pressNumber(7)" class="bg-[#E4C1F9] hover:bg-[#d5a3f5] border-b-4 border-purple-300 text-purple-950 font-bold text-2xl sm:text-4xl rounded-2xl btn-pastel flex items-center justify-center cursor-pointer">7</button>
+                <button onclick="pressNumber(8)" class="bg-[#E4C1F9] hover:bg-[#d5a3f5] border-b-4 border-purple-300 text-purple-950 font-bold text-2xl sm:text-4xl rounded-2xl btn-pastel flex items-center justify-center cursor-pointer">8</button>
+                <button onclick="pressNumber(9)" class="bg-[#E4C1F9] hover:bg-[#d5a3f5] border-b-4 border-purple-300 text-purple-950 font-bold text-2xl sm:text-4xl rounded-2xl btn-pastel flex items-center justify-center cursor-pointer">9</button>
+
+                <!-- Tombol Hapus -->
+                <button onclick="clearInput()" class="bg-[#FFD6E0] hover:bg-[#ffbccd] border-b-4 border-pink-300 text-pink-950 font-bold text-base sm:text-xl rounded-2xl btn-pastel flex flex-col items-center justify-center leading-tight cursor-pointer">
+                    <span>⌫</span>
+                    <span class="text-xs sm:text-sm">Hapus</span>
+                </button>
+
+                <!-- Angka 0 -->
+                <button onclick="pressNumber(0)" class="bg-[#FFF3B0] hover:bg-[#ffe875] border-b-4 border-amber-300 text-amber-950 font-bold text-2xl sm:text-4xl rounded-2xl btn-pastel flex items-center justify-center cursor-pointer">0</button>
+
+                <!-- Tombol Cek Jawaban -->
+                <button id="btn-check" onclick="checkAnswer()" class="bg-[#D0F4DE] hover:bg-[#b5eccb] border-b-4 border-emerald-400 text-emerald-950 font-bold text-base sm:text-xl rounded-2xl btn-pastel flex flex-col items-center justify-center leading-tight cursor-pointer">
+                    <span>✨</span>
+                    <span class="text-xs sm:text-base">Cek!</span>
+                </button>
+            </div>
+
+            <!-- Tombol Soal Berikutnya (Terkunci Sebelum Jawaban Benar) -->
+            <button id="btn-next" onclick="nextQuestion()" disabled class="w-full h-12 sm:h-14 rounded-2xl font-bold text-sm sm:text-lg flex items-center justify-center gap-2 transition-all shrink-0 bg-slate-200 text-slate-400 border-2 border-slate-300 cursor-not-allowed">
+                <span id="btn-next-icon">🔒</span>
+                <span id="btn-next-text">Jawab benar dulu untuk lanjut</span>
+            </button>
+
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. STATE PERMAINAN
+        // ==========================================
+        let state = {
+            num1: 3,
+            num2: 4,
+            correctAnswer: 7,
+            userInput: '',
+            questionCount: 1,
+            score: 0,
+            isAnsweredCorrectly: false,
+            soundEnabled: true,
+            countedFingers: [], // indeks jari yang sudah diketuk (0 .. num2-1)
+            autoCountTimer: null
+        };
+
+        const praiseMessages = [
+            { title: "Hebat! Jawabanmu Benar! 🎉🌟", sub: "Kamu pintar sekali menghitung pakai mulut dan jari!" },
+            { title: "Yeeey! Tepat Sekali! 🥳👏", sub: "Bintang untuk anak hebat sepertimu! Ayo lanjut!" },
+            { title: "Luar Biasa! Pintar Berhitung! 🌈✨", sub: "Klik tombol Soal Berikutnya untuk tantangan baru!" }
+        ];
+
+        const tryAgainMessages = [
+            { title: "Ups, belum tepat! Ayo ulang lagi 💪😊", sub: "Simpan angka pertama di mulut, lalu ketuk semua jari yang berdiri!" },
+            { title: "Hampir benar sayang! Coba hitung lagi 🤗🌟", sub: "Gunakan tombol 💡 Bantu Hitung di atas jika butuh bantuan ya!" },
+            { title: "Ayo coba hitung pelan-pelan lagi 🧸✨", sub: "Kamu pasti bisa! Jawab sampai benar untuk lanjut." }
+        ];
+
+        // ==========================================
+        // 2. SISTEM SUARA (WEB AUDIO API)
+        // ==========================================
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
+            if (state.soundEnabled) playPopSound(600);
+        }
+
+        function playPopSound(freq = 540) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.35, audioCtx.currentTime + 0.09);
+
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.09);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            } catch (e) {}
+        }
+
+        function playSuccessSound() {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 E5 G5 C6
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    const t = audioCtx.currentTime + i * 0.1;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.24, t);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.35);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.36);
+                });
+            } catch (e) {}
+        }
+
+        function playGentleWrongSound() {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const notes = [392.00, 349.23];
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    const t = audioCtx.currentTime + i * 0.16;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.18, t);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.26);
+                });
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 3. GENERATOR SOAL & ILUSTRASI JARI TANGAN UTUH
+        // ==========================================
+        function generateQuestion() {
+            if (state.autoCountTimer) {
+                clearInterval(state.autoCountTimer);
+                state.autoCountTimer = null;
+            }
+
+            let newNum1 = Math.floor(Math.random() * 9) + 1;
+            let newNum2 = Math.floor(Math.random() * 9) + 1;
+
+            if (newNum1 === state.num1 && newNum2 === state.num2) {
+                newNum2 = (newNum2 % 9) + 1;
+            }
+
+            state.num1 = newNum1;
+            state.num2 = newNum2;
+            state.correctAnswer = newNum1 + newNum2;
+            state.userInput = '';
+            state.isAnsweredCorrectly = false;
+            state.countedFingers = [];
+
+            // Update Angka Besar Highlight & Teks
+            document.getElementById('question-badge').textContent = `Soal ke-${state.questionCount}`;
+            document.getElementById('num1-display').textContent = state.num1;
+            document.getElementById('num2-display').textContent = state.num2;
+            document.getElementById('mouth-bubble-num').textContent = state.num1;
+            document.getElementById('mouth-text-num').textContent = state.num1;
+            document.getElementById('eq-num1').textContent = state.num1;
+            document.getElementById('eq-num2').textContent = state.num2;
+
+            updateAnswerDisplay();
+            renderHandsSVG();
+            resetFeedbackBox();
+            lockNextButton();
+        }
+
+        /**
+         * Merender 1 tangan (jika num2 <= 5) atau 2 tangan (jika num2 >= 6)
+         * Menggunakan viewBox yang lega dengan padding aman di semua sisi
+         * agar seluruh ujung jari, gelembung hitung maju, dan telapak tangan tampil 100% utuh.
+         */
+        function renderHandsSVG() {
+            const container = document.getElementById('hands-container');
+            const totalRaised = state.num2;
+            const needTwoHands = totalRaised > 5;
+
+            // Warna pastel ceria untuk tiap jari yang teracung
+            const activeFingerColors = [
+                { fill: '#FFADAD', stroke: '#E11D48' }, // Merah muda pastel
+                { fill: '#FFD6A5', stroke: '#EA580C' }, // Oranye pastel
+                { fill: '#FDFFB6', stroke: '#CA8A04' }, // Kuning pastel
+                { fill: '#CAFFBF', stroke: '#16A34A' }, // Hijau pastel
+                { fill: '#9BF6FF', stroke: '#0284C7' }  // Biru langit pastel
+            ];
+
+            // ViewBox luas dengan margin atas ekstra (y mulai dari -42) untuk gelembung hitungan
+            const viewBoxWidth = needTwoHands ? 440 : 220;
+            const viewBoxHeight = 235;
+
+            let svgContent = `<svg viewBox="0 -42 ${viewBoxWidth} ${viewBoxHeight}" preserveAspectRatio="xMidYMid meet">`;
+
+            // Gambar Tangan Pertama (Jari ke-1 sampai ke-5)
+            const hand1Raised = Math.min(totalRaised, 5);
+            svgContent += buildSingleHandSVG(15, 0, hand1Raised, 0, activeFingerColors, false);
+
+            // Gambar Tangan Kedua (Jari ke-6 sampai ke-9) jika angka kedua > 5
+            if (needTwoHands) {
+                const hand2Raised = totalRaised - 5;
+                svgContent += buildSingleHandSVG(225, 0, hand2Raised, 5, activeFingerColors, true);
+            }
+
+            svgContent += `</svg>`;
+            container.innerHTML = svgContent;
+
+            document.getElementById('finger-instruction').innerHTML = 
+                `Mulai dari <b>${state.num1}</b> di mulut, ketuk <b>${state.num2}</b> jari yang berdiri! 👆`;
+        }
+
+        /**
+         * Membangun SVG satu tangan lengkap (5 jari + telapak tangan)
+         * @param {number} offsetX - Posisi horizontal tangan
+         * @param {number} offsetY - Posisi vertikal tangan
+         * @param {number} raisedCount - Jumlah jari teracung pada tangan ini (0..5)
+         * @param {number} startIndex - Indeks global jari (0 untuk tangan 1, 5 untuk tangan 2)
+         * @param {Array} colors - Palet warna pastel jari
+         * @param {boolean} mirror - Cerminkan urutan ibu jari agar natural seperti dua tangan terbuka
+         */
+        function buildSingleHandSVG(offsetX, offsetY, raisedCount, startIndex, colors, mirror) {
+            // Konfigurasi 5 jari dalam 1 tangan (lebar total ~190px)
+            // Urutan default (tangan kiri menghadap depan): Jempol, Telunjuk, Tengah, Manis, Kelingking
+            const baseFingers = [
+                { name: 'Jempol',     x: 16,  topY: 56,  height: 58, width: 28, angle: -18 },
+                { name: 'Telunjuk',   x: 50,  topY: 16,  height: 92, width: 26, angle: -5 },
+                { name: 'Tengah',     x: 83,  topY: 6,   height: 102, width: 27, angle: 0 },
+                { name: 'Manis',      x: 117, topY: 18,  height: 90, width: 26, angle: 5 },
+                { name: 'Kelingking', x: 149, topY: 36,  height: 74, width: 24, angle: 12 }
+            ];
+
+            // Jika tangan kedua, urutkan dari Kelingking ke Jempol agar jempol berada di sisi dalam
+            const fingersLayout = mirror
+                ? [
+                    { name: 'Kelingking', x: 17,  topY: 36,  height: 74, width: 24, angle: -12 },
+                    { name: 'Manis',      x: 47,  topY: 18,  height: 90, width: 26, angle: -5 },
+                    { name: 'Tengah',     x: 80,  topY: 6,   height: 102, width: 27, angle: 0 },
+                    { name: 'Telunjuk',   x: 114, topY: 16,  height: 92, width: 26, angle: 5 },
+                    { name: 'Jempol',     x: 146, topY: 56,  height: 58, width: 28, angle: 18 }
+                  ]
+                : baseFingers;
+
+            let g = `<g transform="translate(${offsetX}, ${offsetY})">`;
+
+            // 1. Gambar ke-5 jari terlebih dahulu (di belakang telapak tangan)
+            fingersLayout.forEach((f, localIdx) => {
+                const isRaised = localIdx < raisedCount;
+                const globalIdx = startIndex + localIdx;
+                const countValue = state.num1 + globalIdx + 1;
+                const isCounted = state.countedFingers.includes(globalIdx);
+                const colorObj = colors[localIdx % colors.length];
+
+                const cx = f.x + f.width / 2;
+                const pivotY = 108;
+
+                if (isRaised) {
+                    // Jari Teracung (Berdiri & Interaktif)
+                    const fillCol = isCounted ? '#A7F3D0' : colorObj.fill;
+                    const strokeCol = isCounted ? '#059669' : colorObj.stroke;
+
+                    g += `
+                        <g class="cursor-pointer finger-group" onclick="tapFinger(${globalIdx})" transform="rotate(${f.angle}, ${cx}, ${pivotY})">
+                            <!-- Batang Jari Berdiri -->
+                            <rect x="${f.x}" y="${f.topY}" width="${f.width}" height="${f.height}" rx="${f.width / 2}"
+                                  fill="${fillCol}" stroke="${strokeCol}" stroke-width="3.5" />
+                            <!-- Garis Kuku Lucu -->
+                            <rect x="${f.x + 5}" y="${f.topY + 5}" width="${f.width - 10}" height="12" rx="6"
+                                  fill="#FFFFFF" opacity="0.65" />
+                            <!-- Nomor Urut Kecil di Pangkal Jari -->
+                            <circle cx="${cx}" cy="${f.topY + f.height - 16}" r="9" fill="#FFFFFF" opacity="0.9"/>
+                            <text x="${cx}" y="${f.topY + f.height - 12}" text-anchor="middle" font-size="11" font-weight="700" fill="${strokeCol}">
+                                +${globalIdx + 1}
+                            </text>
+                        </g>
+                    `;
+
+                    // Gelembung Angka Hitung Maju di Atas Ujung Jari (muncul saat diketuk)
+                    if (isCounted) {
+                        // Hitung posisi ujung jari setelah rotasi agar gelembung tepat di atas ujung jari
+                        const rad = (f.angle * Math.PI) / 180;
+                        const tipX = cx + Math.sin(rad) * (pivotY - f.topY + 18);
+                        const tipY = pivotY - Math.cos(rad) * (pivotY - f.topY + 18);
+
+                        g += `
+                            <g pointer-events="none">
+                                <circle cx="${tipX}" cy="${tipY}" r="16" fill="#10B981" stroke="#FFFFFF" stroke-width="3"/>
+                                <text x="${tipX}" y="${tipY + 6}" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">
+                                    ${countValue}
+                                </text>
+                            </g>
+                        `;
+                    }
+                } else {
+                    // Jari Terlipat (Rapi di atas telapak tangan)
+                    g += `
+                        <rect x="${f.x}" y="82" width="${f.width}" height="34" rx="${f.width / 2}"
+                              fill="#F1F5F9" stroke="#CBD5E1" stroke-width="3" />
+                    `;
+                }
+            });
+
+            // 2. Gambar Telapak Tangan & Pergelangan di Bagian Bawah
+            g += `
+                <!-- Pergelangan Tangan -->
+                <rect x="64" y="156" width="62" height="28" rx="12" fill="#FFE5D9" stroke="#F4A261" stroke-width="3.5"/>
+                <!-- Telapak Tangan -->
+                <rect x="24" y="98" width="142" height="68" rx="32" fill="#FFE5D9" stroke="#F4A261" stroke-width="4"/>
+                <!-- Garis Telapak Tangan Lucu -->
+                <path d="M 55 128 Q 95 142 135 128" fill="none" stroke="#F4A261" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            `;
+
+            g += `</g>`;
+            return g;
+        }
+
+        // ==========================================
+        // 4. INTERAKSI MULUT & JARI TANGAN
+        // ==========================================
+        function speakMouthNumber() {
+            playPopSound(440);
+            const avatar = document.getElementById('mouth-avatar');
+            avatar.classList.remove('finger-tapped');
+            void avatar.offsetWidth;
+            avatar.classList.add('finger-tapped');
+
+            const fbTitle = document.getElementById('feedback-title');
+            const fbSub = document.getElementById('feedback-subtitle');
+            const fbEmoji = document.getElementById('feedback-emoji');
+            fbEmoji.textContent = '👄';
+            fbTitle.textContent = `Angka ${state.num1} sudah disimpan di mulut!`;
+            fbSub.textContent = `Sekarang lanjutkan menghitung ${state.num2} jari yang berdiri: ${state.num1 + 1}, ${state.num1 + 2}, ...`;
+        }
+
+        function tapFinger(fingerGlobalIdx) {
+            // Hitung berurutan dari jari pertama yang belum diketuk agar ramah anak
+            let targetIdx = fingerGlobalIdx;
+            if (!state.countedFingers.includes(targetIdx)) {
+                state.countedFingers.push(targetIdx);
+            }
+
+            const spokenCount = state.num1 + targetIdx + 1;
+            // Nada naik sesuai hitungan jari
+            playPopSound(480 + targetIdx * 45);
+            renderHandsSVG();
+
+            const remaining = state.num2 - state.countedFingers.length;
+            const instr = document.getElementById('finger-instruction');
+
+            if (remaining > 0) {
+                instr.innerHTML = `Hitungan: <b class="text-emerald-600 text-base">${spokenCount}</b>! Sisa <b>${remaining}</b> jari lagi 👆`;
+            } else {
+                instr.innerHTML = `Selesai! Semua jari dihitung sampai <b class="text-emerald-600 text-base">${state.correctAnswer}</b> 🎉`;
+                // Otomatis tampilkan bantuan di kotak umpan balik
+                const fbTitle = document.getElementById('feedback-title');
+                const fbSub = document.getElementById('feedback-subtitle');
+                const fbEmoji = document.getElementById('feedback-emoji');
+                fbEmoji.textContent = '🖐️';
+                fbTitle.textContent = `Hitungan selesai di angka ${state.correctAnswer}!`;
+                fbSub.textContent = `Ayo tekan angka ${state.correctAnswer} di keypad sebelah kanan lalu klik Cek!`;
+            }
+        }
+
+        function autoCountFingers() {
+            if (state.autoCountTimer) {
+                clearInterval(state.autoCountTimer);
+            }
+            state.countedFingers = [];
+            renderHandsSVG();
+            speakMouthNumber();
+
+            let step = 0;
+            state.autoCountTimer = setInterval(() => {
+                if (step < state.num2) {
+                    tapFinger(step);
+                    step++;
+                } else {
+                    clearInterval(state.autoCountTimer);
+                    state.autoCountTimer = null;
+                }
+            }, 520);
+        }
+
+        // ==========================================
+        // 5. INPUT JAWABAN, VALIDASI & PROGRESI SOAL
+        // ==========================================
+        function updateAnswerDisplay() {
+            const disp = document.getElementById('answer-display');
+            if (state.userInput === '') {
+                disp.textContent = '?';
+                disp.classList.remove('text-purple-700', 'text-emerald-600');
+                disp.classList.add('text-purple-300');
+            } else {
+                disp.textContent = state.userInput;
+                disp.classList.remove('text-purple-300');
+                disp.classList.add(state.isAnsweredCorrectly ? 'text-emerald-600' : 'text-purple-700');
+            }
+        }
+
+        function pressNumber(digit) {
+            if (state.isAnsweredCorrectly) return;
+            playPopSound(580);
+
+            if (state.userInput.length >= 2) {
+                state.userInput = '';
+            }
+            if (state.userInput === '0') {
+                state.userInput = String(digit);
+            } else {
+                state.userInput += String(digit);
+            }
+            updateAnswerDisplay();
+        }
+
+        function clearInput() {
+            if (state.isAnsweredCorrectly) return;
+            playPopSound(420);
+            state.userInput = '';
+            updateAnswerDisplay();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                pressNumber(parseInt(e.key, 10));
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                clearInput();
+            } else if (e.key === 'Enter') {
+                if (state.isAnsweredCorrectly) {
+                    nextQuestion();
+                } else {
+                    checkAnswer();
+                }
+            }
+        });
+
+        function checkAnswer() {
+            if (state.isAnsweredCorrectly) return;
+
+            const userVal = parseInt(state.userInput, 10);
+            if (isNaN(userVal)) {
+                playGentleWrongSound();
+                setFeedback(
+                    'neutral',
+                    '🤔',
+                    'Isi dulu angkanya yuk!',
+                    'Tekan angka jawaban di keypad sebelah kanan lalu tekan Cek!'
+                );
+                return;
+            }
+
+            if (userVal === state.correctAnswer) {
+                // JAWABAN BENAR!
+                state.isAnsweredCorrectly = true;
+                state.score += 1;
+                document.getElementById('score-display').textContent = state.score;
+                updateAnswerDisplay();
+
+                playSuccessSound();
+                launchConfetti();
+
+                const praise = praiseMessages[Math.floor(Math.random() * praiseMessages.length)];
+                setFeedback(
+                    'correct',
+                    '🥳',
+                    praise.title,
+                    `${state.num1} + ${state.num2} = ${state.correctAnswer}. ${praise.sub}`
+                );
+
+                unlockNextButton();
+            } else {
+                // JAWABAN SALAH -> WAJIB ULANG SAMPAI BENAR
+                playGentleWrongSound();
+                const retry = tryAgainMessages[Math.floor(Math.random() * tryAgainMessages.length)];
+                setFeedback('wrong', '🤗', retry.title, retry.sub);
+
+                // Kosongkan jawaban otomatis setelah jeda singkat agar siap diisi ulang
+                setTimeout(() => {
+                    if (!state.isAnsweredCorrectly) {
+                        state.userInput = '';
+                        updateAnswerDisplay();
+                    }
+                }, 550);
+            }
+        }
+
+        function setFeedback(type, emoji, title, sub) {
+            const box = document.getElementById('feedback-box');
+            document.getElementById('feedback-emoji').textContent = emoji;
+            document.getElementById('feedback-title').textContent = title;
+            document.getElementById('feedback-subtitle').textContent = sub;
+
+            box.classList.remove(
+                'bg-[#F8FAFC]', 'border-slate-200', 'text-slate-700',
+                'bg-[#D0F4DE]', 'border-emerald-400', 'text-emerald-950',
+                'bg-[#FFF3B0]', 'border-amber-400', 'text-amber-950',
+                'bounce-happy', 'shake-gentle'
+            );
+            void box.offsetWidth;
+
+            if (type === 'correct') {
+                box.classList.add('bg-[#D0F4DE]', 'border-emerald-400', 'text-emerald-950', 'bounce-happy');
+            } else if (type === 'wrong') {
+                box.classList.add('bg-[#FFF3B0]', 'border-amber-400', 'text-amber-950', 'shake-gentle');
+            } else {
+                box.classList.add('bg-[#F8FAFC]', 'border-slate-200', 'text-slate-700');
+            }
+        }
+
+        function resetFeedbackBox() {
+            setFeedback(
+                'neutral',
+                '👉',
+                `Simpan angka ${state.num1} di mulut, lalu hitung ${state.num2} jari!`,
+                'Ketuk jari satu per satu atau tekan tombol 💡 Bantu Hitung di atas.'
+            );
+        }
+
+        function lockNextButton() {
+            const btn = document.getElementById('btn-next');
+            btn.disabled = true;
+            btn.className = 'w-full h-12 sm:h-14 rounded-2xl font-bold text-sm sm:text-lg flex items-center justify-center gap-2 transition-all shrink-0 bg-slate-200 text-slate-400 border-2 border-slate-300 cursor-not-allowed';
+            document.getElementById('btn-next-icon').textContent = '🔒';
+            document.getElementById('btn-next-text').textContent = 'Jawab benar dulu untuk lanjut';
+        }
+
+        function unlockNextButton() {
+            const btn = document.getElementById('btn-next');
+            btn.disabled = false;
+            btn.className = 'w-full h-12 sm:h-14 rounded-2xl font-bold text-base sm:text-xl flex items-center justify-center gap-2 transition-all shrink-0 bg-[#FFD6E0] hover:bg-[#ffbfd0] border-b-4 border-pink-400 text-pink-950 btn-pastel cursor-pointer bounce-happy';
+            document.getElementById('btn-next-icon').textContent = '➡️';
+            document.getElementById('btn-next-text').textContent = 'Soal Berikutnya';
+        }
+
+        function nextQuestion() {
+            if (!state.isAnsweredCorrectly) return;
+            playPopSound(660);
+            state.questionCount += 1;
+            generateQuestion();
+        }
+
+        // ==========================================
+        // 6. ANIMASI KONFETI SELEBRASI
+        // ==========================================
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let confettiAnimId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const pastelConfettiColors = [
+            '#FF8FAB', '#FFD166', '#06D6A0', '#4CC9F0', '#C77DFF', '#FF9F1C'
+        ];
+
+        function launchConfetti() {
+            particles = [];
+            for (let i = 0; i < 110; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 10 + 6,
+                    color: pastelConfettiColors[Math.floor(Math.random() * pastelConfettiColors.length)],
+                    speedY: Math.random() * 4 + 3,
+                    speedX: Math.random() * 4 - 2,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 8 - 4,
+                    shape: Math.random() > 0.5 ? 'circle' : 'rect'
+                });
+            }
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let active = 0;
+
+            particles.forEach((p) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+
+                if (p.y < canvas.height + 20) active++;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+
+                if (p.shape === 'circle') {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                }
+                ctx.restore();
+            });
+
+            if (active > 0) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        window.onload = function () {
+            generateQuestion();
+        };
+    </script>
+</body>
+</html>
