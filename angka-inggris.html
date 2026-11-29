@@ -113,31 +113,31 @@
       0% { transform: scale(0.95); opacity: 0.9; }
       70% { transform: scale(1.25); opacity: 0; }
       100% { transform: scale(0.95); opacity: 0; }
-    }
-    .speaking-ring::after {
-      content: '';
-      position: absolute;
-      inset: -6px;
-      border-radius: 9999px;
-      border: 4px solid #FFD166;
-      animation: pulseRing 1.1s infinite;
-      pointer-events: none;
-    }
-    /* Confetti Canvas inside 1280x720 stage */
+    /* Celebratory Confetti Canvas inside 1280x720 stage */
     #confetti-canvas {
       position: absolute;
       inset: 0;
       width: 1280px;
       height: 720px;
       pointer-events: none;
-      z-index: 60;
+      z-index: 40;
+    }
+
+    /* Ensure Start Overlay & Button always sit cleanly on top of scaled stage */
+    #audio-unlock-overlay {
+      z-index: 80;
+      pointer-events: auto;
+    }
+    #btn-start-game {
+      pointer-events: auto;
+      touch-action: manipulation;
     }
   </style>
 </head>
 <body>
 
   <!-- Dismissible Portrait Orientation Helper Pill (shown only when tablet is held vertically) -->
-  <div id="portrait-hint" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[70] bg-[#073B4C]/95 text-white px-4 py-2 rounded-full shadow-xl border-2 border-[#FFD166] flex items-center gap-2.5 text-xs sm:text-sm font-bold whitespace-nowrap">
+  <div id="portrait-hint" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[95] bg-[#073B4C]/95 text-white px-4 py-2 rounded-full shadow-xl border-2 border-[#FFD166] flex items-center gap-2.5 text-xs sm:text-sm font-bold whitespace-nowrap">
     <span class="text-lg">🔄</span>
     <span>Rotate tablet to landscape for bigger buttons</span>
     <button id="btn-dismiss-portrait" class="ml-1 w-6 h-6 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xs cursor-pointer" aria-label="Dismiss hint">✕</button>
@@ -150,8 +150,8 @@
     <canvas id="confetti-canvas" width="1280" height="720"></canvas>
 
     <!-- First-Tap Audio Unlock Banner (Ensures instant crystal-clear audio on iPad/Mobile Safari/Chrome) -->
-    <div id="audio-unlock-overlay" class="absolute inset-0 z-50 bg-[#073B4C]/80 backdrop-blur-sm flex items-center justify-center p-6 transition-opacity duration-300">
-      <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl border-4 border-[#FFD166] animate-pop">
+    <div id="audio-unlock-overlay" class="absolute inset-0 bg-[#073B4C]/80 backdrop-blur-sm flex items-center justify-center p-6 transition-opacity duration-300">
+      <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl border-4 border-[#FFD166] animate-pop relative z-10">
         <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-tr from-[#FFD166] to-[#FF9F1C] flex items-center justify-center text-5xl shadow-lg">
           🔊
         </div>
@@ -162,7 +162,7 @@
         <p class="text-slate-600 text-base mb-6">
           Tap the big green button to turn on cheerful voices and musical chimes!
         </p>
-        <button id="btn-start-game" class="btn-bubbly w-full py-4 px-6 rounded-2xl bg-[#06D6A0] hover:bg-[#05c391] text-white font-display text-2xl font-bold tracking-wide flex items-center justify-center gap-3 cursor-pointer">
+        <button id="btn-start-game" type="button" tabindex="0" class="btn-bubbly w-full py-4 px-6 rounded-2xl bg-[#06D6A0] hover:bg-[#05c391] text-white font-display text-2xl font-bold tracking-wide flex items-center justify-center gap-3 cursor-pointer focus:outline-none focus:ring-4 focus:ring-[#FFD166]">
           <span>Let's Play!</span>
           <span class="text-3xl">🚀</span>
         </button>
@@ -389,6 +389,258 @@
        GAME ENGINE & HIGH-PRECISION HYBRID AUDIO SYSTEM
        ========================================================= -->
   <script>
+    /**
+     * 1. NUMBERS 1–20 DATASET & ENCOURAGEMENT PHRASES
+     */
+    const NUMBERS_DATA = [
+      { num: 1,  word: "One",       emoji: "🍎", singular: "red apple",      plural: "red apples",      color: "#FF6B6B" },
+      { num: 2,  word: "Two",       emoji: "🐤", singular: "yellow duck",    plural: "yellow ducks",    color: "#FF9F1C" },
+      { num: 3,  word: "Three",     emoji: "🍓", singular: "sweet berry",    plural: "sweet berries",   color: "#E63946" },
+      { num: 4,  word: "Four",      emoji: "🐸", singular: "green frog",     plural: "green frogs",     color: "#06D6A0" },
+      { num: 5,  word: "Five",      emoji: "⭐", singular: "bright star",    plural: "bright stars",    color: "#F4A261" },
+      { num: 6,  word: "Six",       emoji: "🦋", singular: "blue butterfly", plural: "blue butterflies",color: "#118AB2" },
+      { num: 7,  word: "Seven",     emoji: "🌈", singular: "rainbow",        plural: "rainbows",        color: "#9B5DE5" },
+      { num: 8,  word: "Eight",     emoji: "🐙", singular: "octopus",        plural: "octopuses",       color: "#F15BB5" },
+      { num: 9,  word: "Nine",      emoji: "🎈", singular: "party balloon",  plural: "party balloons",  color: "#FF6B6B" },
+      { num: 10, word: "Ten",       emoji: "🚀", singular: "space rocket",   plural: "space rockets",   color: "#00BBF9" },
+      { num: 11, word: "Eleven",    emoji: "🍪", singular: "yummy cookie",   plural: "yummy cookies",   color: "#D97706" },
+      { num: 12, word: "Twelve",    emoji: "🧁", singular: "cupcake",        plural: "cupcakes",        color: "#EC4899" },
+      { num: 13, word: "Thirteen",  emoji: "🐢", singular: "little turtle",  plural: "little turtles",  color: "#10B981" },
+      { num: 14, word: "Fourteen",  emoji: "🌻", singular: "sunflower",      plural: "sunflowers",      color: "#EAB308" },
+      { num: 15, word: "Fifteen",   emoji: "🐳", singular: "happy whale",    plural: "happy whales",    color: "#0284C7" },
+      { num: 16, word: "Sixteen",   emoji: "🍓", singular: "strawberry",     plural: "strawberries",    color: "#EF4444" },
+      { num: 17, word: "Seventeen", emoji: "🐝", singular: "busy bee",       plural: "busy bees",       color: "#F59E0B" },
+      { num: 18, word: "Eighteen",  emoji: "🦄", singular: "unicorn",        plural: "unicorns",        color: "#8B5CF6" },
+      { num: 19, word: "Nineteen",  emoji: "🍉", singular: "watermelon",     plural: "watermelons",     color: "#059669" },
+      { num: 20, word: "Twenty",    emoji: "👑", singular: "golden crown",   plural: "golden crowns",   color: "#D97706" }
+    ];
+
+    const PRAISE_PHRASES = [
+      "Awesome job!",
+      "Super star!",
+      "Way to go!",
+      "Fantastic!",
+      "You did it!",
+      "Amazing!"
+    ];
+
+    /**
+     * 2. CHILD-FRIENDLY HYBRID AUDIO ENGINE (Safe Web Audio + SpeechSynthesis)
+     * Completely fault-tolerant so restricted browsers or devices without TTS never throw errors.
+     */
+    class KidAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.unlocked = false;
+        this.selectedVoice = null;
+        this.voices = [];
+        this.bgmPlaying = false;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+
+        // Pentatonic / Major scale frequencies for warm marimba notes (1..20)
+        this.scaleFreqs = [
+          261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88,
+          523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77,
+          1046.50, 1174.66, 1318.51, 1396.91, 1567.98, 1760.00
+        ];
+
+        this.initSpeechVoices();
+      }
+
+      initSpeechVoices() {
+        try {
+          if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+          const load = () => {
+            try {
+              const list = window.speechSynthesis.getVoices() || [];
+              if (!list.length) return;
+              this.voices = list;
+              this.populateVoiceDropdown();
+            } catch (e) {
+              // Ignore voice enumeration errors
+            }
+          };
+          load();
+          window.speechSynthesis.onvoiceschanged = load;
+        } catch (err) {
+          // Safe fallback if speechSynthesis is blocked
+        }
+      }
+
+      rankEnglishVoice(voice) {
+        const name = (voice.name || "").toLowerCase();
+        const lang = (voice.lang || "").toLowerCase();
+        if (!lang.startsWith("en")) return -100;
+        let score = 0;
+        if (lang === "en-us" || lang === "en-gb") score += 20;
+        if (name.includes("natural") || name.includes("neural") || name.includes("online")) score += 40;
+        if (name.includes("samantha") || name.includes("aria") || name.includes("jenny") || name.includes("ava") || name.includes("google us english")) score += 35;
+        if (name.includes("female") || name.includes("child") || name.includes("kid")) score += 15;
+        if (voice.localService) score += 5;
+        return score;
+      }
+
+      populateVoiceDropdown() {
+        try {
+          const select = document.getElementById("voice-select");
+          if (!select) return;
+          const englishVoices = this.voices
+            .filter(v => (v.lang || "").toLowerCase().startsWith("en"))
+            .sort((a, b) => this.rankEnglishVoice(b) - this.rankEnglishVoice(a));
+
+          if (englishVoices.length > 0 && !this.selectedVoice) {
+            this.selectedVoice = englishVoices[0];
+          }
+
+          select.innerHTML = `<option value="">✨ Best English Voice</option>`;
+          englishVoices.forEach(v => {
+            const opt = document.createElement("option");
+            opt.value = v.name;
+            opt.textContent = `${v.name.replace(/Microsoft |Google |Apple /g, "")} (${v.lang})`;
+            if (this.selectedVoice && v.name === this.selectedVoice.name) {
+              opt.selected = true;
+            }
+            select.appendChild(opt);
+          });
+        } catch (err) {
+          // Ignore UI dropdown errors
+        }
+      }
+
+      setVoiceByName(name) {
+        try {
+          if (!name) {
+            const englishVoices = this.voices
+              .filter(v => (v.lang || "").toLowerCase().startsWith("en"))
+              .sort((a, b) => this.rankEnglishVoice(b) - this.rankEnglishVoice(a));
+            this.selectedVoice = englishVoices[0] || null;
+            return;
+          }
+          this.selectedVoice = this.voices.find(v => v.name === name) || null;
+        } catch (err) {
+          // Safe ignore
+        }
+      }
+
+      unlock() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            if (!this.ctx) {
+              this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === "suspended") {
+              this.ctx.resume().catch(() => {});
+            }
+            // Play silent buffer to unlock iOS Safari audio hardware cleanly
+            if (this.ctx) {
+              const buffer = this.ctx.createBuffer(1, 1, 22050);
+              const source = this.ctx.createBufferSource();
+              source.buffer = buffer;
+              source.connect(this.ctx.destination);
+              source.start(0);
+            }
+          }
+        } catch (err) {
+          // Never block gameplay if Web Audio is restricted
+        }
+
+        try {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.resume();
+          }
+        } catch (err) {
+          // Ignore speechSynthesis resume errors
+        }
+
+        this.unlocked = true;
+      }
+
+      playTone(freq, duration = 0.25, type = "sine", volume = 0.18, delay = 0) {
+        try {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (err) {
+          // Safe audio fallback
+        }
+      }
+
+      playMarimbaNote(num) {
+        const idx = Math.max(0, Math.min(19, (num || 1) - 1));
+        const baseFreq = this.scaleFreqs[idx];
+        this.playTone(baseFreq, 0.32, "sine", 0.22, 0);
+        this.playTone(baseFreq * 2, 0.14, "triangle", 0.07, 0);
+      }
+
+      playSuccessChime() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, i) => {
+          this.playTone(freq, 0.28, "triangle", 0.18, i * 0.085);
+        });
+      }
+
+      playGentleBoop() {
+        this.playTone(240, 0.2, "sine", 0.14, 0);
+        this.playTone(196, 0.26, "sine", 0.14, 0.12);
+      }
+
+      toggleBGM() {
+        this.bgmPlaying = !this.bgmPlaying;
+        if (this.bgmPlaying) {
+          const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46];
+          this.bgmStep = 0;
+          this.bgmTimer = setInterval(() => {
+            if (!this.bgmPlaying) return;
+            const freq = melody[this.bgmStep % melody.length];
+            this.playTone(freq, 0.38, "sine", 0.045, 0);
+            this.bgmStep++;
+          }, 520);
+        } else if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+        return this.bgmPlaying;
+      }
+
+      speak(text, options = {}) {
+        const { rate = 0.92, pitch = 1.12, onStart, onEnd } = options;
+        try {
+          if (!("speechSynthesis" in window)) {
+            if (onEnd) onEnd();
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "en-US";
+          utter.rate = rate;
+          utter.pitch = pitch;
+          if (this.selectedVoice) {
+            utter.voice = this.selectedVoice;
+          }
+          utter.onstart = () => { if (onStart) onStart(); };
+          utter.onend = () => { if (onEnd) onEnd(); };
+          utter.onerror = () => { if (onEnd) onEnd(); };
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          if (onEnd) onEnd();
+        }
+      }
+    }
+
     /**
      * 3. CELEBRATION CONFETTI SYSTEM (1280x720 Logical Canvas)
      */
@@ -778,53 +1030,53 @@
       // Update Tab Styling
       document.querySelectorAll(".mode-tab").forEach(tab => {
         if (tab.dataset.mode === newMode) {
-          tab.classList.remove("bg-white", "text-[#073B4C]");
-          tab.classList.add("bg-[#118AB2]", "text-white");
-        } else {
-          tab.classList.remove("bg-[#118AB2]", "text-white");
-          tab.classList.add("bg-white", "text-[#073B4C]");
+      // First-Tap Unlock Overlay (Synchronous UI transition first, safe async audio second)
+      const overlay = document.getElementById("audio-unlock-overlay");
+      const btnStartGame = document.getElementById("btn-start-game");
+      let gameStarted = false;
+
+      function handleStartGame(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
         }
-      });
+        if (gameStarted) return;
+        gameStarted = true;
 
-      // Toggle Views
-      document.getElementById("view-learn").classList.toggle("hidden", newMode !== "learn");
-      document.getElementById("view-listen").classList.toggle("hidden", newMode !== "listen");
-      document.getElementById("view-count").classList.toggle("hidden", newMode !== "count");
+        // 1. Immediately hide start overlay and initialize game UI synchronously
+        if (overlay) {
+          overlay.style.pointerEvents = "none";
+          overlay.classList.add("opacity-0");
+          setTimeout(() => {
+            if (overlay && overlay.parentNode) {
+              overlay.remove();
+            }
+          }, 320);
+        }
+        switchMode("learn");
 
-      if (newMode === "learn") {
-        selectLearnNumber(state.currentNumber, true);
-      } else if (newMode === "listen") {
-        startListenRound();
-      } else if (newMode === "count") {
-        startCountRound();
+        // 2. Safely unlock audio and play welcome chime/speech asynchronously
+        setTimeout(() => {
+          try {
+            audio.unlock();
+            audio.playSuccessChime();
+            selectLearnNumber(1, true);
+          } catch (err) {
+            // Game remains 100% playable even if audio is muted/blocked
+          }
+        }, 10);
       }
-    }
 
-    // Initialize Application on Window Load
-    window.addEventListener("load", () => {
-      updateStageScale();
-      initLearnGrid();
-      selectLearnNumber(1, false);
-      animateConfetti();
-
-      // Dismissible Portrait Orientation Hint
-      const btnDismissPortrait = document.getElementById("btn-dismiss-portrait");
-      if (btnDismissPortrait) {
-        btnDismissPortrait.addEventListener("click", () => {
-          portraitHintDismissed = true;
-          document.getElementById("portrait-hint").classList.add("hidden");
+      if (btnStartGame) {
+        btnStartGame.addEventListener("click", handleStartGame);
+        btnStartGame.addEventListener("pointerup", handleStartGame);
+        btnStartGame.addEventListener("touchend", handleStartGame, { passive: false });
+        btnStartGame.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            handleStartGame(e);
+          }
         });
       }
-
-      // First-Tap Unlock Overlay
-      const overlay = document.getElementById("audio-unlock-overlay");
-      document.getElementById("btn-start-game").addEventListener("click", () => {
-        audio.unlock();
-        audio.playSuccessChime();
-        overlay.classList.add("opacity-0", "pointer-events-none");
-        setTimeout(() => overlay.remove(), 350);
-        selectLearnNumber(1, true);
-      });
 
       // Mode Tabs
       document.querySelectorAll(".mode-tab").forEach(tab => {
