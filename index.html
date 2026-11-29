@@ -3,19 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <title>Dunia Belajar Anak Ceria</title>
 
-  <!-- Konfigurasi PWA & Ikon Instan -->
+  <!-- Konfigurasi PWA & Ikon PNG Wajib Android/Tablet -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#3b82f6" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%233b82f6'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='280'%3E%F0%9F%8E%88%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%233b82f6'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='280'%3E%F0%9F%8E%88%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3771/3771417.png" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3771/3771417.png" />
 
   <style>
     * {
@@ -252,18 +249,14 @@
   </main>
 
   <script>
-    // 1. Registrasi Service Worker & Auto-Update tanpa perlu Hard Refresh
+    // 1. Registrasi Service Worker & Auto-Update
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-          .then((reg) => {
-            // Paksa cek pembaruan setiap kali aplikasi dibuka
-            reg.update();
-          })
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => reg.update())
           .catch((err) => console.warn('SW gagal didaftarkan:', err));
       });
 
-      // Otomatis muat ulang halaman saat versi baru dari GitHub selesai aktif
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!refreshing) {
@@ -273,10 +266,19 @@
       });
     }
 
-    // 2. Tangkap tombol Install App dari Chrome
+    // 2. Pengaturan Tombol Install App di Chrome / Tablet
     let deferredPrompt = null;
     const installBtn = document.getElementById('installBtn');
     const statusText = document.getElementById('statusText');
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    if (isStandalone) {
+      statusText.textContent = 'Mode Aplikasi Aktif';
+    } else {
+      // Tampilkan tombol sejak awal agar tetap bisa diklik di tablet
+      installBtn.style.display = 'inline-flex';
+    }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -285,14 +287,22 @@
     });
 
     installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        installBtn.style.display = 'none';
-        statusText.textContent = 'Aplikasi Terpasang';
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.style.display = 'none';
+          statusText.textContent = 'Aplikasi Terpasang';
+        }
+        deferredPrompt = null;
+      } else {
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isIOS) {
+          alert('Untuk install di iPad: Ketuk ikon Share (kotak panah ke atas) di Safari, lalu pilih "Tambahkan ke Layar Utama" (Add to Home Screen).');
+        } else {
+          alert('Untuk install di Tablet Android: Ketuk ikon titik tiga (⋮) di pojok kanan atas Chrome (pastikan mode "Situs desktop" tidak dicentang), lalu pilih "Install aplikasi" atau "Tambahkan ke layar utama".');
+        }
       }
-      deferredPrompt = null;
     });
 
     window.addEventListener('appinstalled', () => {

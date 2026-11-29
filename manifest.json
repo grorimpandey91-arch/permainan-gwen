@@ -1,8 +1,7 @@
 {
   "name": "Dunia Belajar Anak Ceria",
   "short_name": "Belajar Ceria",
-  "description": "Kumpulan permainan edukasi interaktif untuk anak: Belajar Membaca, Berhitung, dan Angka Bahasa Inggris.",
-  "start_url": "index.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
@@ -10,9 +9,15 @@
   "theme_color": "#3b82f6",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%233b82f6'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='280'%3E%F0%9F%8E%88%3C/text%3E%3C/svg%3E",
+      "src": "https://cdn-icons-png.flaticon.com/512/3771/3771417.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3771/3771417.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
