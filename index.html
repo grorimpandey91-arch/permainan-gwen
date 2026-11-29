@@ -11,8 +11,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png" />
 
   <style>
     * {
@@ -209,6 +210,40 @@
         grid-template-columns: 1fr;
       }
     }
+    /* Lapisan permainan: game dibuka di dalam halaman ini (iframe)
+       supaya mode layar penuh tidak hilang saat berpindah halaman */
+    #gameLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #ffffff;
+      display: none;
+    }
+    #gameLayer.open { display: block; }
+    #gameFrame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    #homeBtn {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      background: rgba(15, 23, 42, 0.55);
+      color: #ffffff;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+    }
   </style>
 </head>
 <body>
@@ -253,6 +288,11 @@
       Sentuh salah satu kartu permainan untuk mulai belajar
     </footer>
   </main>
+
+  <div id="gameLayer" aria-hidden="true">
+    <button id="homeBtn" type="button" aria-label="Kembali ke menu">🏠</button>
+    <iframe id="gameFrame" title="Permainan" allow="autoplay; fullscreen"></iframe>
+  </div>
 
   <script>
     // 1. Registrasi Service Worker
@@ -308,6 +348,65 @@
     window.addEventListener('appinstalled', () => {
       installBtn.style.display = 'none';
       statusText.textContent = 'Mode Aplikasi Aktif';
+    });
+    // 3. Layar penuh + buka permainan tanpa meninggalkan halaman menu
+    // Browser hanya mengizinkan layar penuh setelah layar disentuh,
+    // jadi sentuhan pertama di mana saja langsung mengaktifkannya.
+    const root = document.documentElement;
+    let fsPending = false;
+    function goFullscreen() {
+      if (fsPending || document.fullscreenElement || !root.requestFullscreen) return;
+      fsPending = true;
+      root.requestFullscreen({ navigationUI: 'hide' })
+        .then(() => {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        })
+        .catch(() => {})
+        .finally(() => { fsPending = false; });
+    }
+    document.addEventListener('pointerdown', goFullscreen);
+
+    const gameLayer = document.getElementById('gameLayer');
+    const gameFrame = document.getElementById('gameFrame');
+    const homeBtn = document.getElementById('homeBtn');
+
+    function openGame(url) {
+      gameFrame.src = url;
+      gameLayer.classList.add('open');
+      gameLayer.setAttribute('aria-hidden', 'false');
+      history.pushState({ game: url }, '');
+    }
+
+    function closeGame() {
+      gameLayer.classList.remove('open');
+      gameLayer.setAttribute('aria-hidden', 'true');
+      gameFrame.src = 'about:blank';
+    }
+
+    document.querySelectorAll('.card').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        e.preventDefault();
+        openGame(card.getAttribute('href'));
+      });
+    });
+
+    // Sentuhan di dalam permainan juga bisa mengaktifkan layar penuh lagi
+    // (misalnya setelah anak menekan tombol Kembali sekali)
+    gameFrame.addEventListener('load', () => {
+      try {
+        gameFrame.contentDocument.addEventListener('pointerdown', goFullscreen);
+      } catch (err) { /* abaikan */ }
+    });
+
+    // Tombol 🏠 dan tombol Kembali Android sama-sama menutup permainan
+    homeBtn.addEventListener('click', () => {
+      if (history.state && history.state.game) history.back();
+      else closeGame();
+    });
+    window.addEventListener('popstate', () => {
+      if (gameLayer.classList.contains('open')) closeGame();
     });
   </script>
 </body>
