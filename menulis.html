@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="referrer" content="no-referrer">
     <title>Studio Kaligrafi Ajaib - Belajar Membaca &amp; Menulis</title>
     <style>
         /* =====================================================================
@@ -49,7 +50,7 @@
             background: #FFFFFF;
             border: 2px solid #E2E8F0;
             border-radius: 18px;
-            padding: 6px 12px;
+            padding: 6px 12px 6px 56px;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
         }
 
@@ -772,11 +773,6 @@
 
         /* =====================================================================
            1. VEKTOR STROKE HURUF KECIL (a - z) TERKALIBRASI SEMPURNA
-           Koordinat ternormalisasi [0.0 .. 1.0]:
-           - Garis atas (ascender)   : y = 0.08
-           - Garis tengah (x-height) : y = 0.35
-           - Garis dasar (baseline)  : y = 0.78
-           - Garis ekor (descender)  : y = 0.96
            ===================================================================== */
         var GLYPH_VECTORS = {
             a: {
@@ -1127,7 +1123,6 @@
             { text: 'z', emoji: '🦓', word: 'zebra', highlight: 'z', speech: 'Huruf z, untuk zebra.' }
         ];
 
-        // Format: [kataUtuh, sukuAwal, sukuLanjutan, emoji, tema, pemecahanSukuKata]
         var MASTER_WORDS = [
             // --- HEWAN (35) ---
             ['kuda', 'ku', 'da', '🐴', 'hewan', 'ku-da'],
@@ -1318,6 +1313,14 @@
             ['otak', 'o', 'tak', '🧠', 'tubuh', 'o-tak']
         ];
 
+        var LETTER_SOUND_HINT = {
+            'a': 'aah', 'b': 'béh', 'c': 'céh', 'd': 'déh', 'e': 'éh', 'f': 'èf',
+            'g': 'géh', 'h': 'hah', 'i': 'iih', 'j': 'jéh', 'k': 'kah', 'l': 'èl',
+            'm': 'èm', 'n': 'èn', 'o': 'ooh', 'p': 'péh', 'q': 'ki', 'r': 'èr',
+            's': 'ès', 't': 'téh', 'u': 'uuh', 'v': 'véh', 'w': 'wéh', 'x': 'èks',
+            'y': 'yéh', 'z': 'zèt'
+        };
+
         /* =====================================================================
            3. HELPER DOM AMAN & STATE GLOBAL PERMAINAN
            ===================================================================== */
@@ -1368,10 +1371,6 @@
             });
         }
 
-        /* =====================================================================
-           PEMBANGUN POOL SOAL PER MODE:
-           - Mode 'syllables' STRICT HANYA 1 SUKU KATA TUNGGAL (2-3 HURUF)
-           ===================================================================== */
         function buildDynamicPoolForMode(mode) {
             var poolWords = getFilteredMasterWords();
 
@@ -1380,7 +1379,6 @@
             }
 
             if (mode === 'syllables') {
-                // Ekstrak suku kata tunggal 2-3 huruf unik dari kata-kata pada tema aktif
                 var syllableMap = {};
                 var syllableList = [];
 
@@ -1395,13 +1393,13 @@
                             if (!syllableMap[syl]) {
                                 syllableMap[syl] = true;
                                 syllableList.push({
-                                    text: syl,          // Teks di kanvas HANYA suku kata tunggal (2-3 huruf)
+                                    text: syl,
                                     syllable: syl,
-                                    word: word,         // Kata contoh di kartu sebelah kiri
+                                    word: word,
                                     partIndex: partIdx,
                                     parts: parts,
                                     emoji: emoji,
-                                    speech: 'Suku kata: ' + syl + '. Seperti pada kata: ' + word + '.'
+                                    speech: 'Suku kata ' + syl + ', seperti pada kata ' + word + '.'
                                 });
                             }
                         }
@@ -1515,21 +1513,20 @@
         }
 
         /* =====================================================================
-           4. MESIN SUARA MANUSIA NATURAL BAHASA INDONESIA (100% NON-SINTESIS)
+           4. MESIN SUARA STABIL (WEB SPEECH + CADANGAN GOOGLEAPIS HTML5 AUDIO)
+           Sama seperti di membaca.html agar pasti keluar suara di tablet Android
            ===================================================================== */
-        var selectedHumanVoice = null;
-        var hasIndonesianHumanVoice = false;
+        var lockedEngine = null; // 'webspeech' | 'html5tts'
+        var lockedIndoFemaleVoice = null;
         var audioUnlocked = false;
         var audioEnabled = true;
         var pendingSpeechText = '';
+        var speechToken = 0;
         var speechDelayTimer = null;
-        var speechWatchdogTimer = null;
-        var speechKeepAliveTimer = null;
-        var preloadedAudioEl = null;
-        var preloadedPhrase = '';
+        var endFallbackTimer = null;
         var activeHtmlAudioEl = null;
+        var audioCache = {};
         window._activeUtterance = null;
-        window._ttsKeepAliveList = [];
 
         function setSpeakingButtonState(isSpeaking) {
             var btn = byId('btnSpeakAgain');
@@ -1561,303 +1558,242 @@
             }
         }
 
-        function buildHumanTtsStreamUrl(phrase) {
-            return 'https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=' +
-                   encodeURIComponent(String(phrase || '').trim());
-        }
-
-        function preloadHumanAudioStream(phrase) {
-            var clean = String(phrase || '').trim();
-            if (!clean || clean === preloadedPhrase) return;
-            preloadedPhrase = clean;
+        function detectAndLockSingleVoiceEngine() {
+            if (lockedEngine) return;
             try {
-                var audio = new Audio();
-                audio.preload = 'auto';
-                audio.src = buildHumanTtsStreamUrl(clean);
-                audio.load();
-                preloadedAudioEl = audio;
-            } catch (err) {
-                preloadedAudioEl = null;
-            }
-        }
+                if ('speechSynthesis' in window) {
+                    var voices = window.speechSynthesis.getVoices() || [];
+                    if (voices.length > 0) {
+                        var indoVoices = voices.filter(function (v) {
+                            var lang = (v.lang || '').toLowerCase();
+                            var name = (v.name || '').toLowerCase();
+                            return lang.indexOf('id') === 0 || lang.indexOf('in-id') === 0 ||
+                                   name.indexOf('indonesia') !== -1 || name.indexOf('damayanti') !== -1 || name.indexOf('gadis') !== -1;
+                        });
 
-        function findNaturalIndonesianVoice() {
-            try {
-                if (!('speechSynthesis' in window)) return null;
-                var voices = window.speechSynthesis.getVoices() || [];
-                if (voices.length === 0) return null;
-
-                var preferredNames = ['google bahasa indonesia', 'damayanti', 'gadis', 'ardi', 'indonesia'];
-                for (var p = 0; p < preferredNames.length; p++) {
-                    var targetName = preferredNames[p];
-                    var matched = voices.find(function (v) {
-                        var lang = (v.lang || '').toLowerCase().replace('_', '-');
-                        var name = (v.name || '').toLowerCase();
-                        return (lang === 'id-id' || lang.indexOf('id-') === 0 || lang === 'id' || name.indexOf('indonesia') !== -1) &&
-                               name.indexOf(targetName) !== -1;
-                    });
-                    if (matched) {
-                        selectedHumanVoice = matched;
-                        hasIndonesianHumanVoice = true;
-                        return selectedHumanVoice;
+                        if (indoVoices.length > 0) {
+                            indoVoices.sort(function (a, b) {
+                                function score(v) {
+                                    var n = (v.name || '').toLowerCase();
+                                    if (/google bahasa indonesia|damayanti|gadis|siti|puteri|female|wanita/.test(n)) return 0;
+                                    if (/ardi|male|pria/.test(n)) return 2;
+                                    return 1;
+                                }
+                                return score(a) - score(b);
+                            });
+                            lockedEngine = 'webspeech';
+                            lockedIndoFemaleVoice = indoVoices[0];
+                            return;
+                        }
                     }
                 }
+            } catch (e) {}
 
-                var anyIndonesian = voices.find(function (v) {
-                    var lang = (v.lang || '').toLowerCase().replace('_', '-');
-                    var name = (v.name || '').toLowerCase();
-                    return lang === 'id-id' || lang.indexOf('id-') === 0 || lang === 'id' ||
-                           name.indexOf('indonesia') !== -1 || name.indexOf('bahasa') !== -1;
-                });
-
-                if (anyIndonesian) {
-                    selectedHumanVoice = anyIndonesian;
-                    hasIndonesianHumanVoice = true;
-                    return selectedHumanVoice;
+            setTimeout(function () {
+                if (!lockedEngine) {
+                    lockedEngine = 'html5tts';
                 }
+            }, 350);
+        }
 
-                hasIndonesianHumanVoice = false;
-                selectedHumanVoice = null;
-                return null;
-            } catch (err) {
-                hasIndonesianHumanVoice = false;
-                selectedHumanVoice = null;
-                return null;
-            }
+        function getTtsAudioUrl(cleanText) {
+            return 'https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=' +
+                   encodeURIComponent(String(cleanText || '').slice(0, 190));
+        }
+
+        function getOrCreateCachedAudio(cleanText) {
+            var key = cleanText.toLowerCase();
+            if (audioCache[key]) return audioCache[key];
+            var audio = new Audio();
+            audio.preload = 'auto';
+            audio.src = getTtsAudioUrl(cleanText);
+            audioCache[key] = audio;
+            return audio;
         }
 
         function stopAllHumanSpeech() {
+            speechToken++;
             if (speechDelayTimer) {
                 clearTimeout(speechDelayTimer);
                 speechDelayTimer = null;
             }
-            if (speechWatchdogTimer) {
-                clearTimeout(speechWatchdogTimer);
-                speechWatchdogTimer = null;
-            }
-            if (speechKeepAliveTimer) {
-                clearInterval(speechKeepAliveTimer);
-                speechKeepAliveTimer = null;
+            if (endFallbackTimer) {
+                clearTimeout(endFallbackTimer);
+                endFallbackTimer = null;
             }
             if (activeHtmlAudioEl) {
                 try {
                     activeHtmlAudioEl.pause();
                     activeHtmlAudioEl.currentTime = 0;
-                } catch (e) {
-                    // Abaikan
-                }
+                } catch (e) {}
                 activeHtmlAudioEl = null;
             }
+            try {
+                if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+                    window.speechSynthesis.cancel();
+                }
+            } catch (e) {}
             setSpeakingButtonState(false);
         }
 
-        function playHumanHtmlAudioFallback(phrase) {
-            var clean = String(phrase || '').trim();
-            if (!clean || !audioEnabled) {
-                setSpeakingButtonState(false);
-                return;
-            }
-
-            try {
-                var audioObj = (preloadedAudioEl && preloadedPhrase === clean)
-                    ? preloadedAudioEl
-                    : new Audio(buildHumanTtsStreamUrl(clean));
-
-                audioObj.currentTime = 0;
-                audioObj.volume = 1.0;
-                activeHtmlAudioEl = audioObj;
-
-                audioObj.onplay = function () {
-                    setSpeakingButtonState(true);
-                };
-
-                audioObj.onended = function () {
-                    activeHtmlAudioEl = null;
-                    setSpeakingButtonState(false);
-                };
-
-                audioObj.onerror = function () {
-                    activeHtmlAudioEl = null;
-                    setSpeakingButtonState(false);
-                    if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window && audioEnabled) {
-                        try {
-                            var fallbackUtter = new SpeechSynthesisUtterance(clean);
-                            fallbackUtter.lang = 'id-ID';
-                            fallbackUtter.rate = 0.85;
-                            fallbackUtter.pitch = 1.05;
-                            fallbackUtter.volume = 1.0;
-                            window._activeUtterance = fallbackUtter;
-                            fallbackUtter.onstart = function () { setSpeakingButtonState(true); };
-                            fallbackUtter.onend = function () { setSpeakingButtonState(false); };
-                            fallbackUtter.onerror = function () { setSpeakingButtonState(false); };
-                            window.speechSynthesis.speak(fallbackUtter);
-                        } catch (err) {
-                            setSpeakingButtonState(false);
-                        }
-                    }
-                };
-
-                var playPromise = audioObj.play();
-                if (playPromise && typeof playPromise.catch === 'function') {
-                    playPromise.catch(function () {
-                        if (typeof audioObj.onerror === 'function') {
-                            audioObj.onerror();
-                        }
-                    });
-                }
-            } catch (err) {
-                setSpeakingButtonState(false);
-            }
-        }
-
-        function executeHumanSpeechNow(phrase) {
-            if (!audioEnabled) return;
-            var voice = findNaturalIndonesianVoice();
-
-            if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window) || !hasIndonesianHumanVoice || !voice) {
-                playHumanHtmlAudioFallback(phrase);
-                return;
-            }
-
-            var started = false;
-            var switchedToFallback = false;
-
-            function switchToStreamFallback() {
-                if (switchedToFallback) return;
-                switchedToFallback = true;
-                if (speechWatchdogTimer) {
-                    clearTimeout(speechWatchdogTimer);
-                    speechWatchdogTimer = null;
-                }
-                if (speechKeepAliveTimer) {
-                    clearInterval(speechKeepAliveTimer);
-                    speechKeepAliveTimer = null;
-                }
-                window._activeUtterance = null;
-                playHumanHtmlAudioFallback(phrase);
-            }
-
-            try {
-                if (window.speechSynthesis.paused) {
-                    window.speechSynthesis.resume();
-                }
-
-                var utter = new SpeechSynthesisUtterance(phrase);
-                utter.voice = voice;
-                utter.lang = voice.lang || 'id-ID';
-                utter.rate = 0.85;
-                utter.pitch = 1.05;
-                utter.volume = 1.0;
-
-                window._activeUtterance = utter;
-
-                utter.onstart = function () {
-                    started = true;
-                    if (speechWatchdogTimer) {
-                        clearTimeout(speechWatchdogTimer);
-                        speechWatchdogTimer = null;
-                    }
-                    setSpeakingButtonState(true);
-                    var banner = byId('audioUnlockBanner');
-                    if (banner) banner.classList.add('hidden');
-                };
-
-                utter.onend = function () {
-                    if (speechKeepAliveTimer) {
-                        clearInterval(speechKeepAliveTimer);
-                        speechKeepAliveTimer = null;
-                    }
-                    window._activeUtterance = null;
-                    setSpeakingButtonState(false);
-                };
-
-                utter.onerror = function () {
-                    switchToStreamFallback();
-                };
-
-                setSpeakingButtonState(true);
-                window._ttsKeepAliveList.push(utter);
-                if (window._ttsKeepAliveList.length > 6) {
-                    window._ttsKeepAliveList.shift();
-                }
-                window.speechSynthesis.speak(utter);
-
-                if (window.speechSynthesis.paused) {
-                    window.speechSynthesis.resume();
-                }
-
-                speechWatchdogTimer = setTimeout(function () {
-                    if (!started && !window.speechSynthesis.speaking) {
-                        switchToStreamFallback();
-                    }
-                }, 500);
-
-                var elapsed = 0;
-                speechKeepAliveTimer = setInterval(function () {
-                    elapsed += 300;
-                    if (window.speechSynthesis.speaking) {
-                        if (window.speechSynthesis.paused) {
-                            window.speechSynthesis.resume();
-                        }
-                    } else if (elapsed > 800) {
-                        clearInterval(speechKeepAliveTimer);
-                        speechKeepAliveTimer = null;
-                        setSpeakingButtonState(false);
-                    }
-                }, 300);
-            } catch (err) {
-                switchToStreamFallback();
-            }
-        }
-
         function speakHumanIndonesian(text, isAutoTriggered) {
-            var phrase = String(text || '').trim();
-            if (!phrase) return;
+            var cleanText = String(text || '').trim();
+            if (!cleanText) return;
 
-            preloadHumanAudioStream(phrase);
+            getOrCreateCachedAudio(cleanText);
 
             if (!audioEnabled) return;
 
             if (isAutoTriggered && !audioUnlocked) {
-                pendingSpeechText = phrase;
+                pendingSpeechText = cleanText;
                 return;
             }
 
-            stopAllHumanSpeech();
-
-            if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-                try {
-                    window.speechSynthesis.cancel();
-                } catch (e) {
-                    // Abaikan
+            if (!lockedEngine) {
+                detectAndLockSingleVoiceEngine();
+                if (!lockedEngine) {
+                    lockedEngine = 'html5tts';
                 }
-                speechDelayTimer = setTimeout(function () {
-                    executeHumanSpeechNow(phrase);
-                }, 50);
-            } else {
-                executeHumanSpeechNow(phrase);
+            }
+
+            stopAllHumanSpeech();
+            var currentToken = ++speechToken;
+            setSpeakingButtonState(true);
+
+            // JALUR A: Web Speech API
+            if (lockedEngine === 'webspeech' && lockedIndoFemaleVoice && ('speechSynthesis' in window)) {
+                try {
+                    if (window.speechSynthesis.paused) {
+                        window.speechSynthesis.resume();
+                    }
+
+                    speechDelayTimer = setTimeout(function () {
+                        if (currentToken !== speechToken) return;
+
+                        var utterance = new SpeechSynthesisUtterance(cleanText);
+                        utterance.voice = lockedIndoFemaleVoice;
+                        utterance.lang = lockedIndoFemaleVoice.lang || 'id-ID';
+                        utterance.volume = 1.0;
+                        utterance.rate = 0.88;
+                        utterance.pitch = 1.05;
+                        window._activeUtterance = utterance;
+
+                        var settled = false;
+                        var started = false;
+
+                        function finishUtterance() {
+                            if (settled) return;
+                            settled = true;
+                            clearTimeout(endFallbackTimer);
+                            if (currentToken === speechToken) {
+                                setSpeakingButtonState(false);
+                            }
+                        }
+
+                        // Jika browser tablet punya daftar suara tapi tidak berbunyi dalam 1,2 detik,
+                        // pindah permanen ke HTML5 Audio TTS (googleapis)
+                        function switchToAudioVoice() {
+                            if (started || settled || currentToken !== speechToken) return;
+                            settled = true;
+                            clearTimeout(endFallbackTimer);
+                            try { window.speechSynthesis.cancel(); } catch (e) {}
+                            lockedEngine = 'html5tts';
+                            lockedIndoFemaleVoice = null;
+                            speakHumanIndonesian(cleanText, false);
+                        }
+
+                        utterance.onstart = function () {
+                            started = true;
+                            var banner = byId('audioUnlockBanner');
+                            if (banner) banner.classList.add('hidden');
+                        };
+                        utterance.onend = finishUtterance;
+                        utterance.onerror = function (ev) {
+                            var err = ev && ev.error;
+                            if (!started && err !== 'interrupted' && err !== 'canceled') {
+                                switchToAudioVoice();
+                            } else {
+                                finishUtterance();
+                            }
+                        };
+
+                        endFallbackTimer = setTimeout(finishUtterance, 2600);
+                        setTimeout(switchToAudioVoice, 1200);
+                        window.speechSynthesis.speak(utterance);
+                    }, 45);
+                } catch (e) {
+                    lockedEngine = 'html5tts';
+                    speakHumanIndonesian(cleanText, false);
+                }
+                return;
+            }
+
+            // JALUR B: HTML5 Audio TTS (translate.googleapis.com)
+            try {
+                var audio = getOrCreateCachedAudio(cleanText);
+                activeHtmlAudioEl = audio;
+                audio.playbackRate = 0.94;
+                try { audio.currentTime = 0; } catch (e) {}
+
+                var settledAudio = false;
+                function finishAudio() {
+                    if (settledAudio) return;
+                    settledAudio = true;
+                    clearTimeout(endFallbackTimer);
+                    if (currentToken === speechToken) {
+                        setSpeakingButtonState(false);
+                    }
+                }
+
+                audio.onplaying = function () {
+                    var banner = byId('audioUnlockBanner');
+                    if (banner) banner.classList.add('hidden');
+                };
+                audio.onended = finishAudio;
+                audio.onerror = finishAudio;
+                endFallbackTimer = setTimeout(finishAudio, 3000);
+
+                var playPromise = audio.play();
+                if (playPromise && typeof playPromise.catch === 'function') {
+                    playPromise.catch(function () {
+                        if (currentToken !== speechToken || settledAudio) return;
+                        var freshAudio = new Audio(getTtsAudioUrl(cleanText));
+                        activeHtmlAudioEl = freshAudio;
+                        freshAudio.onended = finishAudio;
+                        freshAudio.onerror = finishAudio;
+                        freshAudio.play().catch(finishAudio);
+                    });
+                }
+            } catch (e) {
+                setSpeakingButtonState(false);
             }
         }
 
         function unlockAudioSystem() {
             var wasLocked = !audioUnlocked;
             audioUnlocked = true;
-            findNaturalIndonesianVoice();
+            detectAndLockSingleVoiceEngine();
+
             var banner = byId('audioUnlockBanner');
             if (banner) banner.classList.add('hidden');
 
-            if ('speechSynthesis' in window && window.speechSynthesis.paused) {
-                try {
+            try {
+                if ('speechSynthesis' in window && window.speechSynthesis.paused) {
                     window.speechSynthesis.resume();
-                } catch (e) {
-                    // Abaikan
                 }
-            }
+            } catch (e) {}
 
-            if (wasLocked && pendingSpeechText && audioEnabled) {
+            if (wasLocked && audioEnabled) {
                 var toSpeak = pendingSpeechText;
                 pendingSpeechText = '';
-                speakHumanIndonesian(toSpeak, false);
+                if (!toSpeak) {
+                    var queue = shuffleQueues[currentMode] || [];
+                    var item = queue[currentIndex];
+                    if (item) toSpeak = item.speech || item.promptSpeech;
+                }
+                if (toSpeak) {
+                    speakHumanIndonesian(toSpeak, false);
+                }
             }
         }
 
@@ -1889,7 +1825,6 @@
                 var sparkleParticles = [];
                 var quizCardsState = [];
 
-                /* Interpolasi Catmull-Rom Spline + Arc-Length Uniform Resampling (~4px) */
                 function catmullRomInterpolate(p0, p1, p2, p3, t) {
                     var t2 = t * t;
                     var t3 = t2 * t;
@@ -2164,7 +2099,6 @@
                     context.restore();
                 }
 
-                /* Pencarian posisi terproyeksi pada polyline koridor ketat + forward-step clamping */
                 function evaluateStrictCorridorAdvance(strokeObj, px, py, currentProg, corridorRadius) {
                     var pts = strokeObj.points;
                     var cum = strokeObj.cumDist;
@@ -2445,7 +2379,6 @@
                     var item = queue[currentIndex];
                     if (!item) return;
 
-                    // RESET MUTLAK SEMUA STATE GORESAN SEBELUM MERENDER SOAL BARU
                     isLessonCompleted = false;
                     hadMistakeInCurrent = false;
                     completedStrokes = [];
@@ -2546,7 +2479,6 @@
                         var queue = shuffleQueues[currentMode] || [];
                         var item = queue[currentIndex];
                         if (item) {
-                            // Pada Mode 'syllables', targetWord adalah item.text (suku kata tunggal 2-3 huruf)
                             var targetWord = (currentMode === 'letters' || currentMode === 'syllables')
                                 ? item.text
                                 : item.fullWord;
@@ -2640,7 +2572,8 @@
                             if (currentStrokeIndex < screenStrokes.length) {
                                 var nextStroke = screenStrokes[currentStrokeIndex];
                                 if (nextStroke.charIndex !== finishedCharIdx && finishedCharText) {
-                                    speakHumanIndonesian(finishedCharText, true);
+                                    var hint = LETTER_SOUND_HINT[finishedCharText] || finishedCharText;
+                                    speakHumanIndonesian(hint, true);
                                 }
                             } else {
                                 isDrawing = false;
@@ -2687,7 +2620,8 @@
                             if (praiseSub) {
                                 praiseSub.textContent = 'Huruf "' + item.text + '" untuk "' + item.word + '" selesai ditulis!';
                             }
-                            praiseSpeech = 'Hebat! Huruf ' + item.text + ', ' + item.word + '.';
+                            var lHint = LETTER_SOUND_HINT[item.text] || item.text;
+                            praiseSpeech = 'Hebat! Huruf ' + lHint + ', ' + item.word + '.';
                         } else if (currentMode === 'syllables') {
                             if (praiseSub) {
                                 praiseSub.textContent = 'Suku kata "' + item.syllable + '" (pada kata "' + item.word + '") selesai ditulis!';
@@ -2735,14 +2669,12 @@
                                 ctx.restore();
                             }
                         } else {
-                            // 1) Gambar seluruh jalur panduan abu-abu bersih (tanpa warna merah otomatis)
                             var guideWidth = Math.max(18, Math.min(28, boxH * 0.075));
                             for (var i = 0; i < screenStrokes.length; i++) {
                                 drawPolylinePath(ctx, screenStrokes[i].points, '#E2E8F0', guideWidth, 'round');
                                 drawPolylinePath(ctx, screenStrokes[i].points, '#CBD5E1', 2, 'round');
                             }
 
-                            // 2) Gambar tarikan garis yang sudah selesai dengan warna tinta pilihan
                             var inkWidth = guideWidth * (0.88 + currentPressure * 0.22);
                             for (var c = 0; c < completedStrokes.length; c++) {
                                 var doneIdx = completedStrokes[c];
@@ -2751,14 +2683,12 @@
                                 }
                             }
 
-                            // 3) Gambar progres tarikan aktif saat ini
                             if (currentStrokeIndex < screenStrokes.length && strokeProgress > 0) {
                                 var activeStroke = screenStrokes[currentStrokeIndex];
                                 var partialPts = getPartialPolyline(activeStroke, strokeProgress);
                                 drawPolylinePath(ctx, partialPts, activeColor, inkWidth, 'round');
                             }
 
-                            // 4) Gambar lencana angka urutan (1, 2, 3...) & panah arah
                             for (var s = 0; s < screenStrokes.length; s++) {
                                 var status = 'upcoming';
                                 if (completedStrokes.indexOf(s) !== -1) {
@@ -2769,7 +2699,6 @@
                                 drawDirectionArrowAndBadge(ctx, screenStrokes[s], s, status, pulseVal, 15);
                             }
 
-                            // 5) Gambar indikator peringatan lembut jika stylus keluar jalur
                             if (offTrackIndicator) {
                                 ctx.save();
                                 ctx.beginPath();
@@ -2796,7 +2725,6 @@
                             }
                         }
 
-                        // 6) Partikel bintang perayaan
                         for (var p = sparkleParticles.length - 1; p >= 0; p--) {
                             var sp = sparkleParticles[p];
                             sp.x += sp.vx;
@@ -2817,7 +2745,6 @@
                         }
                     }
 
-                    // Render setiap kartu pilihan pada Mode 3 & Mode 4
                     quizCardsState.forEach(function (cardObj) {
                         var cw = cardObj.canvas.clientWidth;
                         var ch = cardObj.canvas.clientHeight;
@@ -2876,7 +2803,6 @@
                 writeCanvas.addEventListener('pointerup', handleMainBoardPointerUp);
                 writeCanvas.addEventListener('pointercancel', handleMainBoardPointerUp);
 
-                // Buka kunci audio otomatis pada sentuhan/klik pertama di seluruh layar
                 ['pointerdown', 'touchstart', 'click'].forEach(function (evtName) {
                     document.addEventListener(evtName, unlockAudioSystem, { capture: true });
                 });
@@ -2902,14 +2828,10 @@
                             }
                         } else {
                             stopAllHumanSpeech();
-                            if ('speechSynthesis' in window) {
-                                try { window.speechSynthesis.cancel(); } catch (e) {}
-                            }
                         }
                     });
                 }
 
-                // Navigasi 4 Mode
                 var modeButtons = document.querySelectorAll('.mode-btn');
                 modeButtons.forEach(function (btn) {
                     btn.addEventListener('click', function () {
@@ -2923,7 +2845,6 @@
                     });
                 });
 
-                // Filter 6 Tema Kosakata
                 var themeChips = document.querySelectorAll('.theme-chip');
                 themeChips.forEach(function (chip) {
                     chip.addEventListener('click', function () {
@@ -2937,7 +2858,6 @@
                     });
                 });
 
-                // Palet Warna Kuas
                 var swatchBtns = document.querySelectorAll('.swatch-btn');
                 swatchBtns.forEach(function (swatch) {
                     swatch.addEventListener('click', function () {
@@ -2947,7 +2867,6 @@
                     });
                 });
 
-                // Tombol Ulangi Garis
                 var btnReset = byId('btnResetStroke');
                 if (btnReset) {
                     btnReset.addEventListener('click', function () {
@@ -2983,7 +2902,6 @@
                     });
                 }
 
-                // Tombol Dengarkan & Ketuk Ilustrasi
                 function replayCurrentPrompt() {
                     unlockAudioSystem();
                     var queue = shuffleQueues[currentMode] || [];
@@ -3001,7 +2919,6 @@
                 var illustBtn = byId('illustrationBtn');
                 if (illustBtn) illustBtn.addEventListener('click', replayCurrentPrompt);
 
-                // Tombol Soal Berikutnya (Footer & Modal)
                 function goToNextRandomLesson() {
                     unlockAudioSystem();
                     var queue = shuffleQueues[currentMode] || [];
@@ -3022,12 +2939,13 @@
                 var btnModalNext = byId('btnModalNext');
                 if (btnModalNext) btnModalNext.addEventListener('click', goToNextRandomLesson);
 
-                // Inisialisasi suara & ResizeObserver
                 if ('speechSynthesis' in window) {
-                    findNaturalIndonesianVoice();
+                    detectAndLockSingleVoiceEngine();
                     window.speechSynthesis.onvoiceschanged = function () {
-                        findNaturalIndonesianVoice();
+                        if (!lockedEngine) detectAndLockSingleVoiceEngine();
                     };
+                } else {
+                    lockedEngine = 'html5tts';
                 }
 
                 if (typeof ResizeObserver !== 'undefined') {
@@ -3039,7 +2957,6 @@
                     window.addEventListener('resize', resizeAllCanvases);
                 }
 
-                // Mulai putaran pertama dengan antrean teracak otomatis
                 refillModeQueue('letters');
                 loadCurrentLesson(true);
                 requestAnimationFrame(function () {
