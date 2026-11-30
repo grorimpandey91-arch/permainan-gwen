@@ -880,7 +880,7 @@
                         [0.15, 0.36], [0.15, 0.50], [0.15, 0.64], [0.15, 0.78]
                     ],
                     [
-                        [0.15, 0.20], [0.15, 0.245]
+                        [0.15, 0.21], [0.15, 0.225]
                     ]
                 ]
             },
@@ -892,7 +892,7 @@
                         [0.16, 0.95], [0.09, 0.96], [0.05, 0.93]
                     ],
                     [
-                        [0.24, 0.20], [0.24, 0.245]
+                        [0.24, 0.21], [0.24, 0.225]
                     ]
                 ]
             },
@@ -1514,9 +1514,8 @@
 
         /* =====================================================================
            4. MESIN SUARA STABIL (WEB SPEECH + CADANGAN GOOGLEAPIS HTML5 AUDIO)
-           Sama seperti di membaca.html agar pasti keluar suara di tablet Android
            ===================================================================== */
-        var lockedEngine = null; // 'webspeech' | 'html5tts'
+        var lockedEngine = null;
         var lockedIndoFemaleVoice = null;
         var audioUnlocked = false;
         var audioEnabled = true;
@@ -1660,7 +1659,6 @@
             var currentToken = ++speechToken;
             setSpeakingButtonState(true);
 
-            // JALUR A: Web Speech API
             if (lockedEngine === 'webspeech' && lockedIndoFemaleVoice && ('speechSynthesis' in window)) {
                 try {
                     if (window.speechSynthesis.paused) {
@@ -1690,8 +1688,6 @@
                             }
                         }
 
-                        // Jika browser tablet punya daftar suara tapi tidak berbunyi dalam 1,2 detik,
-                        // pindah permanen ke HTML5 Audio TTS (googleapis)
                         function switchToAudioVoice() {
                             if (started || settled || currentToken !== speechToken) return;
                             settled = true;
@@ -1728,7 +1724,6 @@
                 return;
             }
 
-            // JALUR B: HTML5 Audio TTS (translate.googleapis.com)
             try {
                 var audio = getOrCreateCachedAudio(cleanText);
                 activeHtmlAudioEl = audio;
@@ -1842,7 +1837,7 @@
 
                 function buildCatmullRomArcLengthPolyline(rawPoints, stepPx) {
                     if (!rawPoints || rawPoints.length < 2) {
-                        return { points: rawPoints || [], totalLen: 1, cumDist: [0] };
+                        return { points: rawPoints || [], totalLen: 1, cumDist: [0], isDot: true };
                     }
 
                     var densePoints = [];
@@ -1889,8 +1884,11 @@
                         denseCum.push(rawTotalLen);
                     }
 
+                    // Tandai stroke titik (huruf i / j) jika panjang vektor sangat pendek (< 28px)
+                    var isDotStroke = rawTotalLen < 28;
+
                     if (rawTotalLen < 0.5) {
-                        return { points: densePoints, totalLen: 1, cumDist: [0, 1] };
+                        return { points: densePoints, totalLen: 1, cumDist: [0, 1], isDot: true };
                     }
 
                     var targetStep = Math.max(2, stepPx || 4);
@@ -1921,7 +1919,8 @@
                     return {
                         points: resampled,
                         totalLen: Math.max(rawTotalLen, 1),
-                        cumDist: resampledCum
+                        cumDist: resampledCum,
+                        isDot: isDotStroke
                     };
                 }
 
@@ -1956,6 +1955,7 @@
                                 points: poly.points,
                                 totalLen: poly.totalLen,
                                 cumDist: poly.cumDist,
+                                isDot: poly.isDot,
                                 charIndex: charIdx,
                                 charText: ch
                             });
@@ -2030,21 +2030,24 @@
                     context.save();
 
                     if (status === 'active') {
-                        var arrowDist = radius + 12 + pulseVal * 4;
-                        var ax = startPt.x + Math.cos(angle) * arrowDist;
-                        var ay = startPt.y + Math.sin(angle) * arrowDist;
-                        context.save();
-                        context.translate(ax, ay);
-                        context.rotate(angle);
-                        context.fillStyle = '#059669';
-                        context.beginPath();
-                        context.moveTo(8, 0);
-                        context.lineTo(-5, -6);
-                        context.lineTo(-2, 0);
-                        context.lineTo(-5, 6);
-                        context.closePath();
-                        context.fill();
-                        context.restore();
+                        // Jangan gambar panah geser jika ini adalah stroke titik (i / j)
+                        if (!strokeObj.isDot) {
+                            var arrowDist = radius + 12 + pulseVal * 4;
+                            var ax = startPt.x + Math.cos(angle) * arrowDist;
+                            var ay = startPt.y + Math.sin(angle) * arrowDist;
+                            context.save();
+                            context.translate(ax, ay);
+                            context.rotate(angle);
+                            context.fillStyle = '#059669';
+                            context.beginPath();
+                            context.moveTo(8, 0);
+                            context.lineTo(-5, -6);
+                            context.lineTo(-2, 0);
+                            context.lineTo(-5, 6);
+                            context.closePath();
+                            context.fill();
+                            context.restore();
+                        }
 
                         context.beginPath();
                         context.arc(startPt.x, startPt.y, radius + 4 + pulseVal * 5, 0, Math.PI * 2);
@@ -2100,6 +2103,14 @@
                 }
 
                 function evaluateStrictCorridorAdvance(strokeObj, px, py, currentProg, corridorRadius) {
+                    if (strokeObj.isDot) {
+                        var dotPt = strokeObj.points[0];
+                        if (Math.hypot(px - dotPt.x, py - dotPt.y) <= Math.max(corridorRadius, 42)) {
+                            return { inCorridor: true, newProgress: 1.0 };
+                        }
+                        return { inCorridor: false, newProgress: currentProg };
+                    }
+
                     var pts = strokeObj.points;
                     var cum = strokeObj.cumDist;
                     var totalLen = strokeObj.totalLen;
@@ -2235,15 +2246,31 @@
                         var resumePt = getPointAtProgress(activeStroke, cardObj.strokeProgress);
                         var startPt = activeStroke.points[0];
 
+                        var hitRadius = activeStroke.isDot ? 46 : 38;
                         var distToResume = Math.hypot(px - resumePt.x, py - resumePt.y);
                         var distToStart = cardObj.strokeProgress === 0 ? Math.hypot(px - startPt.x, py - startPt.y) : Infinity;
 
-                        if (distToResume <= 38 || distToStart <= 38) {
+                        if (distToResume <= hitRadius || distToStart <= hitRadius) {
+                            cardObj.offTrackIndicator = null;
+                            cardObj.slotEl.style.borderColor = activeColor;
+
+                            // Jika stroke berupa titik (huruf i / j), langsung selesaikan saat diketuk!
+                            if (activeStroke.isDot) {
+                                cardObj.completedStrokes.push(cardObj.currentStrokeIndex);
+                                cardObj.currentStrokeIndex++;
+                                cardObj.strokeProgress = 0;
+
+                                if (cardObj.currentStrokeIndex >= cardObj.strokes.length) {
+                                    cardObj.isDrawing = false;
+                                    cardObj.pointerId = null;
+                                    handleQuizCardCompleted(cardObj);
+                                }
+                                return;
+                            }
+
                             cardObj.isDrawing = true;
                             cardObj.pointerId = e.pointerId;
-                            cardObj.offTrackIndicator = null;
                             try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-                            cardObj.slotEl.style.borderColor = activeColor;
                         } else {
                             cardObj.offTrackIndicator = { x: px, y: py };
                         }
@@ -2498,6 +2525,31 @@
                     });
                 }
 
+                function advanceCompletedMainStroke(activeStroke) {
+                    var endPt = activeStroke.points[activeStroke.points.length - 1];
+                    spawnSparkles(endPt.x, endPt.y, activeColor, 14);
+
+                    var finishedCharIdx = activeStroke.charIndex;
+                    var finishedCharText = activeStroke.charText;
+
+                    completedStrokes.push(currentStrokeIndex);
+                    currentStrokeIndex++;
+                    strokeProgress = 0;
+                    updateStepBadgeUI();
+
+                    if (currentStrokeIndex < screenStrokes.length) {
+                        var nextStroke = screenStrokes[currentStrokeIndex];
+                        if (nextStroke.charIndex !== finishedCharIdx && finishedCharText) {
+                            var hint = LETTER_SOUND_HINT[finishedCharText] || finishedCharText;
+                            speakHumanIndonesian(hint, true);
+                        }
+                    } else {
+                        isDrawing = false;
+                        activePointerId = null;
+                        handleLessonSuccess();
+                    }
+                }
+
                 function handleMainBoardPointerDown(e) {
                     unlockAudioSystem();
                     if (isLessonCompleted || lessonPhase !== 'tracing') return;
@@ -2523,14 +2575,24 @@
                     var resumePt = getPointAtProgress(activeStroke, strokeProgress);
                     var startPt = activeStroke.points[0];
 
+                    var hitRadius = activeStroke.isDot ? 52 : 44;
                     var distToResume = Math.hypot(px - resumePt.x, py - resumePt.y);
                     var distToStart = strokeProgress === 0 ? Math.hypot(px - startPt.x, py - startPt.y) : Infinity;
 
-                    if (distToResume <= 44 || distToStart <= 44) {
+                    if (distToResume <= hitRadius || distToStart <= hitRadius) {
+                        offTrackIndicator = null;
+
+                        // Ketuk titik huruf (i atau j) langsung menyelesaikan stroke titik seketika
+                        if (activeStroke.isDot) {
+                            isDrawing = false;
+                            activePointerId = null;
+                            advanceCompletedMainStroke(activeStroke);
+                            return;
+                        }
+
                         isDrawing = true;
                         activePointerId = e.pointerId;
                         currentPressure = (e.pressure && e.pressure > 0) ? e.pressure : 0.55;
-                        offTrackIndicator = null;
                         try { writeCanvas.setPointerCapture(e.pointerId); } catch (err) {}
                     } else {
                         offTrackTrail.push({ x: px, y: py, alpha: 0.7 });
@@ -2558,28 +2620,7 @@
                         strokeProgress = evalRes.newProgress;
 
                         if (strokeProgress >= 0.92) {
-                            var endPt = activeStroke.points[activeStroke.points.length - 1];
-                            spawnSparkles(endPt.x, endPt.y, activeColor, 14);
-
-                            var finishedCharIdx = activeStroke.charIndex;
-                            var finishedCharText = activeStroke.charText;
-
-                            completedStrokes.push(currentStrokeIndex);
-                            currentStrokeIndex++;
-                            strokeProgress = 0;
-                            updateStepBadgeUI();
-
-                            if (currentStrokeIndex < screenStrokes.length) {
-                                var nextStroke = screenStrokes[currentStrokeIndex];
-                                if (nextStroke.charIndex !== finishedCharIdx && finishedCharText) {
-                                    var hint = LETTER_SOUND_HINT[finishedCharText] || finishedCharText;
-                                    speakHumanIndonesian(hint, true);
-                                }
-                            } else {
-                                isDrawing = false;
-                                activePointerId = null;
-                                handleLessonSuccess();
-                            }
+                            advanceCompletedMainStroke(activeStroke);
                         }
                     } else {
                         offTrackIndicator = { x: px, y: py };
