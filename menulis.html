@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Belajar Menulis Ceria - Stylus &amp; Huruf</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --font-display: 'Fredoka', 'Nunito', 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif;
+      --font-body: 'Nunito', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      max-height: 100vh;
+      overflow: hidden;
+      font-family: var(--font-body);
+      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #stage16x9 {
+      width: min(100vw, calc(100vh * (16 / 9)));
+      height: min(100vh, calc(100vw * (9 / 16)));
+      max-width: 100vw;
+      max-height: 100vh;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #FCE7F3 0%, #FEF9C3 50%, #E0F2FE 100%);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.3vh 1.3vw;
+      gap: 1.2vh;
+      border-radius: 20px;
+      border: 4px solid rgba(255, 255, 255, 0.85);
+    }
+
+    @media (max-width: 1280px) {
+      #stage16x9 {
+        border-radius: 0;
+        border: none;
+      }
+    }
+
+    .toy-btn {
+      cursor: pointer;
+      font-family: var(--font-display);
+      font-weight: 800;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      box-shadow: 0 0.4vh 0 rgba(0, 0, 0, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toy-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .toy-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16); }
+    .toy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Header */
+    .app-header {
+      height: 11%;
+      min-height: 46px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 18px;
+      border: 3px solid #f9a8d4;
+      padding: 0.5vh 1vw 0.5vh 4.2vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6vw;
+      flex-shrink: 0;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5vw;
+    }
+
+    .brand-icon {
+      width: 4.5vh;
+      height: 4.5vh;
+      background: #f472b6;
+      border: 2px solid #db2777;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5vh;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 2.1vh;
+      font-weight: 800;
+      color: #be185d;
+      line-height: 1.05;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.45vw;
+      height: 100%;
+    }
+
+    .tab-btn {
+      height: 90%;
+      padding: 0 0.85vw;
+      border-radius: 13px;
+      font-size: 1.6vh;
+      gap: 0.35vw;
+      border: 3px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
+    }
+
+    .tab-btn.active {
+      background: #ec4899;
+      border-color: #be185d;
+      color: #ffffff;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5vw;
+      height: 100%;
+    }
+
+    .star-pill {
+      height: 88%;
+      background: #fef3c7;
+      border: 2px solid #fbbf24;
+      border-radius: 13px;
+      padding: 0 0.8vw;
+      display: flex;
+      align-items: center;
+      gap: 0.35vw;
+      font-family: var(--font-display);
+      font-size: 1.85vh;
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    .ctrl-btn {
+      height: 88%;
+      padding: 0 0.7vw;
+      border-radius: 13px;
+      font-size: 1.5vh;
+      gap: 0.3vw;
+      background: #e0f2fe;
+      border: 2px solid #38bdf8;
+      color: #0369a1;
+    }
+
+    /* Main Layout */
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 58fr 42fr;
+      gap: 1.2vw;
+      min-height: 0;
+    }
+
+    /* Left: Writing Canvas Card */
+    .canvas-card {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 24px;
+      border: 4px solid #7dd3fc;
+      padding: 1.3vh 1.2vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .canvas-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6vw;
+      flex-shrink: 0;
+    }
+
+    .prompt-badge {
+      background: #e0f2fe;
+      border: 2px solid #7dd3fc;
+      color: #0369a1;
+      padding: 0.5vh 0.9vw;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 1.85vh;
+      font-weight: 800;
+    }
+
+    .canvas-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.45vw;
+    }
+
+    .tool-btn {
+      padding: 0.55vh 0.8vw;
+      border-radius: 12px;
+      font-size: 1.5vh;
+      gap: 0.3vw;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    .tool-btn.warn {
+      background: #ffe4e6;
+      border-color: #fda4af;
+      color: #be123c;
+    }
+
+    .tool-btn.info {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .canvas-stage {
+      flex: 1;
+      margin: 1vh 0;
+      background: #fffdf9;
+      border: 4px dashed #bae6fd;
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    #writeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .feedback-bar {
+      min-height: 5.4vh;
+      background: #f8fafc;
+      border: 3px solid #e2e8f0;
+      border-radius: 15px;
+      padding: 0.6vh 1vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6vw;
+      font-family: var(--font-display);
+      font-size: 1.75vh;
+      font-weight: 700;
+      color: #334155;
+      flex-shrink: 0;
+    }
+
+    .feedback-bar.success {
+      background: #d1fae5;
+      border-color: #34d399;
+      color: #065f46;
+    }
+
+    .feedback-bar.retry {
+      background: #fef3c7;
+      border-color: #fbbf24;
+      color: #92400e;
+    }
+
+    /* Right: Selector / Quiz Panel */
+    .side-card {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 24px;
+      border: 4px solid #fcd34d;
+      padding: 1.3vh 1.1vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .case-toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6vw;
+      margin-bottom: 0.8vh;
+      flex-shrink: 0;
+    }
+
+    .case-btn {
+      padding: 0.7vh;
+      border-radius: 13px;
+      font-size: 1.65vh;
+      border: 3px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
+    }
+
+    .case-btn.active {
+      background: #0ea5e9;
+      border-color: #0369a1;
+      color: #ffffff;
+    }
+
+    .alpha-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.55vh 0.45vw;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .char-pick-btn {
+      border-radius: 13px;
+      border: 3px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+      font-size: 2.35vh;
+      min-height: 4.8vh;
+    }
+
+    .char-pick-btn.active {
+      background: #ec4899;
+      border-color: #be185d;
+      color: #ffffff;
+    }
+
+    .char-pick-btn.done {
+      background: #d1fae5;
+      border-color: #34d399;
+      color: #065f46;
+    }
+
+    /* Guess Mode Panel */
+    .guess-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1vh;
+    }
+
+    .guess-hint-card {
+      background: #fef3c7;
+      border: 3px solid #fbbf24;
+      border-radius: 18px;
+      padding: 1.4vh 1vw;
+      text-align: center;
+    }
+
+    .guess-options {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.9vh 0.8vw;
+    }
+
+    .guess-opt-btn {
+      border-radius: 18px;
+      border: 4px solid #a5b4fc;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 4.5vh;
+    }
+
+    .guess-opt-btn.correct {
+      background: #10b981;
+      border-color: #047857;
+      color: #ffffff;
+    }
+
+    .guess-opt-btn.wrong {
+      background: #fee2e2;
+      border-color: #f87171;
+      color: #991b1b;
+    }
+
+    /* Word Writing Mode Panel */
+    .word-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1vh;
+    }
+
+    .word-showcase {
+      background: #f0fdf4;
+      border: 3px solid #6ee7b7;
+      border-radius: 20px;
+      padding: 1.3vh 1vw;
+      text-align: center;
+    }
+
+    .word-slots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6vw;
+      margin-top: 0.8vh;
+    }
+
+    .word-slot {
+      width: 6.5vh;
+      height: 7.5vh;
+      border-radius: 14px;
+      border: 3px solid #cbd5e1;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 4vh;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    .word-slot.current {
+      border-color: #ec4899;
+      background: #fce7f3;
+      color: #be185d;
+      transform: scale(1.08);
+    }
+
+    .word-slot.completed {
+      border-color: #10b981;
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .next-big-btn {
+      width: 100%;
+      padding: 1.4vh;
+      border-radius: 16px;
+      font-size: 2.05vh;
+      gap: 0.5vw;
+      background: #10b981;
+      border: 3px solid #047857;
+      color: #ffffff;
+      margin-top: 0.8vh;
+      flex-shrink: 0;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="stage16x9">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-box">
+        <div class="brand-icon">✍️</div>
+        <div>
+          <div class="brand-title">Belajar Menulis Ceria</div>
+          <div style="font-size: 1.25vh; font-weight: 700; color: #64748b;">Gunakan Stylus / Jari Mengikuti Angka</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button id="tabTrace" type="button" class="toy-btn tab-btn active" onclick="setMode('trace')">✏️ Tulis Huruf</button>
+        <button id="tabGuess" type="button" class="toy-btn tab-btn" onclick="setMode('guess')">🕵️ Tebak Huruf</button>
+        <button id="tabWord" type="button" class="toy-btn tab-btn" onclick="setMode('word')">📝 Tulis Kata</button>
+      </nav>
+
+      <div class="header-right">
+        <div class="star-pill">
+          <span>⭐</span>
+          <span id="starCount">0</span>
+        </div>
+        <button id="btnAudioToggle" type="button" class="toy-btn ctrl-btn" onclick="toggleAudio()">🔊 Suara</button>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="main-grid">
+      <!-- Left: Canvas Area -->
+      <section class="canvas-card">
+        <div class="canvas-topbar">
+          <div id="canvasPrompt" class="prompt-badge">Tulis Huruf: A</div>
+          <div class="canvas-tools">
+            <button type="button" class="toy-btn tool-btn info" onclick="speakCurrentTarget()">🔊 Dengar</button>
+            <button type="button" class="toy-btn tool-btn info" onclick="animateStrokeGuide()">💡 Contoh</button>
+            <button type="button" class="toy-btn tool-btn warn" onclick="resetCurrentCanvas()">🗑️ Hapus</button>
+          </div>
+        </div>
+
+        <div id="canvasStage" class="canvas-stage">
+          <canvas id="writeCanvas"></canvas>
+        </div>
+
+        <div id="feedbackBar" class="feedback-bar">
+          <span id="feedbackText">Mulai tarik garis dari lingkaran hijau angka 1!</span>
+          <span id="strokeProgressBadge" style="background:#e0f2fe; color:#0369a1; padding:0.3vh 0.7vw; border-radius:10px;">Goresan 1 / 3</span>
+        </div>
+      </section>
+
+      <!-- Right: Mode Controls -->
+      <aside class="side-card">
+        <!-- PANEL MODE 1: TULIS HURUF -->
+        <div id="panelTrace" style="display:flex; flex-direction:column; height:100%; min-height:0;">
+          <div class="case-toggle-row">
+            <button id="btnUpper" type="button" class="toy-btn case-btn active" onclick="setLetterCase('upper')">Huruf Besar (A–Z)</button>
+            <button id="btnLower" type="button" class="toy-btn case-btn" onclick="setLetterCase('lower')">Huruf Kecil (a–z)</button>
+          </div>
+          <div id="alphaGrid" class="alpha-grid"></div>
+          <button type="button" class="toy-btn next-big-btn" onclick="nextTraceLetter()">Huruf Berikutnya ➡️</button>
+        </div>
+
+        <!-- PANEL MODE 2: TEBAK HURUF -->
+        <div id="panelGuess" class="guess-box hidden">
+          <div class="guess-hint-card">
+            <div style="font-family:var(--font-display); font-size:2.1vh; font-weight:800; color:#92400e;">
+              🕵️ Tebak &amp; Tebalkan Huruf!
+            </div>
+            <p style="font-size:1.5vh; font-weight:700; color:#78350f; margin-top:0.4vh;">
+              Tebalkan pola titik-titik di papan tulis, lalu pilih huruf yang benar di bawah ini:
+            </p>
+          </div>
+          <div id="guessOptions" class="guess-options"></div>
+          <button type="button" class="toy-btn next-big-btn" onclick="startGuessRound()">Soal Tebak Baru 🎲</button>
+        </div>
+
+        <!-- PANEL MODE 3: TULIS KATA -->
+        <div id="panelWord" class="word-box hidden">
+          <div class="word-showcase">
+            <div id="wordEmoji" style="font-size:6.5vh; line-height:1;">⚽</div>
+            <div id="wordTitle" style="font-family:var(--font-display); font-size:3.4vh; font-weight:800; color:#065f46; margin-top:0.4vh;">BOLA</div>
+            <div id="wordSlots" class="word-slots"></div>
+          </div>
+          <div style="background:#fffbeb; border:2px dashed #fbbf24; border-radius:14px; padding:1vh; text-align:center; font-size:1.55vh; font-weight:700; color:#92400e;">
+            Tulis setiap huruf secara berurutan dari kiri ke kanan sampai kata selesai!
+          </div>
+          <button type="button" class="toy-btn next-big-btn" onclick="startWordRound()">Kata Acak Berikutnya ➡️</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA KOORDINAT GORESAN HURUF (NORMALIZED 0..1)
+    // =========================================================================
+    // Setiap huruf didefinisikan sebagai array stroke; tiap stroke adalah array titik [x, y]
+    const GLYPH_STROKES = {
+      'A': [[[0.50,0.16],[0.24,0.84]], [[0.50,0.16],[0.76,0.84]], [[0.33,0.60],[0.67,0.60]]],
+      'B': [[[0.30,0.16],[0.30,0.84]], [[0.30,0.16],[0.62,0.16],[0.70,0.32],[0.62,0.49],[0.30,0.49]], [[0.30,0.49],[0.65,0.49],[0.73,0.67],[0.65,0.84],[0.30,0.84]]],
+      'C': [[[0.74,0.28],[0.56,0.16],[0.34,0.24],[0.26,0.50],[0.34,0.76],[0.56,0.84],[0.74,0.72]]],
+      'D': [[[0.28,0.16],[0.28,0.84]], [[0.28,0.16],[0.58,0.18],[0.74,0.36],[0.74,0.64],[0.58,0.82],[0.28,0.84]]],
+      'E': [[[0.30,0.16],[0.30,0.84]], [[0.30,0.16],[0.72,0.16]], [[0.30,0.50],[0.64,0.50]], [[0.30,0.84],[0.72,0.84]]],
+      'F': [[[0.30,0.16],[0.30,0.84]], [[0.30,0.16],[0.72,0.16]], [[0.30,0.50],[0.64,0.50]]],
+      'G': [[[0.74,0.28],[0.56,0.16],[0.34,0.24],[0.26,0.50],[0.34,0.76],[0.56,0.84],[0.74,0.72],[0.74,0.52],[0.52,0.52]]],
+      'H': [[[0.28,0.16],[0.28,0.84]], [[0.72,0.16],[0.72,0.84]], [[0.28,0.50],[0.72,0.50]]],
+      'I': [[[0.50,0.16],[0.50,0.84]], [[0.34,0.16],[0.66,0.16]], [[0.34,0.84],[0.66,0.84]]],
+      'J': [[[0.64,0.16],[0.64,0.68],[0.54,0.83],[0.36,0.82],[0.28,0.70]]],
+      'K': [[[0.30,0.16],[0.30,0.84]], [[0.72,0.16],[0.32,0.52]], [[0.42,0.44],[0.74,0.84]]],
+      'L': [[[0.30,0.16],[0.30,0.84]], [[0.30,0.84],[0.72,0.84]]],
+      'M': [[[0.22,0.84],[0.22,0.16]], [[0.22,0.16],[0.50,0.62]], [[0.50,0.62],[0.78,0.16]], [[0.78,0.16],[0.78,0.84]]],
+      'N': [[[0.26,0.84],[0.26,0.16]], [[0.26,0.16],[0.74,0.84]], [[0.74,0.84],[0.74,0.16]]],
+      'O': [[[0.50,0.16],[0.28,0.28],[0.24,0.50],[0.28,0.72],[0.50,0.84],[0.72,0.72],[0.76,0.50],[0.72,0.28],[0.50,0.16]]],
+      'P': [[[0.30,0.16],[0.30,0.84]], [[0.30,0.16],[0.62,0.16],[0.72,0.34],[0.62,0.52],[0.30,0.52]]],
+      'Q': [[[0.50,0.16],[0.28,0.28],[0.24,0.50],[0.28,0.72],[0.50,0.84],[0.72,0.72],[0.76,0.50],[0.72,0.28],[0.50,0.16]], [[0.56,0.66],[0.78,0.86]]],
+      'R': [[[0.30,0.16],[0.30,0.84]], [[0.30,0.16],[0.62,0.16],[0.72,0.34],[0.62,0.50],[0.30,0.50]], [[0.48,0.50],[0.74,0.84]]],
+      'S': [[[0.70,0.26],[0.52,0.16],[0.32,0.24],[0.34,0.44],[0.66,0.56],[0.68,0.76],[0.48,0.84],[0.28,0.74]]],
+      'T': [[[0.24,0.16],[0.76,0.16]], [[0.50,0.16],[0.50,0.84]]],
+      'U': [[[0.28,0.16],[0.28,0.64],[0.38,0.82],[0.62,0.82],[0.72,0.64],[0.72,0.16]]],
+      'V': [[[0.24,0.16],[0.50,0.84]], [[0.50,0.84],[0.76,0.16]]],
+      'W': [[[0.18,0.16],[0.34,0.84]], [[0.34,0.84],[0.50,0.42]], [[0.50,0.42],[0.66,0.84]], [[0.66,0.84],[0.82,0.16]]],
+      'X': [[[0.26,0.16],[0.74,0.84]], [[0.74,0.16],[0.26,0.84]]],
+      'Y': [[[0.24,0.16],[0.50,0.50]], [[0.76,0.16],[0.50,0.50]], [[0.50,0.50],[0.50,0.84]]],
+      'Z': [[[0.26,0.16],[0.74,0.16]], [[0.74,0.16],[0.26,0.84]], [[0.26,0.84],[0.74,0.84]]],
+
+      // Huruf Kecil (a-z)
+      'a': [[[0.66,0.44],[0.48,0.38],[0.32,0.48],[0.32,0.72],[0.48,0.82],[0.66,0.72]], [[0.66,0.38],[0.66,0.84]]],
+      'b': [[[0.32,0.16],[0.32,0.84]], [[0.32,0.48],[0.52,0.38],[0.68,0.50],[0.68,0.72],[0.52,0.84],[0.32,0.74]]],
+      'c': [[[0.68,0.46],[0.52,0.38],[0.34,0.46],[0.30,0.62],[0.36,0.78],[0.54,0.84],[0.68,0.76]]],
+      'd': [[[0.68,0.16],[0.68,0.84]], [[0.68,0.48],[0.48,0.38],[0.32,0.50],[0.32,0.72],[0.48,0.84],[0.68,0.74]]],
+      'e': [[[0.32,0.60],[0.68,0.60],[0.64,0.42],[0.48,0.38],[0.32,0.48],[0.32,0.74],[0.50,0.84],[0.68,0.78]]],
+      'f': [[[0.64,0.22],[0.52,0.16],[0.44,0.26],[0.44,0.84]], [[0.30,0.44],[0.62,0.44]]],
+      'g': [[[0.66,0.44],[0.48,0.38],[0.32,0.48],[0.34,0.70],[0.50,0.76],[0.66,0.68]], [[0.66,0.38],[0.66,0.86],[0.54,0.94],[0.36,0.90]]],
+      'h': [[[0.32,0.16],[0.32,0.84]], [[0.32,0.52],[0.48,0.38],[0.64,0.44],[0.68,0.62],[0.68,0.84]]],
+      'i': [[[0.50,0.40],[0.50,0.84]], [[0.50,0.22],[0.50,0.26]]],
+      'j': [[[0.54,0.40],[0.54,0.84],[0.44,0.94],[0.32,0.88]], [[0.54,0.22],[0.54,0.26]]],
+      'k': [[[0.32,0.16],[0.32,0.84]], [[0.66,0.38],[0.34,0.62]], [[0.44,0.54],[0.68,0.84]]],
+      'l': [[[0.50,0.16],[0.50,0.84]]],
+      'm': [[[0.22,0.38],[0.22,0.84]], [[0.22,0.48],[0.36,0.38],[0.50,0.48],[0.50,0.84]], [[0.50,0.48],[0.64,0.38],[0.78,0.48],[0.78,0.84]]],
+      'n': [[[0.32,0.38],[0.32,0.84]], [[0.32,0.50],[0.48,0.38],[0.66,0.48],[0.68,0.84]]],
+      'o': [[[0.50,0.38],[0.34,0.46],[0.30,0.62],[0.36,0.78],[0.50,0.84],[0.66,0.78],[0.70,0.62],[0.66,0.46],[0.50,0.38]]],
+      'p': [[[0.32,0.38],[0.32,0.94]], [[0.32,0.46],[0.52,0.38],[0.68,0.50],[0.68,0.70],[0.52,0.80],[0.32,0.72]]],
+      'q': [[[0.66,0.46],[0.48,0.38],[0.32,0.50],[0.32,0.70],[0.48,0.80],[0.66,0.72]], [[0.66,0.38],[0.66,0.94]]],
+      'r': [[[0.36,0.38],[0.36,0.84]], [[0.36,0.52],[0.48,0.38],[0.64,0.42]]],
+      's': [[[0.66,0.44],[0.50,0.38],[0.34,0.44],[0.38,0.58],[0.62,0.64],[0.64,0.78],[0.48,0.84],[0.32,0.78]]],
+      't': [[[0.48,0.20],[0.48,0.76],[0.56,0.84],[0.66,0.80]], [[0.32,0.40],[0.64,0.40]]],
+      'u': [[[0.32,0.38],[0.32,0.70],[0.44,0.84],[0.64,0.76]], [[0.66,0.38],[0.66,0.84]]],
+      'v': [[[0.30,0.38],[0.50,0.84]], [[0.50,0.84],[0.70,0.38]]],
+      'w': [[[0.22,0.38],[0.36,0.84]], [[0.36,0.84],[0.50,0.54]], [[0.50,0.54],[0.64,0.84]], [[0.64,0.84],[0.78,0.38]]],
+      'x': [[[0.32,0.38],[0.68,0.84]], [[0.68,0.38],[0.32,0.84]]],
+      'y': [[[0.30,0.38],[0.50,0.78]], [[0.70,0.38],[0.42,0.94],[0.30,0.92]]],
+      'z': [[[0.32,0.38],[0.68,0.38]], [[0.68,0.38],[0.32,0.84]], [[0.32,0.84],[0.68,0.84]]]
+    };
+
+    const LETTER_PHONETICS = {
+      'A':'aah','B':'béh','C':'céh','D':'déh','E':'éh','F':'èf','G':'géh','H':'hah','I':'iih',
+      'J':'jéh','K':'kah','L':'èl','M':'èm','N':'èn','O':'ooh','P':'péh','Q':'ki','R':'èr',
+      'S':'ès','T':'téh','U':'uuh','V':'véh','W':'wéh','X':'èks','Y':'yéh','Z':'zèt'
+    };
+
+    const PRACTICE_WORDS = [
+      { word: 'BA', emoji: '🎈', tts: 'ba' },
+      { word: 'BI', emoji: '🚲', tts: 'bi' },
+      { word: 'BU', emoji: '📚', tts: 'bu' },
+      { word: 'KU', emoji: '🐱', tts: 'ku' },
+      { word: 'IBU', emoji: '👩', tts: 'ibu' },
+      { word: 'BOLA', emoji: '⚽', tts: 'bola' },
+      { word: 'BUKU', emoji: '📖', tts: 'buku' },
+      { word: 'SAPI', emoji: '🐮', tts: 'sapi' },
+      { word: 'ROTI', emoji: '🍞', tts: 'roti' },
+      { word: 'TOPI', emoji: '🎩', tts: 'topi' },
+      { word: 'MATA', emoji: '👀', tts: 'mata' },
+      { word: 'GIGI', emoji: '🦷', tts: 'gigi' }
+    ];
+
+    // =========================================================================
+    // 2. STATE & SUARA WANITA INDONESIA
+    // =========================================================================
+    const app = {
+      mode: 'trace', // 'trace' | 'guess' | 'word'
+      letterCase: 'upper',
+      currentGlyph: 'A',
+      completedGlyphs: new Set(),
+      stars: 0,
+      audioOn: true,
+
+      // Stroke tracking
+      currentStrokeIdx: 0,
+      userPoints: [],
+      isDrawing: false,
+      completedStrokes: [],
+      demoAnimId: null,
+
+      // Guess mode
+      guessTarget: 'B',
+      guessTracedDone: false,
+      guessAnswered: false,
+
+      // Word mode
+      currentWordObj: PRACTICE_WORDS[0],
+      wordCharIndex: 0
+    };
+
+    const canvas = document.getElementById('writeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function speakID(text, onEnd) {
+      if (!app.audioOn) {
+        if (onEnd) setTimeout(onEnd, 300);
+        return;
+      }
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'id-ID';
+          u.rate = 0.88;
+          u.pitch = 1.05;
+          const voices = window.speechSynthesis.getVoices();
+          const idVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('id'));
+          if (idVoice) u.voice = idVoice;
+          let done = false;
+          const finish = () => { if (!done) { done = true; if (onEnd) onEnd(); } };
+          u.onend = finish;
+          u.onerror = finish;
+          setTimeout(finish, 2000);
+          window.speechSynthesis.speak(u);
+          return;
+        }
+      } catch (e) {}
+      if (onEnd) setTimeout(onEnd, 400);
+    }
+
+    function speakCurrentTarget() {
+      if (app.mode === 'guess' && !app.guessAnswered) {
+        speakID('Tebalkan huruf di papan tulis, lalu tebak huruf apa ini!');
+        return;
+      }
+      if (app.mode === 'word') {
+        const ch = app.currentWordObj.word[app.wordCharIndex];
+        speakID(LETTER_PHONETICS[ch] || ch);
+        return;
+      }
+      const up = app.currentGlyph.toUpperCase();
+      speakID(LETTER_PHONETICS[up] || up);
+    }
+
+    function toggleAudio() {
+      app.audioOn = !app.audioOn;
+      document.getElementById('btnAudioToggle').textContent = app.audioOn ? '🔊 Suara' : '🔇 Mati';
+    }
+
+    function addStar() {
+      app.stars++;
+      document.getElementById('starCount').textContent = app.stars;
+    }
+
+    // =========================================================================
+    // 3. RESIZE & RENDER KANVAS GORESAN
+    // =========================================================================
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(10, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(10, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderCanvas();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function toCanvasXY(normPt) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const side = Math.min(w, h) * 0.92;
+      const ox = (w - side) / 2;
+      const oy = (h - side) / 2;
+      return [ox + normPt[0] * side, oy + normPt[1] * side];
+    }
+
+    function drawGuideLines(w, h) {
+      ctx.save();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 8]);
+      [0.2, 0.5, 0.8].forEach(r => {
+        ctx.beginPath();
+        ctx.moveTo(24, h * r);
+        ctx.lineTo(w - 24, h * r);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function renderCanvas(demoTip = null) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      drawGuideLines(w, h);
+
+      const strokes = GLYPH_STROKES[app.currentGlyph] || GLYPH_STROKES['A'];
+
+      // 1. Gambar bayangan seluruh goresan huruf (putus-putus)
+      strokes.forEach((st, idx) => {
+        ctx.save();
+        ctx.beginPath();
+        st.forEach((pt, pIdx) => {
+          const [cx, cy] = toCanvasXY(pt);
+          if (pIdx === 0) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        });
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 26;
+        ctx.strokeStyle = idx === app.currentStrokeIdx ? '#fde68a' : '#f1f5f9';
+        ctx.stroke();
+
+        ctx.lineWidth = 4;
+        ctx.setLineDash([10, 10]);
+        ctx.strokeStyle = idx === app.currentStrokeIdx ? '#f59e0b' : '#94a3b8';
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 2. Gambar goresan yang sudah berhasil diselesaikan anak (warna hijau cerah)
+      app.completedStrokes.forEach(st => {
+        ctx.save();
+        ctx.beginPath();
+        st.forEach((pt, idx) => {
+          const [cx, cy] = toCanvasXY(pt);
+          if (idx === 0) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        });
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 24;
+        ctx.strokeStyle = '#10b981';
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 3. Gambar coretan anak yang sedang berlangsung
+      if (app.userPoints.length > 1) {
+        ctx.save();
+        ctx.beginPath();
+        app.userPoints.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt[0], pt[1]);
+          else ctx.lineTo(pt[0], pt[1]);
+        });
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 24;
+        ctx.strokeStyle = '#ec4899';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. Gambar titik awal & nomor urut goresan aktif
+      if (app.currentStrokeIdx < strokes.length) {
+        const activeStroke = strokes[app.currentStrokeIdx];
+        const [sx, sy] = toCanvasXY(activeStroke[0]);
+        const [ex, ey] = toCanvasXY(activeStroke[activeStroke.length - 1]);
+
+        // Titik akhir target (bendera kecil)
+        ctx.save();
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Titik awal hijau dengan nomor urutan goresan
+        ctx.save();
+        ctx.fillStyle = '#22c55e';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 18px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(app.currentStrokeIdx + 1), sx, sy + 1);
+        ctx.restore();
+      }
+
+      // 5. Animasi pensil contoh jika tombol Contoh ditekan
+      if (demoTip) {
+        ctx.save();
+        ctx.font = '34px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✏️', demoTip[0] + 12, demoTip[1] - 14);
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 4. VALIDASI JALUR GORESAN STYLUS / SENTUH
+    // =========================================================================
+    function dist(p1, p2) {
+      return Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
+    }
+
+    function distToSegment(p, v, w) {
+      const l2 = (v[0] - w[0]) ** 2 + (v[1] - w[1]) ** 2;
+      if (l2 === 0) return dist(p, v);
+      let t = ((p[0] - v[0]) * (w[0] - v[0]) + (p[1] - v[1]) * (w[1] - v[1])) / l2;
+      t = Math.max(0, Math.min(1, t));
+      return dist(p, [v[0] + t * (w[0] - v[0]), v[1] + t * (w[1] - v[1])]);
+    }
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return [e.clientX - rect.left, e.clientY - rect.top];
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (app.demoAnimId) {
+        cancelAnimationFrame(app.demoAnimId);
+        app.demoAnimId = null;
+      }
+      const strokes = GLYPH_STROKES[app.currentGlyph];
+      if (!strokes || app.currentStrokeIdx >= strokes.length) return;
+
+      canvas.setPointerCapture(e.pointerId);
+      app.isDrawing = true;
+      app.userPoints = [getPointerPos(e)];
+      renderCanvas();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!app.isDrawing) return;
+      e.preventDefault();
+      app.userPoints.push(getPointerPos(e));
+      renderCanvas();
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (!app.isDrawing) return;
+      app.isDrawing = false;
+      validateUserStroke();
+    });
+
+    function validateUserStroke() {
+      const strokes = GLYPH_STROKES[app.currentGlyph];
+      const targetStroke = strokes[app.currentStrokeIdx];
+      if (!targetStroke || app.userPoints.length < 2) {
+        app.userPoints = [];
+        renderCanvas();
+        return;
+      }
+
+      const canvasPts = targetStroke.map(toCanvasXY);
+      const startTarget = canvasPts[0];
+      const endTarget = canvasPts[canvasPts.length - 1];
+      const userStart = app.userPoints[0];
+      const userEnd = app.userPoints[app.userPoints.length - 1];
+
+      const tolerance = Math.min(canvas.clientWidth, canvas.clientHeight) * 0.16;
+      const startOk = dist(userStart, startTarget) <= tolerance;
+      const endOk = dist(userEnd, endTarget) <= tolerance;
+
+      // Cek apakah mayoritas titik anak berada di dekat jalur target
+      let closeCount = 0;
+      app.userPoints.forEach(up => {
+        let minD = Infinity;
+        for (let i = 0; i < canvasPts.length - 1; i++) {
+          minD = Math.min(minD, distToSegment(up, canvasPts[i], canvasPts[i + 1]));
+        }
+        if (canvasPts.length === 1) minD = dist(up, canvasPts[0]);
+        if (minD <= tolerance) closeCount++;
+      });
+      const pathAccuracy = closeCount / app.userPoints.length;
+
+      if (startOk && endOk && pathAccuracy >= 0.65) {
+        app.completedStrokes.push(targetStroke);
+        app.currentStrokeIdx++;
+        app.userPoints = [];
+
+        if (app.currentStrokeIdx >= strokes.length) {
+          onGlyphCompleted();
+        } else {
+          setFeedback('success', `Bagus! Lanjut ke goresan nomor ${app.currentStrokeIdx + 1}`);
+          updateStrokeBadge();
+          renderCanvas();
+        }
+      } else {
+        app.userPoints = [];
+        setFeedback('retry', `Ayo ikuti garis dari titik hijau angka ${app.currentStrokeIdx + 1} sampai ujung!`);
+        renderCanvas();
+      }
+    }
+
+    function onGlyphCompleted() {
+      updateStrokeBadge();
+      renderCanvas();
+      addStar();
+
+      if (app.mode === 'trace') {
+        app.completedGlyphs.add(app.currentGlyph);
+        renderAlphaGrid();
+        const up = app.currentGlyph.toUpperCase();
+        setFeedback('success', `🎉 Hebat! Kamu berhasil menulis huruf "${app.currentGlyph}"!`);
+        speakID(LETTER_PHONETICS[up] || up);
+      } else if (app.mode === 'guess') {
+        app.guessTracedDone = true;
+        setFeedback('success', '✨ Bagus! Sekarang pilih huruf apa yang baru kamu tulis di sebelah kanan!');
+        speakID('Huruf apa ini?');
+      } else if (app.mode === 'word') {
+        const word = app.currentWordObj.word;
+        const doneCh = word[app.wordCharIndex];
+        app.wordCharIndex++;
+        renderWordSlots();
+
+        if (app.wordCharIndex < word.length) {
+          const nextCh = word[app.wordCharIndex];
+          setFeedback('success', `Hebat! Huruf "${doneCh}" selesai, sekarang tulis huruf "${nextCh}"`);
+          speakID(LETTER_PHONETICS[doneCh] || doneCh, () => {
+            setTimeout(() => loadGlyph(nextCh, false), 350);
+          });
+        } else {
+          setFeedback('success', `🎉 Luar biasa! Kata "${word}" selesai ditulis!`);
+          speakID(app.currentWordObj.tts);
+        }
+      }
+    }
+
+    function animateStrokeGuide() {
+      const strokes = GLYPH_STROKES[app.currentGlyph];
+      if (!strokes || app.currentStrokeIdx >= strokes.length) return;
+      if (app.demoAnimId) cancelAnimationFrame(app.demoAnimId);
+
+      const pts = strokes[app.currentStrokeIdx].map(toCanvasXY);
+      let startTime = null;
+      const duration = 900;
+
+      function step(ts) {
+        if (!startTime) startTime = ts;
+        const t = Math.min(1, (ts - startTime) / duration);
+        if (pts.length === 1) {
+          renderCanvas(pts[0]);
+        } else {
+          const totalSeg = pts.length - 1;
+          const pos = t * totalSeg;
+          const idx = Math.min(totalSeg - 1, Math.floor(pos));
+          const frac = pos - idx;
+          const x = pts[idx][0] + (pts[idx + 1][0] - pts[idx][0]) * frac;
+          const y = pts[idx][1] + (pts[idx + 1][1] - pts[idx][1]) * frac;
+          renderCanvas([x, y]);
+        }
+        if (t < 1) {
+          app.demoAnimId = requestAnimationFrame(step);
+        } else {
+          app.demoAnimId = null;
+          renderCanvas();
+        }
+      }
+      app.demoAnimId = requestAnimationFrame(step);
+    }
+
+    // =========================================================================
+    // 5. KONTROL MODE & NAVIGASI HURUF / TEBAK / KATA
+    // =========================================================================
+    function setFeedback(type, msg) {
+      const bar = document.getElementById('feedbackBar');
+      const txt = document.getElementById('feedbackText');
+      bar.classList.remove('success', 'retry');
+      if (type === 'success') bar.classList.add('success');
+      if (type === 'retry') bar.classList.add('retry');
+      txt.textContent = msg;
+    }
+
+    function updateStrokeBadge() {
+      const strokes = GLYPH_STROKES[app.currentGlyph] || [];
+      const cur = Math.min(app.currentStrokeIdx + 1, strokes.length);
+      document.getElementById('strokeProgressBadge').textContent =
+        app.currentStrokeIdx >= strokes.length
+          ? 'Selesai ✓'
+          : `Goresan ${cur} / ${strokes.length}`;
+    }
+
+    function loadGlyph(glyph, shouldSpeak = true) {
+      app.currentGlyph = glyph;
+      app.currentStrokeIdx = 0;
+      app.completedStrokes = [];
+      app.userPoints = [];
+
+      if (app.mode === 'guess') {
+        document.getElementById('canvasPrompt').textContent = 'Tebalkan Pola Huruf Misteri (?)';
+      } else if (app.mode === 'word') {
+        document.getElementById('canvasPrompt').textContent = `Kata "${app.currentWordObj.word}" — Tulis Huruf: ${glyph}`;
+      } else {
+        document.getElementById('canvasPrompt').textContent = `Tulis Huruf: ${glyph}`;
+      }
+
+      setFeedback('', 'Mulai tarik garis dari lingkaran hijau angka 1!');
+      updateStrokeBadge();
+      renderCanvas();
+
+      if (shouldSpeak && app.mode !== 'guess') {
+        const up = glyph.toUpperCase();
+        speakID(LETTER_PHONETICS[up] || up);
+      }
+    }
+
+    function resetCurrentCanvas() {
+      loadGlyph(app.currentGlyph, false);
+    }
+
+    function setMode(newMode) {
+      app.mode = newMode;
+      document.getElementById('tabTrace').classList.toggle('active', newMode === 'trace');
+      document.getElementById('tabGuess').classList.toggle('active', newMode === 'guess');
+      document.getElementById('tabWord').classList.toggle('active', newMode === 'word');
+
+      document.getElementById('panelTrace').classList.toggle('hidden', newMode !== 'trace');
+      document.getElementById('panelGuess').classList.toggle('hidden', newMode !== 'guess');
+      document.getElementById('panelWord').classList.toggle('hidden', newMode !== 'word');
+
+      if (newMode === 'trace') {
+        const first = app.letterCase === 'upper' ? 'A' : 'a';
+        renderAlphaGrid();
+        loadGlyph(first, true);
+      } else if (newMode === 'guess') {
+        startGuessRound();
+      } else if (newMode === 'word') {
+        startWordRound();
+      }
+    }
+
+    // Mode 1: Tulis Huruf
+    function setLetterCase(c) {
+      app.letterCase = c;
+      document.getElementById('btnUpper').classList.toggle('active', c === 'upper');
+      document.getElementById('btnLower').classList.toggle('active', c === 'lower');
+      renderAlphaGrid();
+      loadGlyph(c === 'upper' ? 'A' : 'a', true);
+    }
+
+    function renderAlphaGrid() {
+      const grid = document.getElementById('alphaGrid');
+      const letters = (app.letterCase === 'upper'
+        ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        : 'abcdefghijklmnopqrstuvwxyz').split('');
+
+      grid.innerHTML = letters.map(ch => {
+        const isAct = ch === app.currentGlyph ? ' active' : '';
+        const isDone = app.completedGlyphs.has(ch) ? ' done' : '';
+        return `<button type="button" class="toy-btn char-pick-btn${isAct}${isDone}" onclick="selectTraceLetter('${ch}')">${ch}</button>`;
+      }).join('');
+    }
+
+    function selectTraceLetter(ch) {
+      loadGlyph(ch, true);
+      renderAlphaGrid();
+    }
+
+    function nextTraceLetter() {
+      const letters = (app.letterCase === 'upper'
+        ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        : 'abcdefghijklmnopqrstuvwxyz').split('');
+      const idx = letters.indexOf(app.currentGlyph);
+      const next = letters[(idx + 1) % letters.length];
+      selectTraceLetter(next);
+    }
+
+    // Mode 2: Tebak Huruf
+    function startGuessRound() {
+      const all = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      const target = all[Math.floor(Math.random() * all.length)];
+      app.guessTarget = target;
+      app.guessTracedDone = false;
+      app.guessAnswered = false;
+
+      const options = new Set([target]);
+      while (options.size < 4) {
+        options.add(all[Math.floor(Math.random() * all.length)]);
+      }
+      const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+
+      const box = document.getElementById('guessOptions');
+      box.innerHTML = shuffled.map(ch =>
+        `<button type="button" class="toy-btn guess-opt-btn" onclick="checkGuessAnswer('${ch}', this)">${ch}</button>`
+      ).join('');
+
+      loadGlyph(target, false);
+      speakID('Tebalkan huruf ini, lalu tebak huruf apa!');
+    }
+
+    function checkGuessAnswer(chosen, btn) {
+      if (app.guessAnswered) return;
+      if (chosen === app.guessTarget) {
+        app.guessAnswered = true;
+        btn.classList.add('correct');
+        addStar();
+        document.getElementById('canvasPrompt').textContent = `Benar! Ini Huruf: ${app.guessTarget}`;
+        setFeedback('success', `🎉 Tepat sekali! Ini adalah huruf "${app.guessTarget}"!`);
+        speakID(`Hebat! Huruf ${LETTER_PHONETICS[app.guessTarget]}`);
+      } else {
+        btn.classList.add('wrong');
+        setFeedback('retry', `Bukan huruf ${chosen}, ayo perhatikan bentuk garisnya dan coba lagi!`);
+        speakID('Coba tebak lagi!');
+      }
+    }
+
+    // Mode 3: Tulis Kata
+    function startWordRound() {
+      const prev = app.currentWordObj;
+      let next = PRACTICE_WORDS[Math.floor(Math.random() * PRACTICE_WORDS.length)];
+      if (next === prev) {
+        next = PRACTICE_WORDS[(PRACTICE_WORDS.indexOf(prev) + 1) % PRACTICE_WORDS.length];
+      }
+      app.currentWordObj = next;
+      app.wordCharIndex = 0;
+
+      document.getElementById('wordEmoji').textContent = next.emoji;
+      document.getElementById('wordTitle').textContent = next.word;
+      renderWordSlots();
+      loadGlyph(next.word[0], true);
+    }
+
+    function renderWordSlots() {
+      const slotsEl = document.getElementById('wordSlots');
+      const chars = app.currentWordObj.word.split('');
+      slotsEl.innerHTML = chars.map((ch, idx) => {
+        let cls = 'word-slot';
+        if (idx < app.wordCharIndex) cls += ' completed';
+        else if (idx === app.wordCharIndex) cls += ' current';
+        return `<div class="${cls}">${ch}</div>`;
+      }).join('');
+    }
+
+    // Inisialisasi
+    window.addEventListener('load', () => {
+      renderAlphaGrid();
+      resizeCanvas();
+      loadGlyph('A', false);
+    });
+  </script>
+</body>
+</html>

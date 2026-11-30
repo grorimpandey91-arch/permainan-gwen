@@ -33,7 +33,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       color: #0f172a;
     }
 
@@ -41,10 +41,10 @@
       width: 100%;
       max-width: 1280px;
       aspect-ratio: 16 / 9;
-      max-height: 94vh;
+      max-height: 95vh;
       background: rgba(255, 255, 255, 0.94);
       border-radius: 32px;
-      padding: 28px 40px;
+      padding: 22px 36px;
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
       border: 4px solid #ffffff;
       display: flex;
@@ -58,7 +58,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 44px;
+      min-height: 40px;
     }
 
     .status-pill {
@@ -67,7 +67,7 @@
       gap: 8px;
       background: #eff6ff;
       color: #1d4ed8;
-      padding: 8px 16px;
+      padding: 7px 16px;
       border-radius: 999px;
       font-size: 0.9rem;
       font-weight: 700;
@@ -88,17 +88,15 @@
       background: linear-gradient(135deg, #0f172a, #1e293b);
       color: #ffffff;
       border: none;
-      padding: 10px 22px;
+      padding: 9px 20px;
       border-radius: 999px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    /* Efek hover hanya untuk perangkat dengan mouse, agar di layar sentuh
-       ketukan pertama tidak "tertahan" sebagai hover */
     @media (hover: hover) {
       #installBtn:hover {
         transform: translateY(-2px);
@@ -107,39 +105,43 @@
     }
 
     .header-title h1 {
-      font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+      font-size: clamp(1.65rem, 2.9vw, 2.55rem);
       font-weight: 900;
       color: #0f172a;
       letter-spacing: -0.5px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .header-title p {
-      font-size: clamp(1rem, 1.4vw, 1.2rem);
+      font-size: clamp(0.95rem, 1.3vw, 1.15rem);
       color: #475569;
       font-weight: 600;
     }
 
+    /* Grid 2x2 Seimbang untuk 4 Permainan */
     .grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 18px 22px;
       flex: 1;
-      margin: 20px 0;
+      margin: 14px 0;
       align-items: stretch;
     }
 
     .card {
       text-decoration: none;
-      border-radius: 26px;
-      padding: 24px 20px;
+      border-radius: 24px;
+      padding: 16px 24px;
       color: #ffffff;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.13);
       border: 4px solid rgba(255, 255, 255, 0.35);
       position: relative;
       overflow: hidden;
@@ -147,8 +149,8 @@
 
     @media (hover: hover) {
       .card:hover {
-        transform: translateY(-8px) scale(1.02);
-        box-shadow: 0 20px 38px rgba(0, 0, 0, 0.2);
+        transform: translateY(-5px) scale(1.015);
+        box-shadow: 0 18px 34px rgba(0, 0, 0, 0.19);
       }
     }
 
@@ -156,38 +158,49 @@
       transform: scale(0.98);
     }
 
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
     .emoji {
-      font-size: clamp(3.5rem, 6vw, 5.2rem);
-      margin-bottom: 12px;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.15));
+      font-size: clamp(3rem, 5vw, 4.4rem);
+      flex-shrink: 0;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.16));
     }
 
-    .card h2 {
-      font-size: clamp(1.3rem, 2vw, 1.75rem);
+    .card-info h2 {
+      font-size: clamp(1.25rem, 1.9vw, 1.65rem);
       font-weight: 800;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
+      line-height: 1.15;
     }
 
-    .card p {
-      font-size: clamp(0.9rem, 1.2vw, 1.05rem);
-      opacity: 0.92;
+    .card-info p {
+      font-size: clamp(0.88rem, 1.15vw, 1.02rem);
+      opacity: 0.93;
       font-weight: 500;
+      line-height: 1.25;
     }
 
     .play-badge {
-      margin-top: 16px;
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.26);
       backdrop-filter: blur(4px);
-      padding: 8px 22px;
+      padding: 10px 20px;
       border-radius: 999px;
       font-size: 0.95rem;
       font-weight: 800;
       letter-spacing: 0.3px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .card-1 { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
-    .card-2 { background: linear-gradient(145deg, #10b981, #047857); }
-    .card-3 { background: linear-gradient(145deg, #f59e0b, #b45309); }
+    .card-2 { background: linear-gradient(145deg, #ec4899, #be185d); }
+    .card-3 { background: linear-gradient(145deg, #10b981, #047857); }
+    .card-4 { background: linear-gradient(145deg, #f59e0b, #b45309); }
 
     .footer-note {
       font-size: 0.85rem;
@@ -208,15 +221,15 @@
       }
       .grid {
         grid-template-columns: 1fr;
+        grid-template-rows: auto;
       }
     }
-    /* Lapisan permainan: game dibuka di dalam halaman ini (iframe)
-       supaya mode layar penuh tidak hilang saat berpindah halaman */
+
+    /* Lapisan permainan (iframe fullscreen) */
     #gameLayer {
       position: fixed;
       inset: 0;
       z-index: 50;
-      /* Latar sama dengan menu, jadi tidak ada layar putih saat permainan dimuat */
       background: linear-gradient(135deg, #bae6fd 0%, #fef08a 50%, #fbcfe8 100%);
       display: none;
     }
@@ -279,23 +292,46 @@
 
     <section class="grid">
       <a href="membaca.html" class="card card-1">
-        <div class="emoji">📖</div>
-        <h2>Belajar Membaca</h2>
-        <p>Huruf, Suku Kata & Bedah Kata</p>
+        <div class="card-left">
+          <div class="emoji">📖</div>
+          <div class="card-info">
+            <h2>Belajar Membaca</h2>
+            <p>Huruf, Suku Kata &amp; Bedah Kata</p>
+          </div>
+        </div>
         <span class="play-badge">Mainkan →</span>
       </a>
 
-      <a href="berhitung.html" class="card card-2">
-        <div class="emoji">🧮</div>
-        <h2>Belajar Berhitung</h2>
-        <p>Angka & Operasi Hitung</p>
+      <a href="menulis.html" class="card card-2">
+        <div class="card-left">
+          <div class="emoji">✍️</div>
+          <div class="card-info">
+            <h2>Belajar Menulis</h2>
+            <p>Tulis Huruf, Tebak Huruf &amp; Kata</p>
+          </div>
+        </div>
         <span class="play-badge">Mainkan →</span>
       </a>
 
-      <a href="angka-inggris.html" class="card card-3">
-        <div class="emoji">🔢</div>
-        <h2>English Numbers</h2>
-        <p>Mengenal Angka Bahasa Inggris</p>
+      <a href="berhitung.html" class="card card-3">
+        <div class="card-left">
+          <div class="emoji">🧮</div>
+          <div class="card-info">
+            <h2>Belajar Berhitung</h2>
+            <p>Simpan di Mulut &amp; Hitung di Jari</p>
+          </div>
+        </div>
+        <span class="play-badge">Mainkan →</span>
+      </a>
+
+      <a href="angka-inggris.html" class="card card-4">
+        <div class="card-left">
+          <div class="emoji">🔢</div>
+          <div class="card-info">
+            <h2>English Numbers</h2>
+            <p>Mengenal Angka Bahasa Inggris 1–20</p>
+          </div>
+        </div>
         <span class="play-badge">Mainkan →</span>
       </a>
     </section>
@@ -311,10 +347,6 @@
   </div>
 
   <script>
-    // 1. Registrasi Service Worker
-    // Tidak ada reload otomatis: versi baru diambil di latar belakang
-    // dan tampil saat aplikasi dibuka berikutnya, sehingga ketukan anak
-    // tidak hilang karena halaman tiba-tiba dimuat ulang.
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
@@ -322,7 +354,6 @@
       });
     }
 
-    // 2. Pengaturan Tombol Install App di Chrome / Tablet
     let deferredPrompt = null;
     const installBtn = document.getElementById('installBtn');
     const statusText = document.getElementById('statusText');
@@ -332,7 +363,6 @@
     if (isStandalone) {
       statusText.textContent = 'Mode Aplikasi Aktif';
     } else {
-      // Tampilkan tombol sejak awal agar tetap bisa diklik di tablet
       installBtn.style.display = 'inline-flex';
     }
 
@@ -365,9 +395,7 @@
       installBtn.style.display = 'none';
       statusText.textContent = 'Mode Aplikasi Aktif';
     });
-    // 3. Layar penuh + buka permainan tanpa meninggalkan halaman menu
-    // Browser hanya mengizinkan layar penuh setelah layar disentuh,
-    // jadi sentuhan pertama di mana saja langsung mengaktifkannya.
+
     const root = document.documentElement;
     let fsPending = false;
     function goFullscreen() {
@@ -388,8 +416,6 @@
     const homeBtn = document.getElementById('homeBtn');
     let gameFrame = null;
 
-    // Iframe dibuat baru setiap kali permainan dibuka dan dibuang saat ditutup.
-    // Dengan begitu riwayat tombol Kembali tidak menumpuk halaman kosong.
     function removeFrame() {
       if (gameFrame) {
         gameFrame.remove();
@@ -405,10 +431,9 @@
       frame.allow = 'autoplay; fullscreen';
       frame.addEventListener('load', () => {
         frame.classList.add('ready');
-        // Sentuhan di dalam permainan juga bisa mengaktifkan layar penuh lagi
         try {
           frame.contentDocument.addEventListener('pointerdown', goFullscreen);
-        } catch (err) { /* abaikan */ }
+        } catch (err) {}
       });
       frame.src = url;
       gameLayer.appendChild(frame);
@@ -425,7 +450,6 @@
       removeFrame();
     }
 
-    // Kalau browser memulihkan halaman dengan status permainan lama, bersihkan
     if (history.state && history.state.game) {
       history.replaceState(null, '');
     }
@@ -437,7 +461,6 @@
       });
     });
 
-    // Tombol 🏠 dan tombol Kembali Android sama-sama menutup permainan
     homeBtn.addEventListener('click', () => {
       if (history.state && history.state.game) history.back();
       else closeGame();
