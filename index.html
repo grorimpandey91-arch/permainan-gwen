@@ -235,6 +235,7 @@
     }
     #gameLayer.open { display: block; }
     .game-loading {
+      pointer-events: none;
       position: absolute;
       inset: 0;
       display: flex;
@@ -398,7 +399,16 @@
 
     const root = document.documentElement;
     let fsPending = false;
+
+    // Mi Browser (HyperOS) punya lapisan gestur sendiri saat halaman masuk
+    // layar penuh, yang bisa "menelan" sentuhan sehingga permainan tidak
+    // bisa disentuh. Aplikasi yang sudah terpasang (standalone) juga tidak
+    // butuh layar penuh karena tampilannya sudah tanpa address bar.
+    const isMiBrowser = /MiuiBrowser|XiaoMi\//i.test(navigator.userAgent);
+    const skipFullscreen = isStandalone || isMiBrowser;
+
     function goFullscreen() {
+      if (skipFullscreen) return;
       if (fsPending || document.fullscreenElement || !root.requestFullscreen) return;
       fsPending = true;
       root.requestFullscreen({ navigationUI: 'hide' })
@@ -454,8 +464,15 @@
       history.replaceState(null, '');
     }
 
+    // Game dibuka di dalam menu (iframe) hanya saat perlu menjaga layar penuh,
+    // yaitu di Chrome biasa / shortcut. Di Mi Browser dan aplikasi terpasang,
+    // game dibuka sebagai halaman biasa karena iframe tidak bisa disentuh
+    // di Mi Browser. Tombol Kembali tablet akan kembali ke menu.
+    const useGameLayer = !skipFullscreen;
+
     document.querySelectorAll('.card').forEach((card) => {
       card.addEventListener('click', (e) => {
+        if (!useGameLayer) return; // biarkan tautan berjalan normal
         e.preventDefault();
         openGame(card.getAttribute('href'));
       });
