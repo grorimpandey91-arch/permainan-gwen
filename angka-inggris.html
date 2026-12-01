@@ -31,6 +31,7 @@
 
     html, body {
       width: 100vw;
+      height: 100vh;   /* cadangan untuk browser lama */
       height: 100dvh;
       margin: 0;
       padding: 0;
@@ -147,6 +148,18 @@
   </style>
 </head>
 <body>
+  <script>
+    (function () {
+      if (window.CSS && CSS.supports && CSS.supports('height', '100dvh')) return;
+      function fitScreen() {
+        var h = window.innerHeight + 'px';
+        document.documentElement.style.height = h;
+        document.body.style.height = h;
+      }
+      fitScreen();
+      window.addEventListener('resize', fitScreen);
+    })();
+  </script>
 
   <!-- Dismissible Portrait Orientation Helper Pill (shown only when tablet is held vertically) -->
   <div id="portrait-hint" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[95] bg-[#073B4C]/95 text-white px-4 py-2 rounded-full shadow-xl border-2 border-[#FFD166] flex items-center gap-2.5 text-xs sm:text-sm font-bold whitespace-nowrap">

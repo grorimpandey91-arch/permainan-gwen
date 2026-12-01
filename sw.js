@@ -11,6 +11,7 @@ const APP_SHELL = [
   './index.html',
   './manifest.json',
   './membaca.html',
+  './menulis.html',
   './berhitung.html',
   './angka-inggris.html',
   './icons/icon-192.png',

@@ -20,6 +20,7 @@
 
         html, body {
             width: 100%;
+            height: 100vh;   /* cadangan untuk browser lama */
             height: 100dvh;
             overflow: hidden;
             touch-action: none;
@@ -30,7 +31,9 @@
 
         .app-shell {
             width: 100%;
+            height: 100vh;
             height: 100dvh;
+            max-width: 177.78vh;
             max-width: 177.78dvh;
             margin: 0 auto;
             display: grid;
@@ -625,6 +628,26 @@
     </style>
 </head>
 <body>
+    <script>
+    // Cadangan untuk browser lama (mis. Mi Browser) yang belum mengenal satuan "dvh":
+    // tinggi aplikasi diatur manual mengikuti tinggi layar yang terlihat.
+    (function () {
+        if (window.CSS && CSS.supports && CSS.supports('height', '100dvh')) return;
+        function fitScreen() {
+            var h = window.innerHeight;
+            document.documentElement.style.height = h + 'px';
+            document.body.style.height = h + 'px';
+            var shell = document.querySelector('.app-shell');
+            if (shell) {
+                shell.style.height = h + 'px';
+                shell.style.maxWidth = Math.round(h * 16 / 9) + 'px';
+            }
+        }
+        fitScreen();
+        window.addEventListener('resize', fitScreen);
+        window.addEventListener('orientationchange', function () { setTimeout(fitScreen, 250); });
+    })();
+    </script>
     <div class="app-shell">
         <!-- HEADER ATAS -->
         <header class="top-bar">
