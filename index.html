@@ -373,22 +373,45 @@
       installBtn.style.display = 'inline-flex';
     });
 
+    // Tunggu sebentar bila tawaran instal dari Chrome belum siap
+    function waitForInstallPrompt(ms) {
+      return new Promise((resolve) => {
+        if (deferredPrompt) return resolve(deferredPrompt);
+        const t = setTimeout(() => resolve(null), ms);
+        window.addEventListener('beforeinstallprompt', () => {
+          clearTimeout(t);
+          setTimeout(() => resolve(deferredPrompt), 0);
+        }, { once: true });
+      });
+    }
+
+    function installHelpText() {
+      const ua = navigator.userAgent;
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS) {
+        return 'Untuk install di iPad: buka di Safari, ketuk ikon Share (kotak panah ke atas), lalu pilih "Tambahkan ke Layar Utama".';
+      }
+      if (/MiuiBrowser|XiaoMi\//i.test(ua)) {
+        return 'Mi Browser tidak mendukung tombol instal otomatis.\n\nCara install: ketuk ikon menu Mi Browser, lalu pilih "Tambahkan ke layar Utama" (Add to Home screen).';
+      }
+      if (/SamsungBrowser/i.test(ua)) {
+        return 'Cara install di Samsung Internet: ketuk ikon menu (≡), lalu pilih "Tambahkan halaman ke" → "Layar Utama".';
+      }
+      return 'Cara install di Chrome: ketuk ikon titik tiga (⋮) di kanan atas, lalu pilih "Instal aplikasi".\n\nKalau pilihan itu tidak ada, kemungkinan aplikasi sudah terpasang di tablet ini. Cari ikon "Belajar Ceria" di layar utama.';
+    }
+
     installBtn.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
+      const promptEvent = deferredPrompt || await waitForInstallPrompt(2500);
+      if (promptEvent) {
+        promptEvent.prompt();
+        const { outcome } = await promptEvent.userChoice;
         if (outcome === 'accepted') {
           installBtn.style.display = 'none';
           statusText.textContent = 'Aplikasi Terpasang';
         }
         deferredPrompt = null;
       } else {
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        if (isIOS) {
-          alert('Untuk install di iPad: Ketuk ikon Share (kotak panah ke atas) di Safari, lalu pilih "Tambahkan ke Layar Utama" (Add to Home Screen).');
-        } else {
-          alert('Untuk install di Tablet Android: Ketuk ikon titik tiga (⋮) di pojok kanan atas Chrome (pastikan mode "Situs desktop" tidak dicentang), lalu pilih "Instal aplikasi". Hindari "Tambahkan ke layar utama" karena itu hanya membuat shortcut.');
-        }
+        alert(installHelpText());
       }
     });
 
