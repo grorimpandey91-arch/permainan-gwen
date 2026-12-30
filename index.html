@@ -118,12 +118,12 @@
       font-weight: 600;
     }
 
-    /* Grid 2x2 Seimbang untuk 4 Permainan */
+    /* Grid Seimbang 6 Kolom untuk 5 Permainan (3 di atas, 2 di bawah) */
     .grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       grid-template-rows: repeat(2, 1fr);
-      gap: 18px 22px;
+      gap: 16px 18px;
       flex: 1;
       margin: 14px 0;
       align-items: stretch;
@@ -132,19 +132,27 @@
     .card {
       text-decoration: none;
       border-radius: 24px;
-      padding: 16px 24px;
+      padding: 14px 20px;
       color: #ffffff;
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       text-align: left;
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.13);
       border: 4px solid rgba(255, 255, 255, 0.35);
       position: relative;
       overflow: hidden;
+    }
+
+    .card-1, .card-2, .card-3 {
+      grid-column: span 2;
+    }
+
+    .card-4, .card-5 {
+      grid-column: span 3;
     }
 
     @media (hover: hover) {
@@ -161,25 +169,25 @@
     .card-left {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
       min-width: 0;
     }
 
     .emoji {
-      font-size: clamp(3rem, 5vw, 4.4rem);
+      font-size: clamp(2.6rem, 4.4vw, 3.9rem);
       flex-shrink: 0;
       filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.16));
     }
 
     .card-info h2 {
-      font-size: clamp(1.25rem, 1.9vw, 1.65rem);
+      font-size: clamp(1.1rem, 1.65vw, 1.5rem);
       font-weight: 800;
       margin-bottom: 4px;
       line-height: 1.15;
     }
 
     .card-info p {
-      font-size: clamp(0.88rem, 1.15vw, 1.02rem);
+      font-size: clamp(0.8rem, 1.02vw, 0.96rem);
       opacity: 0.93;
       font-weight: 500;
       line-height: 1.25;
@@ -188,9 +196,9 @@
     .play-badge {
       background: rgba(255, 255, 255, 0.26);
       backdrop-filter: blur(4px);
-      padding: 10px 20px;
+      padding: 8px 16px;
       border-radius: 999px;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       font-weight: 800;
       letter-spacing: 0.3px;
       white-space: nowrap;
@@ -201,6 +209,7 @@
     .card-2 { background: linear-gradient(145deg, #ec4899, #be185d); }
     .card-3 { background: linear-gradient(145deg, #10b981, #047857); }
     .card-4 { background: linear-gradient(145deg, #f59e0b, #b45309); }
+    .card-5 { background: linear-gradient(145deg, #8b5cf6, #6d28d9); }
 
     .footer-note {
       font-size: 0.85rem;
@@ -222,6 +231,9 @@
       .grid {
         grid-template-columns: 1fr;
         grid-template-rows: auto;
+      }
+      .card-1, .card-2, .card-3, .card-4, .card-5 {
+        grid-column: span 1;
       }
     }
 
@@ -335,6 +347,17 @@
         </div>
         <span class="play-badge">Mainkan →</span>
       </a>
+
+      <a href="suku-kata.html" class="card card-5">
+        <div class="card-left">
+          <div class="emoji">🧩</div>
+          <div class="card-info">
+            <h2>Tarik Garis Suku Kata</h2>
+            <p>Cocokkan Gambar &amp; 2 Suku Kata</p>
+          </div>
+        </div>
+        <span class="play-badge">Mainkan →</span>
+      </a>
     </section>
 
     <footer class="footer-note">
@@ -367,15 +390,11 @@
       installBtn.style.display = 'inline-flex';
     }
 
-    // Sengaja TIDAK memanggil e.preventDefault(): browser (termasuk Mi Browser)
-    // dibiarkan menampilkan tawaran instal bawaannya sendiri secara otomatis,
-    // dan tombol "Install Aplikasi" tetap bisa memakainya.
     window.addEventListener('beforeinstallprompt', (e) => {
       deferredPrompt = e;
       installBtn.style.display = 'inline-flex';
     });
 
-    // Tunggu sebentar bila tawaran instal dari Chrome belum siap
     function waitForInstallPrompt(ms) {
       return new Promise((resolve) => {
         if (deferredPrompt) return resolve(deferredPrompt);
@@ -424,11 +443,6 @@
 
     const root = document.documentElement;
     let fsPending = false;
-
-    // Mi Browser (HyperOS) punya lapisan gestur sendiri saat halaman masuk
-    // layar penuh, yang bisa "menelan" sentuhan sehingga permainan tidak
-    // bisa disentuh. Aplikasi yang sudah terpasang (standalone) juga tidak
-    // butuh layar penuh karena tampilannya sudah tanpa address bar.
     const isMiBrowser = /MiuiBrowser|XiaoMi\//i.test(navigator.userAgent);
     const skipFullscreen = isStandalone || isMiBrowser;
 
@@ -489,15 +503,11 @@
       history.replaceState(null, '');
     }
 
-    // Game dibuka di dalam menu (iframe) hanya saat perlu menjaga layar penuh,
-    // yaitu di Chrome biasa / shortcut. Di Mi Browser dan aplikasi terpasang,
-    // game dibuka sebagai halaman biasa karena iframe tidak bisa disentuh
-    // di Mi Browser. Tombol Kembali tablet akan kembali ke menu.
     const useGameLayer = !skipFullscreen;
 
     document.querySelectorAll('.card').forEach((card) => {
       card.addEventListener('click', (e) => {
-        if (!useGameLayer) return; // biarkan tautan berjalan normal
+        if (!useGameLayer) return;
         e.preventDefault();
         openGame(card.getAttribute('href'));
       });
