@@ -176,8 +176,8 @@
       position: relative;
       flex: 1;
       display: grid;
-      grid-template-columns: 1.05fr 1fr 1fr;
-      column-gap: 9cqw;
+      grid-template-columns: 1.25fr 1fr;
+      column-gap: 14cqw;
       align-items: stretch;
       margin: 1.2cqh 0;
       min-height: 0;
@@ -291,6 +291,36 @@
       background: linear-gradient(145deg, #fefce8, #fef08a);
       border-color: #facc15;
       color: #854d0e;
+      justify-content: center;
+      gap: 1.2cqw;
+    }
+    .node-s1 .emoji {
+      font-size: clamp(1.5rem, 6.8cqh, 3.4rem);
+      line-height: 1;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.12));
+    }
+    .node-s1 .syl-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.05;
+    }
+    .node-s1 .word-hint {
+      font-size: clamp(0.65rem, 1.8cqw, 1rem);
+      font-weight: 800;
+      color: #047857;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 0.25s ease, max-height 0.25s ease;
+      text-transform: lowercase;
+    }
+    .stage.use-uppercase .node-s1 .word-hint {
+      text-transform: uppercase;
+    }
+    .node-s1.solved .word-hint {
+      opacity: 1;
+      max-height: 1.4em;
     }
 
     .node-s2 {
@@ -316,7 +346,7 @@
     .dot-left { left: -10px; }
 
     .node-pic .dot-right { border-color: #0284c7; }
-    .node-pic .pic-speaker {
+    .node-s1 .pic-speaker {
       position: absolute;
       top: 6px;
       left: 8px;
@@ -472,24 +502,19 @@
       <svg id="lineLayer"></svg>
 
       <div class="col">
-        <div class="col-head">1. Gambar</div>
-        <div class="node-list" id="colPic"></div>
-      </div>
-
-      <div class="col">
-        <div class="col-head">2. Suku Kata Depan</div>
+        <div class="col-head">1. Gambar &amp; Suku Kata Depan</div>
         <div class="node-list" id="colS1"></div>
       </div>
 
       <div class="col">
-        <div class="col-head">3. Suku Kata Belakang</div>
+        <div class="col-head">2. Suku Kata Belakang</div>
         <div class="node-list" id="colS2"></div>
       </div>
     </section>
 
     <footer class="footer">
       <div class="feedback" id="feedback">
-        Tarik garis dari <b>Gambar</b> → <b>Suku Kata Depan</b> → <b>Suku Kata Belakang</b>!
+        Tarik garis dari <b>Suku Kata Depan</b> → <b>Suku Kata Belakang</b>! Ketuk suku kata depan untuk mendengar suara.
       </div>
       <button class="btn-next" id="nextBtn" type="button" disabled>Ronde Berikutnya →</button>
     </footer>
@@ -834,8 +859,7 @@
       const stage = document.getElementById('stage');
       const playArea = document.getElementById('playArea');
       const lineLayer = document.getElementById('lineLayer');
-      const colPic = document.getElementById('colPic');
-      const colS1 = document.getElementById('colS1');
+            const colS1 = document.getElementById('colS1');
       const colS2 = document.getElementById('colS2');
       const feedback = document.getElementById('feedback');
       const roundPill = document.getElementById('roundPill');
@@ -993,17 +1017,20 @@
 
         if (col === 'pic') {
           el.className = 'node node-pic';
+          el.style.cursor = 'default';
           el.innerHTML = `
-            <span class="pic-speaker" aria-hidden="true">🔊</span>
             <span class="emoji">${item.emoji}</span>
             <span class="word-hint">${item.word}</span>
-            <span class="dot dot-right"></span>
           `;
         } else if (col === 's1') {
           el.className = 'node node-syl node-s1';
           el.innerHTML = `
-            <span class="dot dot-left"></span>
-            <span>${item.s1}</span>
+            <span class="pic-speaker" aria-hidden="true">🔊</span>
+            <span class="emoji">${item.emoji}</span>
+            <span class="syl-wrap">
+              <span>${item.s1}</span>
+              <span class="word-hint">${item.word}</span>
+            </span>
             <span class="dot dot-right"></span>
           `;
         } else {
@@ -1038,39 +1065,14 @@
         if (!fromNode || !toNode || fromNode === toNode) return;
         if (toNode.classList.contains('solved')) return;
 
-        if (fromCol === 'pic' && toCol === 's1') {
-          if (toNode.classList.contains('locked')) return;
-          if (fromNode.dataset.word === toNode.dataset.word) {
-            const color = LINE_COLORS[Number(fromNode.dataset.idx) % LINE_COLORS.length];
-            state.lines.push({ fromNode, toNode, color, word: fromNode.dataset.word });
-            fromNode.classList.remove('active');
-            fromNode.classList.add('locked');
-            toNode.classList.add('active');
-            state.picNode = fromNode;
-            state.s1Node = toNode;
-            playTone(587.33, 0.14, 'triangle');
-            setFeedback(`Bagus! Sekarang tarik dari <b>${fmt(toNode.textContent.trim())}</b> ke <b>Suku Kata Belakang</b>!`, 'good');
-            redrawLines();
-          } else {
-            flashWrong(toNode);
-            setFeedback('Belum pas! Coba cari suku kata depan yang cocok dengan gambarnya ya 😊', 'warn');
-          }
-          return;
-        }
-
         if (fromCol === 's1' && toCol === 's2') {
-          if (!fromNode.classList.contains('active') || !state.picNode || state.picNode.dataset.word !== fromNode.dataset.word) {
-            flashWrong(fromNode);
-            setFeedback('Hubungkan <b>Gambar</b> ke <b>Suku Kata Depan</b> dulu ya!', 'warn');
-            return;
-          }
           if (fromNode.dataset.word === toNode.dataset.word) {
-            const picNode = state.picNode;
+            const picNode = null;
             const color = '#10b981';
-            state.lines.forEach(l => { if (l.word === fromNode.dataset.word) l.color = color; });
             state.lines.push({ fromNode, toNode, color, word: fromNode.dataset.word });
 
             [picNode, fromNode, toNode].forEach(n => {
+              if (!n) return;
               n.classList.remove('active', 'locked');
               n.classList.add('solved');
             });
@@ -1085,7 +1087,7 @@
             const item = roundItems.find(x => x.word === fromNode.dataset.word);
             setFeedback(`Hebat! ${item.emoji} <b>${fmt(item.s1)} + ${fmt(item.s2)} = ${fmt(item.word)}</b>!`, 'good');
 
-            const solvedCount = colPic.querySelectorAll('.node.solved').length;
+            const solvedCount = colS1.querySelectorAll('.node.solved').length;
             if (solvedCount === roundItems.length) {
               nextBtn.disabled = false;
               playFanfare();
@@ -1108,52 +1110,28 @@
         playArea.addEventListener('pointerdown', (e) => {
           const node = e.target.closest('.node');
           if (!node) return;
-          if (node.classList.contains('solved')) {
-            if (node.dataset.col === 'pic') speakWord(node.dataset.word);
-            return;
-          }
           const col = node.dataset.col;
 
-          if (col === 'pic') {
-            speakWord(node.dataset.word);
+          if (col === 'pic') return;
+
+          if (node.classList.contains('solved')) {
+            if (col === 's1') speakWord(node.dataset.word);
+            return;
           }
 
-          if (col === 'pic' && !node.classList.contains('locked')) {
-            if (state.s1Node && !state.s1Node.classList.contains('solved')) {
-              setFeedback(`Selesaikan dulu dari <b>${fmt(state.s1Node.textContent.trim())}</b> ke <b>Suku Kata Belakang</b>!`, 'warn');
-              flashWrong(state.s1Node);
-              return;
+          if (col === 's1') {
+            speakWord(node.dataset.word);
+            if (state.s1Node && state.s1Node !== node) {
+              state.s1Node.classList.remove('active');
             }
-            clearSelection();
-            state.picNode = node;
+            state.s1Node = node;
             node.classList.add('active');
             state.dragFromNode = node;
-            state.dragFromCol = 'pic';
+            state.dragFromCol = 's1';
             dragging = true;
-            playTone(440, 0.08, 'sine');
-          } else if (col === 's1') {
-            if (state.picNode && !state.picNode.classList.contains('locked') && state.picNode.dataset.col === 'pic') {
-              handleConnect(state.picNode, 'pic', node, 's1');
-              dragging = false;
-              state.dragFromNode = null;
-              return;
-            }
-            if (state.s1Node === node && !node.classList.contains('solved')) {
-              state.dragFromNode = node;
-              state.dragFromCol = 's1';
-              dragging = true;
-              playTone(520, 0.08, 'sine');
-            } else {
-              flashWrong(node);
-              setFeedback('Pilih <b>Gambar</b> di sebelah kiri dulu ya!', 'warn');
-            }
           } else if (col === 's2') {
-            if (state.s1Node && !state.s1Node.classList.contains('solved')) {
-              handleConnect(state.s1Node, 's1', node, 's2');
-            } else {
-              flashWrong(node);
-              setFeedback('Mulai dari <b>Gambar</b> → <b>Suku Kata Depan</b> dulu ya!', 'warn');
-            }
+            flashWrong(node);
+            setFeedback('Tarik garis dari kotak kiri (<b>Gambar &amp; Suku Kata Depan</b>) ke sini ya!', 'warn');
           }
         });
 
@@ -1195,16 +1173,14 @@
         const s1Items = shuffle(roundItems);
         const s2Items = shuffle(roundItems);
 
-        colPic.innerHTML = '';
         colS1.innerHTML = '';
         colS2.innerHTML = '';
 
-        roundItems.forEach((item, i) => colPic.appendChild(makeNode(item, 'pic', i)));
         s1Items.forEach((item, i) => colS1.appendChild(makeNode(item, 's1', i)));
         s2Items.forEach((item, i) => colS2.appendChild(makeNode(item, 's2', i)));
 
         lineLayer.innerHTML = '';
-        setFeedback('Tarik garis dari <b>Gambar</b> → <b>Suku Kata Depan</b> → <b>Suku Kata Belakang</b>!');
+        setFeedback('Tarik garis dari <b>Suku Kata Depan</b> → <b>Suku Kata Belakang</b>! Ketuk suku kata depan untuk mendengar suara.');
       }
 
       levelBtns.forEach(btn => {

@@ -1024,7 +1024,10 @@
           nextBtn.disabled = false;
           setTimeout(() => {
             trainWrap.classList.add('depart');
-          }, 550);
+          }, 500);
+          setTimeout(() => {
+            if (solved) loadWord();
+          }, 1750);
         } else {
           slotEls.forEach(el => el.classList.add('wrong'));
           playTone(220, 0.22, 'sawtooth');
