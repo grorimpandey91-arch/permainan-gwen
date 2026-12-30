@@ -35,7 +35,7 @@
       border-radius: 26px;
       border: 4px solid #ffffff;
       box-shadow: 0 22px 55px rgba(15, 23, 42, 0.16);
-      padding: 1.8% 2.6%;
+      padding: 1.6% 2.4%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -44,11 +44,12 @@
       container-type: size;
     }
 
+    /* Header */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1.2cqw;
+      gap: 0.8cqw;
       height: 11%;
       padding-left: 52px; /* ruang untuk tombol rumah dari index.html */
     }
@@ -56,41 +57,69 @@
     .title-wrap {
       display: flex;
       align-items: center;
-      gap: 1cqw;
+      gap: 0.8cqw;
     }
 
     .title-wrap h1 {
-      font-size: clamp(0.95rem, 2.8cqw, 1.95rem);
+      font-size: clamp(0.9rem, 2.35cqw, 1.7rem);
       font-weight: 900;
-      color: #6d28d9;
+      color: #5b21b6;
       letter-spacing: -0.4px;
       white-space: nowrap;
     }
 
-    .subtitle {
-      font-size: clamp(0.62rem, 1.35cqw, 0.95rem);
-      font-weight: 700;
-      color: #475569;
+    /* Level Selector */
+    .level-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35cqw;
       background: #f1f5f9;
-      padding: 0.45cqh 1cqw;
+      padding: 0.35cqh 0.4cqw;
       border-radius: 999px;
       border: 2px solid #cbd5e1;
+    }
+
+    .btn-level {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: clamp(0.6rem, 1.18cqw, 0.88rem);
+      font-weight: 800;
+      padding: 0.42cqh 0.85cqw;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
       white-space: nowrap;
+    }
+
+    .btn-level.active[data-level="mudah"] {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    .btn-level.active[data-level="sedang"] {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    .btn-level.active[data-level="sulit"] {
+      background: #ef4444;
+      color: #ffffff;
     }
 
     .stats {
       display: flex;
       align-items: center;
-      gap: 0.75cqw;
+      gap: 0.55cqw;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.45cqw;
-      padding: 0.55cqh 1.1cqw;
+      gap: 0.35cqw;
+      padding: 0.5cqh 0.9cqw;
       border-radius: 999px;
-      font-size: clamp(0.68rem, 1.45cqw, 1rem);
+      font-size: clamp(0.64rem, 1.28cqw, 0.94rem);
       font-weight: 800;
       border: 2px solid transparent;
       white-space: nowrap;
@@ -113,13 +142,13 @@
       background: #ffffff;
       color: #0f172a;
       border-radius: 999px;
-      padding: 0.55cqh 1cqw;
-      font-size: clamp(0.68rem, 1.42cqw, 0.98rem);
+      padding: 0.48cqh 0.85cqw;
+      font-size: clamp(0.64rem, 1.25cqw, 0.92rem);
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.35cqw;
+      gap: 0.3cqw;
       box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
       transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
       white-space: nowrap;
@@ -143,153 +172,205 @@
     }
 
     /* Area Permainan */
-    .board {
+    .play-area {
       position: relative;
       flex: 1;
-      display: flex;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1fr;
+      column-gap: 9cqw;
       align-items: stretch;
-      justify-content: space-between;
       margin: 1.2cqh 0;
       min-height: 0;
     }
 
-    #lineCanvas {
+    #lineLayer {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
       z-index: 2;
+      overflow: visible;
     }
 
-    .column {
-      width: 34%;
+    .col {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1.3cqh;
+      gap: 1.6cqh;
+      position: relative;
       z-index: 3;
       min-height: 0;
     }
 
-    .col-right {
-      width: 24%;
+    .col-head {
+      font-size: clamp(0.65rem, 1.35cqw, 0.95rem);
+      font-weight: 800;
+      text-align: center;
+      color: #475569;
+      background: #f1f5f9;
+      border-radius: 999px;
+      padding: 0.45cqh 0.8cqw;
+      border: 2px solid #e2e8f0;
+      flex-shrink: 0;
     }
 
-    .card {
+    .node-list {
       flex: 1;
-      background: #ffffff;
-      border: 3px solid #cbd5e1;
-      border-radius: 18px;
       display: flex;
-      align-items: center;
-      padding: 0 1.4cqw;
-      position: relative;
-      cursor: pointer;
-      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08);
-      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5cqh;
       min-height: 0;
     }
 
-    .card-left {
-      justify-content: space-between;
-      gap: 1cqw;
-    }
-
-    .card-right {
+    .node {
+      flex: 1;
+      display: flex;
+      align-items: center;
       justify-content: center;
+      position: relative;
+      border-radius: 18px;
+      border: 3px solid #cbd5e1;
+      background: #ffffff;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.08);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      padding: 0 1cqw;
+      min-height: 0;
     }
 
-    .card:hover:not(.matched) {
-      transform: scale(1.02);
-      border-color: #8b5cf6;
+    .node-pic {
+      justify-content: center;
+      gap: 0.8cqw;
+      background: linear-gradient(145deg, #f0f9ff, #e0f2fe);
+      border-color: #7dd3fc;
     }
 
-    .card.selected {
-      border-color: #7c3aed;
-      background: #f5f3ff;
-      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.28);
-    }
-
-    .card.matched {
-      border-color: #10b981;
-      background: #ecfdf5;
-      cursor: default;
-    }
-
-    .card.wrong {
-      border-color: #ef4444;
-      background: #fef2f2;
-      animation: shake 0.36s ease;
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
-    }
-
-    .emoji-box {
-      font-size: clamp(1.5rem, 6.6cqh, 3.6rem);
+    .node-pic .emoji {
+      font-size: clamp(1.5rem, 7.2cqh, 3.6rem);
       line-height: 1;
-      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.12));
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.12));
     }
 
-    /* Default: huruf kecil */
-    .syllable-text {
-      font-size: clamp(1.15rem, 5.4cqh, 2.9rem);
+    .node-pic .word-hint {
+      font-size: clamp(0.75rem, 2.3cqw, 1.3rem);
       font-weight: 900;
-      letter-spacing: 2px;
+      color: #0369a1;
+      opacity: 0;
+      max-width: 0;
+      overflow: hidden;
+      transition: opacity 0.25s ease, max-width 0.3s ease;
+      white-space: nowrap;
+      text-transform: lowercase;
+    }
+
+    .stage.use-uppercase .node-pic .word-hint {
+      text-transform: uppercase;
+    }
+
+    .node-pic.solved .word-hint {
+      opacity: 1;
+      max-width: 14cqw;
+      color: #047857;
+    }
+
+    .node-syl {
+      font-size: clamp(1.1rem, 4.8cqh, 2.6rem);
+      font-weight: 900;
+      letter-spacing: 1px;
       color: #1e293b;
       text-transform: lowercase;
     }
 
-    .stage.use-uppercase .syllable-text {
+    .stage.use-uppercase .node-syl {
       text-transform: uppercase;
     }
 
-    .card-left .syllable-text {
-      color: #1d4ed8;
+    .node-s1 {
+      background: linear-gradient(145deg, #fefce8, #fef08a);
+      border-color: #facc15;
+      color: #854d0e;
     }
 
-    .card-right .syllable-text {
-      color: #be185d;
+    .node-s2 {
+      background: linear-gradient(145deg, #fdf2f8, #fbcfe8);
+      border-color: #f472b6;
+      color: #9d174d;
     }
 
-    .card.matched .syllable-text {
-      color: #047857;
-    }
-
-    .dot-connector {
+    .dot {
       position: absolute;
-      top: 50%;
-      width: clamp(16px, 3.2cqh, 24px);
-      height: clamp(16px, 3.2cqh, 24px);
+      width: clamp(12px, 2.8cqh, 20px);
+      height: clamp(12px, 2.8cqh, 20px);
       border-radius: 50%;
       background: #ffffff;
-      border: 4px solid #8b5cf6;
+      border: 4px solid #64748b;
+      top: 50%;
       transform: translateY(-50%);
-      transition: transform 0.15s ease, background-color 0.15s ease;
-      z-index: 4;
+      pointer-events: none;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    .card-left .dot-connector {
-      right: calc(clamp(16px, 3.2cqh, 24px) / -2);
+    .dot-right { right: -10px; }
+    .dot-left { left: -10px; }
+
+    .node-pic .dot-right { border-color: #0284c7; }
+    .node-pic .pic-speaker {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: clamp(0.7rem, 2.2cqh, 1rem);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+    .node-s1 .dot-left { border-color: #d97706; }
+    .node-s1 .dot-right { border-color: #d97706; }
+    .node-s2 .dot-left { border-color: #db2777; }
+
+    .node.active {
+      transform: scale(1.035);
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.22), 0 8px 16px rgba(124, 58, 237, 0.18);
     }
 
-    .card-right .dot-connector {
-      left: calc(clamp(16px, 3.2cqh, 24px) / -2);
+    .node.active .dot {
+      background: #7c3aed;
+      border-color: #5b21b6;
+      transform: translateY(-50%) scale(1.18);
     }
 
-    .card.selected .dot-connector,
-    .card:hover:not(.matched) .dot-connector {
-      background: #8b5cf6;
-      transform: translateY(-50%) scale(1.22);
+    .node.locked {
+      background: linear-gradient(145deg, #f5f3ff, #ddd6fe);
+      border-color: #8b5cf6;
+      color: #4c1d95;
     }
 
-    .card.matched .dot-connector {
-      background: #10b981;
-      border-color: #047857;
+    .node.solved {
+      background: linear-gradient(145deg, #ecfdf5, #a7f3d0) !important;
+      border-color: #10b981 !important;
+      color: #065f46 !important;
+      cursor: default;
+      box-shadow: 0 4px 0 rgba(16, 185, 129, 0.22);
+    }
+
+    .node.solved .dot {
+      background: #10b981 !important;
+      border-color: #047857 !important;
+    }
+
+    .node.wrong {
+      animation: shake 0.36s ease;
+      background: linear-gradient(145deg, #fef2f2, #fecaca) !important;
+      border-color: #ef4444 !important;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
     }
 
     /* Footer */
@@ -302,7 +383,7 @@
     }
 
     .feedback {
-      font-size: clamp(0.75rem, 1.85cqw, 1.2rem);
+      font-size: clamp(0.75rem, 1.75cqw, 1.15rem);
       font-weight: 800;
       color: #334155;
       background: #f8fafc;
@@ -311,6 +392,7 @@
       padding: 0.7cqh 1.4cqw;
       flex: 1;
       text-align: center;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
     .feedback.good {
@@ -320,13 +402,20 @@
       border-style: solid;
     }
 
+    .feedback.warn {
+      color: #b91c1c;
+      background: #fef2f2;
+      border-color: #f87171;
+      border-style: solid;
+    }
+
     .btn-next {
       background: linear-gradient(135deg, #10b981, #059669);
       color: #ffffff;
       border: 3px solid #047857;
       border-radius: 999px;
       padding: 0.9cqh 2.2cqw;
-      font-size: clamp(0.85rem, 1.9cqw, 1.25rem);
+      font-size: clamp(0.85rem, 1.85cqw, 1.2rem);
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 5px 0 #047857;
@@ -364,28 +453,45 @@
     <header class="header">
       <div class="title-wrap">
         <h1>🧩 Tarik Garis Suku Kata</h1>
-        <span class="subtitle">2 suku kata × 2 huruf</span>
+        <div class="level-group" role="group" aria-label="Pilih Level">
+          <button class="btn-level active" data-level="mudah" type="button">🟢 Mudah</button>
+          <button class="btn-level" data-level="sedang" type="button">🟡 Sedang</button>
+          <button class="btn-level" data-level="sulit" type="button">🔴 Sulit</button>
+        </div>
       </div>
       <div class="stats">
-        <span class="pill pill-round" id="roundPill">Ronde 1 / 9</span>
+        <span class="pill pill-round" id="roundPill">Ronde 1</span>
         <span class="pill pill-score" id="scorePill">⭐ 0</span>
         <button class="btn-icon btn-case" id="caseBtn" type="button" title="Ganti huruf kecil atau kapital">🔤 abc</button>
-        <button class="btn-icon" id="resetBtn" type="button">🔄 Reset</button>
+        <button class="btn-icon" id="shuffleBtn" type="button">🔄 Acak</button>
         <button class="btn-icon" id="soundBtn" type="button">🔊 Suara</button>
       </div>
     </header>
 
-    <section class="board" id="board">
-      <svg id="lineCanvas"></svg>
-      <div class="column col-left" id="leftCol"></div>
-      <div class="column col-right" id="rightCol"></div>
+    <section class="play-area" id="playArea">
+      <svg id="lineLayer"></svg>
+
+      <div class="col">
+        <div class="col-head">1. Gambar</div>
+        <div class="node-list" id="colPic"></div>
+      </div>
+
+      <div class="col">
+        <div class="col-head">2. Suku Kata Depan</div>
+        <div class="node-list" id="colS1"></div>
+      </div>
+
+      <div class="col">
+        <div class="col-head">3. Suku Kata Belakang</div>
+        <div class="node-list" id="colS2"></div>
+      </div>
     </section>
 
     <footer class="footer">
       <div class="feedback" id="feedback">
-        Tarik garis dari suku kata kiri ke pasangannya di kanan! (atau klik kiri lalu kanan)
+        Tarik garis dari <b>Gambar</b> → <b>Suku Kata Depan</b> → <b>Suku Kata Belakang</b>!
       </div>
-      <button class="btn-next" id="nextBtn" type="button" disabled>Lanjut (5 Kata Berikutnya) →</button>
+      <button class="btn-next" id="nextBtn" type="button" disabled>Ronde Berikutnya →</button>
     </footer>
   </main>
 
@@ -393,84 +499,352 @@
     (function () {
       'use strict';
 
-      // Kamus 45 kata valid pola KV-KV (tepat 4 huruf: 2 suku kata x 2 huruf)
-      const DICTIONARY = [
-        { word: 'bola', s1: 'bo', s2: 'la', emoji: '⚽' },
-        { word: 'buku', s1: 'bu', s2: 'ku', emoji: '📘' },
-        { word: 'baju', s1: 'ba', s2: 'ju', emoji: '👕' },
-        { word: 'topi', s1: 'to', s2: 'pi', emoji: '🎩' },
-        { word: 'roda', s1: 'ro', s2: 'da', emoji: '🛞' },
-        { word: 'kuda', s1: 'ku', s2: 'da', emoji: '🐴' },
-        { word: 'sapi', s1: 'sa', s2: 'pi', emoji: '🐮' },
-        { word: 'rusa', s1: 'ru', s2: 'sa', emoji: '🦌' },
-        { word: 'naga', s1: 'na', s2: 'ga', emoji: '🐉' },
-        { word: 'madu', s1: 'ma', s2: 'du', emoji: '🍯' },
-        { word: 'susu', s1: 'su', s2: 'su', emoji: '🥛' },
-        { word: 'roti', s1: 'ro', s2: 'ti', emoji: '🍞' },
-        { word: 'nasi', s1: 'na', s2: 'si', emoji: '🍚' },
-        { word: 'gula', s1: 'gu', s2: 'la', emoji: '🍬' },
-        { word: 'kopi', s1: 'ko', s2: 'pi', emoji: '☕' },
-        { word: 'keju', s1: 'ke', s2: 'ju', emoji: '🧀' },
-        { word: 'ceri', s1: 'ce', s2: 'ri', emoji: '🍒' },
-        { word: 'labu', s1: 'la', s2: 'bu', emoji: '🎃' },
-        { word: 'sate', s1: 'sa', s2: 'te', emoji: '🍢' },
-        { word: 'soto', s1: 'so', s2: 'to', emoji: '🍲' },
-        { word: 'tahu', s1: 'ta', s2: 'hu', emoji: '🧈' },
-        { word: 'meja', s1: 'me', s2: 'ja', emoji: '🪑' },
-        { word: 'kaca', s1: 'ka', s2: 'ca', emoji: '🪞' },
-        { word: 'sapu', s1: 'sa', s2: 'pu', emoji: '🧹' },
-        { word: 'dasi', s1: 'da', s2: 'si', emoji: '👔' },
-        { word: 'pita', s1: 'pi', s2: 'ta', emoji: '🎀' },
-        { word: 'foto', s1: 'fo', s2: 'to', emoji: '📷' },
-        { word: 'dadu', s1: 'da', s2: 'du', emoji: '🎲' },
-        { word: 'kado', s1: 'ka', s2: 'do', emoji: '🎁' },
-        { word: 'tali', s1: 'ta', s2: 'li', emoji: '🪢' },
-        { word: 'palu', s1: 'pa', s2: 'lu', emoji: '🔨' },
-        { word: 'pena', s1: 'pe', s2: 'na', emoji: '🖊️' },
-        { word: 'yoyo', s1: 'yo', s2: 'yo', emoji: '🪀' },
-        { word: 'batu', s1: 'ba', s2: 'tu', emoji: '🪨' },
-        { word: 'mata', s1: 'ma', s2: 'ta', emoji: '👀' },
-        { word: 'kaki', s1: 'ka', s2: 'ki', emoji: '🦶' },
-        { word: 'gigi', s1: 'gi', s2: 'gi', emoji: '🦷' },
-        { word: 'jari', s1: 'ja', s2: 'ri', emoji: '👆' },
-        { word: 'pipi', s1: 'pi', s2: 'pi', emoji: '😊' },
-        { word: 'kuku', s1: 'ku', s2: 'ku', emoji: '💅' },
-        { word: 'hati', s1: 'ha', s2: 'ti', emoji: '❤️' },
-        { word: 'bayi', s1: 'ba', s2: 'yi', emoji: '👶' },
-        { word: 'raja', s1: 'ra', s2: 'ja', emoji: '🤴' },
-        { word: 'ratu', s1: 'ra', s2: 'tu', emoji: '👸' },
-        { word: 'koki', s1: 'ko', s2: 'ki', emoji: '👨‍🍳' }
-      ];
+      // Mudah: 1–2 huruf per suku kata
+      // Sedang: maks 3 huruf per suku kata
+      // Sulit: boleh lebih dari 3 huruf per suku kata
+      const WORD_BANKS = {
+        mudah: [
+          { word: 'bola', s1: 'bo', s2: 'la', emoji: '⚽' },
+          { word: 'buku', s1: 'bu', s2: 'ku', emoji: '📘' },
+          { word: 'baju', s1: 'ba', s2: 'ju', emoji: '👕' },
+          { word: 'topi', s1: 'to', s2: 'pi', emoji: '🎩' },
+          { word: 'roda', s1: 'ro', s2: 'da', emoji: '🛞' },
+          { word: 'kuda', s1: 'ku', s2: 'da', emoji: '🐴' },
+          { word: 'sapi', s1: 'sa', s2: 'pi', emoji: '🐮' },
+          { word: 'rusa', s1: 'ru', s2: 'sa', emoji: '🦌' },
+          { word: 'naga', s1: 'na', s2: 'ga', emoji: '🐉' },
+          { word: 'madu', s1: 'ma', s2: 'du', emoji: '🍯' },
+          { word: 'roti', s1: 'ro', s2: 'ti', emoji: '🍞' },
+          { word: 'nasi', s1: 'na', s2: 'si', emoji: '🍚' },
+          { word: 'gula', s1: 'gu', s2: 'la', emoji: '🍬' },
+          { word: 'kopi', s1: 'ko', s2: 'pi', emoji: '☕' },
+          { word: 'keju', s1: 'ke', s2: 'ju', emoji: '🧀' },
+          { word: 'meja', s1: 'me', s2: 'ja', emoji: '🪑' },
+          { word: 'sapu', s1: 'sa', s2: 'pu', emoji: '🧹' },
+          { word: 'pita', s1: 'pi', s2: 'ta', emoji: '🎀' },
+          { word: 'kado', s1: 'ka', s2: 'do', emoji: '🎁' },
+          { word: 'mata', s1: 'ma', s2: 'ta', emoji: '👀' },
+          { word: 'api', s1: 'a', s2: 'pi', emoji: '🔥' },
+          { word: 'ibu', s1: 'i', s2: 'bu', emoji: '👩' },
+          { word: 'ubi', s1: 'u', s2: 'bi', emoji: '🍠' },
+          { word: 'kaki', s1: 'ka', s2: 'ki', emoji: '🦵' },
+          { word: 'palu', s1: 'pa', s2: 'lu', emoji: '🔨' },
+          { word: 'batu', s1: 'ba', s2: 'tu', emoji: '🪨' },
+          { word: 'paku', s1: 'pa', s2: 'ku', emoji: '📌' },
+          { word: 'kayu', s1: 'ka', s2: 'yu', emoji: '🪵' },
+          { word: 'tali', s1: 'ta', s2: 'li', emoji: '🪢' },
+          { word: 'dadu', s1: 'da', s2: 'du', emoji: '🎲' },
+          { word: 'peta', s1: 'pe', s2: 'ta', emoji: '🗺️' },
+          { word: 'gigi', s1: 'gi', s2: 'gi', emoji: '🦷' },
+          { word: 'siku', s1: 'si', s2: 'ku', emoji: '💪' },
+          { word: 'jari', s1: 'ja', s2: 'ri', emoji: '☝️' },
+          { word: 'kuku', s1: 'ku', s2: 'ku', emoji: '💅' },
+          { word: 'pipi', s1: 'pi', s2: 'pi', emoji: '😊' },
+          { word: 'dagu', s1: 'da', s2: 'gu', emoji: '🙂' },
+          { word: 'susu', s1: 'su', s2: 'su', emoji: '🥛' },
+          { word: 'sate', s1: 'sa', s2: 'te', emoji: '🍢' },
+          { word: 'soto', s1: 'so', s2: 'to', emoji: '🍲' },
+          { word: 'tahu', s1: 'ta', s2: 'hu', emoji: '🧈' },
+          { word: 'cabe', s1: 'ca', s2: 'be', emoji: '🌶️' },
+          { word: 'labu', s1: 'la', s2: 'bu', emoji: '🎃' },
+          { word: 'sawi', s1: 'sa', s2: 'wi', emoji: '🥬' },
+          { word: 'kera', s1: 'ke', s2: 'ra', emoji: '🐒' },
+          { word: 'pari', s1: 'pa', s2: 'ri', emoji: '🐡' },
+          { word: 'peri', s1: 'pe', s2: 'ri', emoji: '🧚' },
+          { word: 'raja', s1: 'ra', s2: 'ja', emoji: '👑' },
+          { word: 'ratu', s1: 'ra', s2: 'tu', emoji: '👸' },
+          { word: 'bayi', s1: 'ba', s2: 'yi', emoji: '👶' },
+          { word: 'abu', s1: 'a', s2: 'bu', emoji: '🌫️' },
+          { word: 'adu', s1: 'a', s2: 'du', emoji: '🥊' },
+          { word: 'alu', s1: 'a', s2: 'lu', emoji: '🥢' },
+          { word: 'ara', s1: 'a', s2: 'ra', emoji: '🌳' },
+          { word: 'ari', s1: 'a', s2: 'ri', emoji: '📅' },
+          { word: 'asa', s1: 'a', s2: 'sa', emoji: '✨' },
+          { word: 'babi', s1: 'ba', s2: 'bi', emoji: '🐷' },
+          { word: 'baca', s1: 'ba', s2: 'ca', emoji: '📖' },
+          { word: 'bata', s1: 'ba', s2: 'ta', emoji: '🧱' },
+          { word: 'bela', s1: 'be', s2: 'la', emoji: '🛡️' },
+          { word: 'beli', s1: 'be', s2: 'li', emoji: '🛒' },
+          { word: 'beri', s1: 'be', s2: 'ri', emoji: '🤲' },
+          { word: 'bibi', s1: 'bi', s2: 'bi', emoji: '👩' },
+          { word: 'biru', s1: 'bi', s2: 'ru', emoji: '🔵' },
+          { word: 'budi', s1: 'bu', s2: 'di', emoji: '👦' },
+          { word: 'buka', s1: 'bu', s2: 'ka', emoji: '📂' },
+          { word: 'bumi', s1: 'bu', s2: 'mi', emoji: '🌍' },
+          { word: 'busa', s1: 'bu', s2: 'sa', emoji: '🫧' },
+          { word: 'buta', s1: 'bu', s2: 'ta', emoji: '🙈' },
+          { word: 'cuka', s1: 'cu', s2: 'ka', emoji: '🍶' },
+          { word: 'cuci', s1: 'cu', s2: 'ci', emoji: '🧼' },
+          { word: 'dada', s1: 'da', s2: 'da', emoji: '🫁' },
+          { word: 'dahi', s1: 'da', s2: 'hi', emoji: '🧑' },
+          { word: 'dasi', s1: 'da', s2: 'si', emoji: '👔' },
+          { word: 'debu', s1: 'de', s2: 'bu', emoji: '💨' },
+          { word: 'desa', s1: 'de', s2: 'sa', emoji: '🏡' },
+          { word: 'dewa', s1: 'de', s2: 'wa', emoji: '🗿' },
+          { word: 'duri', s1: 'du', s2: 'ri', emoji: '🌵' },
+          { word: 'gali', s1: 'ga', s2: 'li', emoji: '⛏️' },
+          { word: 'guci', s1: 'gu', s2: 'ci', emoji: '🏺' },
+          { word: 'gusi', s1: 'gu', s2: 'si', emoji: '😁' },
+          { word: 'hari', s1: 'ha', s2: 'ri', emoji: '☀️' },
+          { word: 'hati', s1: 'ha', s2: 'ti', emoji: '❤️' },
+          { word: 'hobi', s1: 'ho', s2: 'bi', emoji: '🎨' },
+          { word: 'ide', s1: 'i', s2: 'de', emoji: '💡' },
+          { word: 'iga', s1: 'i', s2: 'ga', emoji: '🍖' },
+          { word: 'iri', s1: 'i', s2: 'ri', emoji: '😒' },
+          { word: 'isi', s1: 'i', s2: 'si', emoji: '📦' },
+          { word: 'jaga', s1: 'ja', s2: 'ga', emoji: '👮' },
+          { word: 'jala', s1: 'ja', s2: 'la', emoji: '🕸️' },
+          { word: 'jamu', s1: 'ja', s2: 'mu', emoji: '🍵' },
+          { word: 'jawa', s1: 'ja', s2: 'wa', emoji: '🏝️' },
+          { word: 'juri', s1: 'ju', s2: 'ri', emoji: '🧑‍⚖️' },
+          { word: 'kaca', s1: 'ka', s2: 'ca', emoji: '🪞' },
+          { word: 'kafe', s1: 'ka', s2: 'fe', emoji: '☕' },
+          { word: 'kali', s1: 'ka', s2: 'li', emoji: '🌊' },
+          { word: 'kaku', s1: 'ka', s2: 'ku', emoji: '🤖' },
+          { word: 'kami', s1: 'ka', s2: 'mi', emoji: '👥' },
+          { word: 'kiri', s1: 'ki', s2: 'ri', emoji: '⬅️' },
+          { word: 'kota', s1: 'ko', s2: 'ta', emoji: '🏙️' }
+        ],
+        sedang: [
+          { word: 'apel', s1: 'a', s2: 'pel', emoji: '🍎' },
+          { word: 'ayam', s1: 'a', s2: 'yam', emoji: '🐔' },
+          { word: 'ikan', s1: 'i', s2: 'kan', emoji: '🐟' },
+          { word: 'awan', s1: 'a', s2: 'wan', emoji: '☁️' },
+          { word: 'obat', s1: 'o', s2: 'bat', emoji: '💊' },
+          { word: 'ular', s1: 'u', s2: 'lar', emoji: '🐍' },
+          { word: 'kapal', s1: 'ka', s2: 'pal', emoji: '🚢' },
+          { word: 'mobil', s1: 'mo', s2: 'bil', emoji: '🚗' },
+          { word: 'motor', s1: 'mo', s2: 'tor', emoji: '🏍️' },
+          { word: 'rumah', s1: 'ru', s2: 'mah', emoji: '🏠' },
+          { word: 'gajah', s1: 'ga', s2: 'jah', emoji: '🐘' },
+          { word: 'cicak', s1: 'ci', s2: 'cak', emoji: '🦎' },
+          { word: 'semut', s1: 'se', s2: 'mut', emoji: '🐜' },
+          { word: 'hujan', s1: 'hu', s2: 'jan', emoji: '🌧️' },
+          { word: 'bulan', s1: 'bu', s2: 'lan', emoji: '🌙' },
+          { word: 'lampu', s1: 'lam', s2: 'pu', emoji: '💡' },
+          { word: 'pintu', s1: 'pin', s2: 'tu', emoji: '🚪' },
+          { word: 'kunci', s1: 'kun', s2: 'ci', emoji: '🔑' },
+          { word: 'kursi', s1: 'kur', s2: 'si', emoji: '🪑' },
+          { word: 'tenda', s1: 'ten', s2: 'da', emoji: '⛺' },
+          { word: 'bambu', s1: 'bam', s2: 'bu', emoji: '🎋' },
+          { word: 'mandi', s1: 'man', s2: 'di', emoji: '🛁' },
+          { word: 'garam', s1: 'ga', s2: 'ram', emoji: '🧂' },
+          { word: 'telur', s1: 'te', s2: 'lur', emoji: '🥚' },
+          { word: 'jeruk', s1: 'je', s2: 'ruk', emoji: '🍊' },
+          { word: 'lebah', s1: 'le', s2: 'bah', emoji: '🐝' },
+          { word: 'bebek', s1: 'be', s2: 'bek', emoji: '🦆' },
+          { word: 'kodok', s1: 'ko', s2: 'dok', emoji: '🐸' },
+          { word: 'tupai', s1: 'tu', s2: 'pai', emoji: '🐿️' },
+          { word: 'siput', s1: 'si', s2: 'put', emoji: '🐌' },
+          { word: 'lalat', s1: 'la', s2: 'lat', emoji: '🪰' },
+          { word: 'badak', s1: 'ba', s2: 'dak', emoji: '🦏' },
+          { word: 'zebra', s1: 'zeb', s2: 'ra', emoji: '🦓' },
+          { word: 'macan', s1: 'ma', s2: 'can', emoji: '🐯' },
+          { word: 'rubah', s1: 'ru', s2: 'bah', emoji: '🦊' },
+          { word: 'salak', s1: 'sa', s2: 'lak', emoji: '🌰' },
+          { word: 'nanas', s1: 'na', s2: 'nas', emoji: '🍍' },
+          { word: 'melon', s1: 'me', s2: 'lon', emoji: '🍈' },
+          { word: 'tomat', s1: 'to', s2: 'mat', emoji: '🍅' },
+          { word: 'timun', s1: 'ti', s2: 'mun', emoji: '🥒' },
+          { word: 'jamur', s1: 'ja', s2: 'mur', emoji: '🍄' },
+          { word: 'bayam', s1: 'ba', s2: 'yam', emoji: '🥬' },
+          { word: 'bubur', s1: 'bu', s2: 'bur', emoji: '🥣' },
+          { word: 'sayur', s1: 'sa', s2: 'yur', emoji: '🥗' },
+          { word: 'botol', s1: 'bo', s2: 'tol', emoji: '🍼' },
+          { word: 'gelas', s1: 'ge', s2: 'las', emoji: '🥛' },
+          { word: 'kasur', s1: 'ka', s2: 'sur', emoji: '🛏️' },
+          { word: 'sabun', s1: 'sa', s2: 'bun', emoji: '🧼' },
+          { word: 'sisir', s1: 'si', s2: 'sir', emoji: '🪮' },
+          { word: 'garpu', s1: 'gar', s2: 'pu', emoji: '🍴' },
+          { word: 'akar', s1: 'a', s2: 'kar', emoji: '🌱' },
+          { word: 'alis', s1: 'a', s2: 'lis', emoji: '🤨' },
+          { word: 'anak', s1: 'a', s2: 'nak', emoji: '🧒' },
+          { word: 'atap', s1: 'a', s2: 'tap', emoji: '🏠' },
+          { word: 'ekor', s1: 'e', s2: 'kor', emoji: '🐈' },
+          { word: 'emas', s1: 'e', s2: 'mas', emoji: '🪙' },
+          { word: 'ikat', s1: 'i', s2: 'kat', emoji: '🪢' },
+          { word: 'otak', s1: 'o', s2: 'tak', emoji: '🧠' },
+          { word: 'otot', s1: 'o', s2: 'tot', emoji: '💪' },
+          { word: 'ulat', s1: 'u', s2: 'lat', emoji: '🐛' },
+          { word: 'umur', s1: 'u', s2: 'mur', emoji: '🎂' },
+          { word: 'bantal', s1: 'ban', s2: 'tal', emoji: '🛏️' },
+          { word: 'beras', s1: 'be', s2: 'ras', emoji: '🌾' },
+          { word: 'bibir', s1: 'bi', s2: 'bir', emoji: '👄' },
+          { word: 'candi', s1: 'can', s2: 'di', emoji: '🛕' },
+          { word: 'dapur', s1: 'da', s2: 'pur', emoji: '🍳' },
+          { word: 'darat', s1: 'da', s2: 'rat', emoji: '🏝️' },
+          { word: 'domba', s1: 'dom', s2: 'ba', emoji: '🐑' },
+          { word: 'ember', s1: 'em', s2: 'ber', emoji: '🪣' },
+          { word: 'gadis', s1: 'ga', s2: 'dis', emoji: '👧' },
+          { word: 'gandum', s1: 'gan', s2: 'dum', emoji: '🌾' },
+          { word: 'gambar', s1: 'gam', s2: 'bar', emoji: '🖼️' },
+          { word: 'ganti', s1: 'gan', s2: 'ti', emoji: '🔄' },
+          { word: 'gerak', s1: 'ge', s2: 'rak', emoji: '🏃' },
+          { word: 'gosok', s1: 'go', s2: 'sok', emoji: '🪥' },
+          { word: 'gurun', s1: 'gu', s2: 'run', emoji: '🏜️' },
+          { word: 'hutan', s1: 'hu', s2: 'tan', emoji: '🌲' },
+          { word: 'jambu', s1: 'jam', s2: 'bu', emoji: '🍐' },
+          { word: 'jaket', s1: 'ja', s2: 'ket', emoji: '🧥' },
+          { word: 'jarum', s1: 'ja', s2: 'rum', emoji: '🪡' },
+          { word: 'jempol', s1: 'jem', s2: 'pol', emoji: '👍' },
+          { word: 'kamar', s1: 'ka', s2: 'mar', emoji: '🚪' },
+          { word: 'kancil', s1: 'kan', s2: 'cil', emoji: '🦌' },
+          { word: 'kantor', s1: 'kan', s2: 'tor', emoji: '🏢' },
+          { word: 'kapur', s1: 'ka', s2: 'pur', emoji: '🖍️' },
+          { word: 'karpet', s1: 'kar', s2: 'pet', emoji: '🧶' },
+          { word: 'kebun', s1: 'ke', s2: 'bun', emoji: '🌻' },
+          { word: 'kecap', s1: 'ke', s2: 'cap', emoji: '🧴' },
+          { word: 'kertas', s1: 'ker', s2: 'tas', emoji: '📄' },
+          { word: 'ketam', s1: 'ke', s2: 'tam', emoji: '🦀' },
+          { word: 'kolam', s1: 'ko', s2: 'lam', emoji: '🏊' },
+          { word: 'kotak', s1: 'ko', s2: 'tak', emoji: '📦' },
+          { word: 'kulit', s1: 'ku', s2: 'lit', emoji: '🖐️' },
+          { word: 'kumis', s1: 'ku', s2: 'mis', emoji: '🥸' },
+          { word: 'lumpur', s1: 'lum', s2: 'pur', emoji: '🟫' },
+          { word: 'lantai', s1: 'lan', s2: 'tai', emoji: '⬜' },
+          { word: 'laron', s1: 'la', s2: 'ron', emoji: '🪰' },
+          { word: 'leher', s1: 'le', s2: 'her', emoji: '🦒' },
+          { word: 'lembut', s1: 'lem', s2: 'but', emoji: '🧸' },
+          { word: 'lilin', s1: 'li', s2: 'lin', emoji: '🕯️' }
+        ],
+        sulit: [
+          { word: 'kucing', s1: 'ku', s2: 'cing', emoji: '🐱' },
+          { word: 'pisang', s1: 'pi', s2: 'sang', emoji: '🍌' },
+          { word: 'payung', s1: 'pa', s2: 'yung', emoji: '☂️' },
+          { word: 'burung', s1: 'bu', s2: 'rung', emoji: '🐦' },
+          { word: 'jagung', s1: 'ja', s2: 'gung', emoji: '🌽' },
+          { word: 'gunung', s1: 'gu', s2: 'nung', emoji: '⛰️' },
+          { word: 'piring', s1: 'pi', s2: 'ring', emoji: '🍽️' },
+          { word: 'hidung', s1: 'hi', s2: 'dung', emoji: '👃' },
+          { word: 'kalung', s1: 'ka', s2: 'lung', emoji: '📿' },
+          { word: 'sarung', s1: 'sa', s2: 'rung', emoji: '🧣' },
+          { word: 'bintang', s1: 'bin', s2: 'tang', emoji: '⭐' },
+          { word: 'kambing', s1: 'kam', s2: 'bing', emoji: '🐐' },
+          { word: 'kancing', s1: 'kan', s2: 'cing', emoji: '🔘' },
+          { word: 'cangkir', s1: 'cang', s2: 'kir', emoji: '☕' },
+          { word: 'jantung', s1: 'jan', s2: 'tung', emoji: '❤️' },
+          { word: 'kentang', s1: 'ken', s2: 'tang', emoji: '🥔' },
+          { word: 'lontong', s1: 'lon', s2: 'tong', emoji: '🍙' },
+          { word: 'mangga', s1: 'mang', s2: 'ga', emoji: '🥭' },
+          { word: 'bangku', s1: 'bang', s2: 'ku', emoji: '🪑' },
+          { word: 'tangan', s1: 'ta', s2: 'ngan', emoji: '✋' },
+          { word: 'lengan', s1: 'le', s2: 'ngan', emoji: '💪' },
+          { word: 'angkot', s1: 'ang', s2: 'kot', emoji: '🚐' },
+          { word: 'capung', s1: 'ca', s2: 'pung', emoji: '🪰' },
+          { word: 'patung', s1: 'pa', s2: 'tung', emoji: '🗿' },
+          { word: 'perang', s1: 'pe', s2: 'rang', emoji: '⚔️' },
+          { word: 'cacing', s1: 'ca', s2: 'cing', emoji: '🪱' },
+          { word: 'udang', s1: 'u', s2: 'dang', emoji: '🦐' },
+          { word: 'kerang', s1: 'ke', s2: 'rang', emoji: '🐚' },
+          { word: 'elang', s1: 'e', s2: 'lang', emoji: '🦅' },
+          { word: 'kijang', s1: 'ki', s2: 'jang', emoji: '🦌' },
+          { word: 'bawang', s1: 'ba', s2: 'wang', emoji: '🧅' },
+          { word: 'terong', s1: 'te', s2: 'rong', emoji: '🍆' },
+          { word: 'kacang', s1: 'ka', s2: 'cang', emoji: '🥜' },
+          { word: 'tepung', s1: 'te', s2: 'pung', emoji: '🌾' },
+          { word: 'daging', s1: 'da', s2: 'ging', emoji: '🥩' },
+          { word: 'gedung', s1: 'ge', s2: 'dung', emoji: '🏢' },
+          { word: 'warung', s1: 'wa', s2: 'rung', emoji: '🏪' },
+          { word: 'guling', s1: 'gu', s2: 'ling', emoji: '🛏️' },
+          { word: 'benang', s1: 'be', s2: 'nang', emoji: '🧵' },
+          { word: 'gayung', s1: 'ga', s2: 'yung', emoji: '🪣' },
+          { word: 'gentong', s1: 'gen', s2: 'tong', emoji: '🏺' },
+          { word: 'panggung', s1: 'pang', s2: 'gung', emoji: '🎭' },
+          { word: 'jenggot', s1: 'jeng', s2: 'got', emoji: '🧔' },
+          { word: 'pinggang', s1: 'ping', s2: 'gang', emoji: '🧍' },
+          { word: 'tongkat', s1: 'tong', s2: 'kat', emoji: '🦯' },
+          { word: 'nangka', s1: 'nang', s2: 'ka', emoji: '🍈' },
+          { word: 'tangga', s1: 'tang', s2: 'ga', emoji: '🪜' },
+          { word: 'kangkung', s1: 'kang', s2: 'kung', emoji: '🥬' },
+          { word: 'sangkar', s1: 'sang', s2: 'kar', emoji: '🪹' },
+          { word: 'cengkih', s1: 'ceng', s2: 'kih', emoji: '🌿' },
+          { word: 'anjing', s1: 'an', s2: 'jing', emoji: '🐕' },
+          { word: 'anting', s1: 'an', s2: 'ting', emoji: '💎' },
+          { word: 'arang', s1: 'a', s2: 'rang', emoji: '🖤' },
+          { word: 'baling', s1: 'ba', s2: 'ling', emoji: '🌀' },
+          { word: 'banteng', s1: 'ban', s2: 'teng', emoji: '🐃' },
+          { word: 'barang', s1: 'ba', s2: 'rang', emoji: '📦' },
+          { word: 'batang', s1: 'ba', s2: 'tang', emoji: '🪵' },
+          { word: 'benteng', s1: 'ben', s2: 'teng', emoji: '🏰' },
+          { word: 'bidang', s1: 'bi', s2: 'dang', emoji: '📐' },
+          { word: 'bising', s1: 'bi', s2: 'sing', emoji: '🔊' },
+          { word: 'bening', s1: 'be', s2: 'ning', emoji: '💧' },
+          { word: 'bolang', s1: 'bo', s2: 'lang', emoji: '🎒' },
+          { word: 'bolong', s1: 'bo', s2: 'long', emoji: '🕳️' },
+          { word: 'cangklong', s1: 'cang', s2: 'klong', emoji: '🪈' },
+          { word: 'centang', s1: 'cen', s2: 'tang', emoji: '✅' },
+          { word: 'cungkil', s1: 'cung', s2: 'kil', emoji: '🪛' },
+          { word: 'corong', s1: 'co', s2: 'rong', emoji: '📢' },
+          { word: 'dayung', s1: 'da', s2: 'yung', emoji: '🚣' },
+          { word: 'dinding', s1: 'din', s2: 'ding', emoji: '🧱' },
+          { word: 'dorong', s1: 'do', s2: 'rong', emoji: '🫸' },
+          { word: 'duyung', s1: 'du', s2: 'yung', emoji: '🧜' },
+          { word: 'ganteng', s1: 'gan', s2: 'teng', emoji: '😎' },
+          { word: 'garing', s1: 'ga', s2: 'ring', emoji: '🍟' },
+          { word: 'garong', s1: 'ga', s2: 'rong', emoji: '🥷' },
+          { word: 'gelang', s1: 'ge', s2: 'lang', emoji: '💍' },
+          { word: 'gerbong', s1: 'ger', s2: 'bong', emoji: '🚃' },
+          { word: 'giring', s1: 'gi', s2: 'ring', emoji: '⚽' },
+          { word: 'gotong', s1: 'go', s2: 'tong', emoji: '🤝' },
+          { word: 'goyang', s1: 'go', s2: 'yang', emoji: '💃' },
+          { word: 'gunting', s1: 'gun', s2: 'ting', emoji: '✂️' },
+          { word: 'hangat', s1: 'ha', s2: 'ngat', emoji: '♨️' },
+          { word: 'hitung', s1: 'hi', s2: 'tung', emoji: '🧮' },
+          { word: 'iring', s1: 'i', s2: 'ring', emoji: '🎶' },
+          { word: 'jaring', s1: 'ja', s2: 'ring', emoji: '🥅' },
+          { word: 'kandang', s1: 'kan', s2: 'dang', emoji: '🏠' },
+          { word: 'karung', s1: 'ka', s2: 'rung', emoji: '🛍️' },
+          { word: 'keling', s1: 'ke', s2: 'ling', emoji: '🔔' },
+          { word: 'kering', s1: 'ke', s2: 'ring', emoji: '🏜️' },
+          { word: 'keting', s1: 'ke', s2: 'ting', emoji: '🦘' },
+          { word: 'kolong', s1: 'ko', s2: 'long', emoji: '🕳️' },
+          { word: 'kosong', s1: 'ko', s2: 'song', emoji: '🫙' },
+          { word: 'kuning', s1: 'ku', s2: 'ning', emoji: '🟡' },
+          { word: 'kuping', s1: 'ku', s2: 'ping', emoji: '👂' },
+          { word: 'ladang', s1: 'la', s2: 'dang', emoji: '🌾' },
+          { word: 'lampung', s1: 'lam', s2: 'pung', emoji: '🐘' },
+          { word: 'langit', s1: 'la', s2: 'ngit', emoji: '🌤️' },
+          { word: 'layang', s1: 'la', s2: 'yang', emoji: '🪁' },
+          { word: 'lengkung', s1: 'leng', s2: 'kung', emoji: '〰️' },
+          { word: 'lereng', s1: 'le', s2: 'reng', emoji: '⛰️' },
+          { word: 'lesung', s1: 'le', s2: 'sung', emoji: '🥣' }
+        ]
+      };
 
-      const WORDS_PER_ROUND = 5;
-      const LINE_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6'];
+      const PER_ROUND = 4;
+      const LINE_COLORS = ['#0284c7', '#7c3aed', '#db2777', '#ea580c'];
 
+      let currentLevel = 'mudah';
       let deck = [];
-      let roundIndex = 0;
-      let totalRounds = Math.ceil(DICTIONARY.length / WORDS_PER_ROUND);
-      let currentWords = [];
-      let rightOrder = [];
-      let matches = []; // [{leftIdx, rightIdx, color}]
-      let selectedLeft = null;
-      let dragging = false;
-      let dragLine = null;
+      let roundItems = [];
+      let roundNum = 0;
       let score = 0;
       let soundOn = true;
       let useUppercase = false; // Default: huruf kecil
       let audioCtx = null;
 
+      let state = {
+        picNode: null,
+        s1Node: null,
+        dragFromNode: null,
+        dragFromCol: null,
+        lines: []
+      };
+
       const stage = document.getElementById('stage');
-      const board = document.getElementById('board');
-      const leftCol = document.getElementById('leftCol');
-      const rightCol = document.getElementById('rightCol');
-      const svg = document.getElementById('lineCanvas');
+      const playArea = document.getElementById('playArea');
+      const lineLayer = document.getElementById('lineLayer');
+      const colPic = document.getElementById('colPic');
+      const colS1 = document.getElementById('colS1');
+      const colS2 = document.getElementById('colS2');
       const feedback = document.getElementById('feedback');
       const roundPill = document.getElementById('roundPill');
       const scorePill = document.getElementById('scorePill');
       const caseBtn = document.getElementById('caseBtn');
-      const nextBtn = document.getElementById('nextBtn');
-      const resetBtn = document.getElementById('resetBtn');
+      const shuffleBtn = document.getElementById('shuffleBtn');
       const soundBtn = document.getElementById('soundBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const levelBtns = document.querySelectorAll('.btn-level');
 
       function fmt(str) {
         return useUppercase ? str.toUpperCase() : str.toLowerCase();
@@ -483,6 +857,21 @@
           const t = a[i]; a[i] = a[j]; a[j] = t;
         }
         return a;
+      }
+
+      function speakWord(word) {
+        if (!soundOn || !word || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(word);
+          utter.lang = 'id-ID';
+          utter.rate = 0.85;
+          utter.pitch = 1.05;
+          const voices = window.speechSynthesis.getVoices();
+          const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'));
+          if (idVoice) utter.voice = idVoice;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
       }
 
       function playTone(freq, dur, type) {
@@ -503,9 +892,15 @@
         } catch (e) {}
       }
 
-      function playWin() {
+      function playSuccess() {
+        [523.25, 659.25, 783.99].forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.2, 'triangle'), i * 75);
+        });
+      }
+
+      function playFanfare() {
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-          setTimeout(() => playTone(f, 0.22, 'triangle'), i * 90);
+          setTimeout(() => playTone(f, 0.28, 'triangle'), i * 95);
         });
       }
 
@@ -513,12 +908,12 @@
         const icons = ['🎉', '⭐', '🌟', '✨', '🎈'];
         const cx = window.innerWidth / 2;
         const cy = window.innerHeight / 2;
-        for (let i = 0; i < 14; i++) {
+        for (let i = 0; i < 16; i++) {
           const el = document.createElement('span');
           el.className = 'confetti';
           el.textContent = icons[i % icons.length];
-          const angle = (Math.PI * 2 * i) / 14;
-          const dist = 80 + Math.random() * 140;
+          const angle = (Math.PI * 2 * i) / 16;
+          const dist = 90 + Math.random() * 160;
           el.style.left = cx + 'px';
           el.style.top = cy + 'px';
           el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
@@ -528,190 +923,303 @@
         }
       }
 
-      function getConnectorCenter(el) {
-        const boardRect = board.getBoundingClientRect();
-        const dot = el.querySelector('.dot-connector');
-        const r = dot.getBoundingClientRect();
+      function setFeedback(text, kind) {
+        feedback.innerHTML = text;
+        feedback.className = 'feedback' + (kind ? ' ' + kind : '');
+      }
+
+      function pickRound() {
+        const bank = WORD_BANKS[currentLevel];
+        const chosen = [];
+        const usedS1 = new Set();
+        const usedS2 = new Set();
+        let guard = 0;
+
+        while (chosen.length < PER_ROUND && guard < 120) {
+          guard++;
+          if (deck.length === 0) deck = shuffle(bank);
+          const candidate = deck.pop();
+          if (chosen.some(c => c.word === candidate.word)) continue;
+          if (usedS1.has(candidate.s1) || usedS2.has(candidate.s2)) continue;
+          chosen.push(candidate);
+          usedS1.add(candidate.s1);
+          usedS2.add(candidate.s2);
+        }
+        return chosen;
+      }
+
+      function getAnchor(node, side) {
+        const areaRect = playArea.getBoundingClientRect();
+        const rect = node.getBoundingClientRect();
         return {
-          x: r.left - boardRect.left + r.width / 2,
-          y: r.top - boardRect.top + r.height / 2
+          x: (side === 'right' ? rect.right : rect.left) - areaRect.left,
+          y: rect.top + rect.height / 2 - areaRect.top
         };
       }
 
-      function renderLines() {
-        const br = board.getBoundingClientRect();
-        svg.setAttribute('viewBox', `0 0 ${br.width} ${br.height}`);
-        svg.innerHTML = '';
+      function createSvgLine(p1, p2, color, dashed) {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const midX = (p1.x + p2.x) / 2;
+        const d = `M ${p1.x} ${p1.y} C ${midX} ${p1.y}, ${midX} ${p2.y}, ${p2.x} ${p2.y}`;
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', color);
+        path.setAttribute('stroke-width', '7');
+        path.setAttribute('stroke-linecap', 'round');
+        if (dashed) {
+          path.setAttribute('stroke-dasharray', '10 10');
+          path.setAttribute('opacity', '0.85');
+        }
+        return path;
+      }
 
-        matches.forEach(m => {
-          const leftEl = leftCol.querySelector(`[data-idx="${m.leftIdx}"]`);
-          const rightEl = rightCol.querySelector(`[data-idx="${m.rightIdx}"]`);
-          if (!leftEl || !rightEl) return;
-          const p1 = getConnectorCenter(leftEl);
-          const p2 = getConnectorCenter(rightEl);
-          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          line.setAttribute('x1', p1.x);
-          line.setAttribute('y1', p1.y);
-          line.setAttribute('x2', p2.x);
-          line.setAttribute('y2', p2.y);
-          line.setAttribute('stroke', m.color);
-          line.setAttribute('stroke-width', '7');
-          line.setAttribute('stroke-linecap', 'round');
-          svg.appendChild(line);
+      function redrawLines(tempLine) {
+        lineLayer.innerHTML = '';
+        state.lines.forEach(l => {
+          const p1 = getAnchor(l.fromNode, 'right');
+          const p2 = getAnchor(l.toNode, 'left');
+          lineLayer.appendChild(createSvgLine(p1, p2, l.color, false));
         });
-
-        if (dragLine) {
-          svg.appendChild(dragLine);
+        if (tempLine) {
+          lineLayer.appendChild(createSvgLine(tempLine.p1, tempLine.p2, tempLine.color, true));
         }
       }
 
-      function isLeftMatched(idx) {
-        return matches.some(m => m.leftIdx === idx);
+      function makeNode(item, col, idx) {
+        const el = document.createElement('div');
+        el.dataset.col = col;
+        el.dataset.word = item.word;
+        el.dataset.idx = idx;
+
+        if (col === 'pic') {
+          el.className = 'node node-pic';
+          el.innerHTML = `
+            <span class="pic-speaker" aria-hidden="true">🔊</span>
+            <span class="emoji">${item.emoji}</span>
+            <span class="word-hint">${item.word}</span>
+            <span class="dot dot-right"></span>
+          `;
+        } else if (col === 's1') {
+          el.className = 'node node-syl node-s1';
+          el.innerHTML = `
+            <span class="dot dot-left"></span>
+            <span>${item.s1}</span>
+            <span class="dot dot-right"></span>
+          `;
+        } else {
+          el.className = 'node node-syl node-s2';
+          el.innerHTML = `
+            <span class="dot dot-left"></span>
+            <span>${item.s2}</span>
+          `;
+        }
+        return el;
       }
 
-      function isRightMatched(idx) {
-        return matches.some(m => m.rightIdx === idx);
-      }
-
-      function setFeedback(text, isGood) {
-        feedback.textContent = text;
-        feedback.classList.toggle('good', Boolean(isGood));
+      function flashWrong(node) {
+        node.classList.remove('wrong');
+        void node.offsetWidth;
+        node.classList.add('wrong');
+        playTone(210, 0.22, 'sawtooth');
+        setTimeout(() => node.classList.remove('wrong'), 400);
       }
 
       function clearSelection() {
-        selectedLeft = null;
-        leftCol.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+        if (state.picNode && !state.picNode.classList.contains('solved') && !state.picNode.classList.contains('locked')) {
+          state.picNode.classList.remove('active');
+          state.picNode = null;
+        }
+        if (state.s1Node && !state.s1Node.classList.contains('solved')) {
+          state.s1Node.classList.remove('active');
+        }
       }
 
-      function tryMatch(leftIdx, rightIdx) {
-        if (isLeftMatched(leftIdx) || isRightMatched(rightIdx)) return;
-        const leftWord = currentWords[leftIdx];
-        const rightWord = rightOrder[rightIdx];
-        const leftEl = leftCol.querySelector(`[data-idx="${leftIdx}"]`);
-        const rightEl = rightCol.querySelector(`[data-idx="${rightIdx}"]`);
+      function handleConnect(fromNode, fromCol, toNode, toCol) {
+        if (!fromNode || !toNode || fromNode === toNode) return;
+        if (toNode.classList.contains('solved')) return;
 
-        if (leftWord.s2 === rightWord.s2) {
-          const color = LINE_COLORS[matches.length % LINE_COLORS.length];
-          matches.push({ leftIdx, rightIdx, color });
-          leftEl.classList.add('matched');
-          rightEl.classList.add('matched');
-          clearSelection();
-          score += 10;
-          scorePill.textContent = '⭐ ' + score;
-          playTone(660, 0.16, 'triangle');
-          setFeedback(`Hebat! ${fmt(leftWord.s1)} + ${fmt(rightWord.s2)} = ${fmt(leftWord.word)} ${leftWord.emoji}`, true);
-          renderLines();
-
-          if (matches.length === currentWords.length) {
-            playWin();
-            spawnConfetti();
-            nextBtn.disabled = false;
-            setFeedback('🎉 Keren! Semua 5 kata cocok! Tekan tombol Lanjut ya!', true);
+        if (fromCol === 'pic' && toCol === 's1') {
+          if (toNode.classList.contains('locked')) return;
+          if (fromNode.dataset.word === toNode.dataset.word) {
+            const color = LINE_COLORS[Number(fromNode.dataset.idx) % LINE_COLORS.length];
+            state.lines.push({ fromNode, toNode, color, word: fromNode.dataset.word });
+            fromNode.classList.remove('active');
+            fromNode.classList.add('locked');
+            toNode.classList.add('active');
+            state.picNode = fromNode;
+            state.s1Node = toNode;
+            playTone(587.33, 0.14, 'triangle');
+            setFeedback(`Bagus! Sekarang tarik dari <b>${fmt(toNode.textContent.trim())}</b> ke <b>Suku Kata Belakang</b>!`, 'good');
+            redrawLines();
+          } else {
+            flashWrong(toNode);
+            setFeedback('Belum pas! Coba cari suku kata depan yang cocok dengan gambarnya ya 😊', 'warn');
           }
-        } else {
-          leftEl.classList.add('wrong');
-          rightEl.classList.add('wrong');
-          playTone(220, 0.2, 'sawtooth');
-          setFeedback('Ups, belum cocok! Coba cari suku kata yang pas ya 😊', false);
-          setTimeout(() => {
-            leftEl.classList.remove('wrong');
-            rightEl.classList.remove('wrong');
-          }, 400);
-          clearSelection();
+          return;
         }
-      }
 
-      function loadRound() {
-        if (deck.length < WORDS_PER_ROUND) {
-          deck = shuffle(DICTIONARY);
-          roundIndex = 0;
-        }
-        currentWords = deck.splice(0, WORDS_PER_ROUND);
-        rightOrder = shuffle(currentWords.slice());
-        matches = [];
-        selectedLeft = null;
-        dragLine = null;
-        dragging = false;
-        roundIndex += 1;
-        roundPill.textContent = `Ronde ${roundIndex} / ${totalRounds}`;
-        nextBtn.disabled = true;
-        setFeedback('Tarik garis dari suku kata kiri ke pasangannya di kanan!', false);
+        if (fromCol === 's1' && toCol === 's2') {
+          if (!fromNode.classList.contains('active') || !state.picNode || state.picNode.dataset.word !== fromNode.dataset.word) {
+            flashWrong(fromNode);
+            setFeedback('Hubungkan <b>Gambar</b> ke <b>Suku Kata Depan</b> dulu ya!', 'warn');
+            return;
+          }
+          if (fromNode.dataset.word === toNode.dataset.word) {
+            const picNode = state.picNode;
+            const color = '#10b981';
+            state.lines.forEach(l => { if (l.word === fromNode.dataset.word) l.color = color; });
+            state.lines.push({ fromNode, toNode, color, word: fromNode.dataset.word });
 
-        leftCol.innerHTML = '';
-        rightCol.innerHTML = '';
+            [picNode, fromNode, toNode].forEach(n => {
+              n.classList.remove('active', 'locked');
+              n.classList.add('solved');
+            });
 
-        currentWords.forEach((item, idx) => {
-          const card = document.createElement('div');
-          card.className = 'card card-left';
-          card.dataset.idx = idx;
-          card.innerHTML = `
-            <span class="emoji-box">${item.emoji}</span>
-            <span class="syllable-text">${item.s1}</span>
-            <span class="dot-connector"></span>
-          `;
-          card.addEventListener('pointerdown', (e) => {
-            if (isLeftMatched(idx)) return;
-            e.preventDefault();
-            clearSelection();
-            selectedLeft = idx;
-            card.classList.add('selected');
-            dragging = true;
-            const p = getConnectorCenter(card);
-            dragLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            dragLine.setAttribute('x1', p.x);
-            dragLine.setAttribute('y1', p.y);
-            dragLine.setAttribute('x2', p.x);
-            dragLine.setAttribute('y2', p.y);
-            dragLine.setAttribute('stroke', '#8b5cf6');
-            dragLine.setAttribute('stroke-width', '7');
-            dragLine.setAttribute('stroke-linecap', 'round');
-            dragLine.setAttribute('stroke-dasharray', '10 8');
-            renderLines();
-            playTone(440, 0.08, 'sine');
-          });
-          leftCol.appendChild(card);
-        });
+            state.picNode = null;
+            state.s1Node = null;
+            score += 10;
+            scorePill.textContent = '⭐ ' + score;
+            playSuccess();
+            redrawLines();
 
-        rightOrder.forEach((item, idx) => {
-          const card = document.createElement('div');
-          card.className = 'card card-right';
-          card.dataset.idx = idx;
-          card.innerHTML = `
-            <span class="dot-connector"></span>
-            <span class="syllable-text">${item.s2}</span>
-          `;
-          card.addEventListener('click', () => {
-            if (selectedLeft !== null && !dragging && !isRightMatched(idx)) {
-              tryMatch(selectedLeft, idx);
+            const item = roundItems.find(x => x.word === fromNode.dataset.word);
+            setFeedback(`Hebat! ${item.emoji} <b>${fmt(item.s1)} + ${fmt(item.s2)} = ${fmt(item.word)}</b>!`, 'good');
+
+            const solvedCount = colPic.querySelectorAll('.node.solved').length;
+            if (solvedCount === roundItems.length) {
+              nextBtn.disabled = false;
+              playFanfare();
+              spawnConfetti();
+              setFeedback('Semua cocok! Hebat sekali! Ketuk <b>Ronde Berikutnya →</b>', 'good');
             }
-          });
-          rightCol.appendChild(card);
-        });
+          } else {
+            flashWrong(toNode);
+            setFeedback('Suku kata belakangnya belum cocok, coba lagi ya! 😊', 'warn');
+          }
+          return;
+        }
 
-        requestAnimationFrame(renderLines);
+        flashWrong(toNode);
       }
 
-      window.addEventListener('pointermove', (e) => {
-        if (!dragging || !dragLine) return;
-        const br = board.getBoundingClientRect();
-        dragLine.setAttribute('x2', e.clientX - br.left);
-        dragLine.setAttribute('y2', e.clientY - br.top);
+      function setupPointerEvents() {
+        let dragging = false;
+
+        playArea.addEventListener('pointerdown', (e) => {
+          const node = e.target.closest('.node');
+          if (!node) return;
+          if (node.classList.contains('solved')) {
+            if (node.dataset.col === 'pic') speakWord(node.dataset.word);
+            return;
+          }
+          const col = node.dataset.col;
+
+          if (col === 'pic') {
+            speakWord(node.dataset.word);
+          }
+
+          if (col === 'pic' && !node.classList.contains('locked')) {
+            if (state.s1Node && !state.s1Node.classList.contains('solved')) {
+              setFeedback(`Selesaikan dulu dari <b>${fmt(state.s1Node.textContent.trim())}</b> ke <b>Suku Kata Belakang</b>!`, 'warn');
+              flashWrong(state.s1Node);
+              return;
+            }
+            clearSelection();
+            state.picNode = node;
+            node.classList.add('active');
+            state.dragFromNode = node;
+            state.dragFromCol = 'pic';
+            dragging = true;
+            playTone(440, 0.08, 'sine');
+          } else if (col === 's1') {
+            if (state.picNode && !state.picNode.classList.contains('locked') && state.picNode.dataset.col === 'pic') {
+              handleConnect(state.picNode, 'pic', node, 's1');
+              dragging = false;
+              state.dragFromNode = null;
+              return;
+            }
+            if (state.s1Node === node && !node.classList.contains('solved')) {
+              state.dragFromNode = node;
+              state.dragFromCol = 's1';
+              dragging = true;
+              playTone(520, 0.08, 'sine');
+            } else {
+              flashWrong(node);
+              setFeedback('Pilih <b>Gambar</b> di sebelah kiri dulu ya!', 'warn');
+            }
+          } else if (col === 's2') {
+            if (state.s1Node && !state.s1Node.classList.contains('solved')) {
+              handleConnect(state.s1Node, 's1', node, 's2');
+            } else {
+              flashWrong(node);
+              setFeedback('Mulai dari <b>Gambar</b> → <b>Suku Kata Depan</b> dulu ya!', 'warn');
+            }
+          }
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!dragging || !state.dragFromNode) return;
+          const areaRect = playArea.getBoundingClientRect();
+          const p1 = getAnchor(state.dragFromNode, 'right');
+          const p2 = { x: e.clientX - areaRect.left, y: e.clientY - areaRect.top };
+          const color = state.dragFromCol === 'pic'
+            ? LINE_COLORS[Number(state.dragFromNode.dataset.idx) % LINE_COLORS.length]
+            : '#7c3aed';
+          redrawLines({ p1, p2, color });
+        });
+
+        window.addEventListener('pointerup', (e) => {
+          if (!dragging || !state.dragFromNode) return;
+          const fromNode = state.dragFromNode;
+          const fromCol = state.dragFromCol;
+          dragging = false;
+          state.dragFromNode = null;
+          state.dragFromCol = null;
+
+          const el = document.elementFromPoint(e.clientX, e.clientY);
+          const target = el ? el.closest('.node') : null;
+          if (target && target !== fromNode) {
+            handleConnect(fromNode, fromCol, target, target.dataset.col);
+          }
+          redrawLines();
+        });
+      }
+
+      function renderRound() {
+        roundNum += 1;
+        roundPill.textContent = `Ronde ${roundNum}`;
+        nextBtn.disabled = true;
+        state = { picNode: null, s1Node: null, dragFromNode: null, dragFromCol: null, lines: [] };
+
+        roundItems = pickRound();
+        const s1Items = shuffle(roundItems);
+        const s2Items = shuffle(roundItems);
+
+        colPic.innerHTML = '';
+        colS1.innerHTML = '';
+        colS2.innerHTML = '';
+
+        roundItems.forEach((item, i) => colPic.appendChild(makeNode(item, 'pic', i)));
+        s1Items.forEach((item, i) => colS1.appendChild(makeNode(item, 's1', i)));
+        s2Items.forEach((item, i) => colS2.appendChild(makeNode(item, 's2', i)));
+
+        lineLayer.innerHTML = '';
+        setFeedback('Tarik garis dari <b>Gambar</b> → <b>Suku Kata Depan</b> → <b>Suku Kata Belakang</b>!');
+      }
+
+      levelBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lvl = btn.dataset.level;
+          if (lvl === currentLevel) return;
+          currentLevel = lvl;
+          levelBtns.forEach(b => b.classList.toggle('active', b === btn));
+          deck = shuffle(WORD_BANKS[currentLevel]);
+          roundNum = 0;
+          playTone(587.33, 0.1, 'sine');
+          renderRound();
+        });
       });
 
-      window.addEventListener('pointerup', (e) => {
-        if (!dragging) return;
-        dragging = false;
-        const droppedEl = document.elementFromPoint(e.clientX, e.clientY);
-        const rightCard = droppedEl ? droppedEl.closest('.card-right') : null;
-        dragLine = null;
-        if (rightCard && selectedLeft !== null) {
-          const rightIdx = parseInt(rightCard.dataset.idx, 10);
-          tryMatch(selectedLeft, rightIdx);
-        }
-        renderLines();
-      });
-
-      // Toggle huruf kecil (default) / huruf kapital
       caseBtn.addEventListener('click', () => {
         useUppercase = !useUppercase;
         stage.classList.toggle('use-uppercase', useUppercase);
@@ -720,34 +1228,30 @@
         playTone(523.25, 0.08, 'sine');
       });
 
-      nextBtn.addEventListener('click', () => {
-        playTone(587.33, 0.12, 'triangle');
-        loadRound();
-      });
-
-      resetBtn.addEventListener('click', () => {
-        matches = [];
-        clearSelection();
-        leftCol.querySelectorAll('.card').forEach(c => c.classList.remove('matched', 'wrong'));
-        rightCol.querySelectorAll('.card').forEach(c => c.classList.remove('matched', 'wrong'));
-        nextBtn.disabled = true;
-        renderLines();
-        setFeedback('Garis direset. Ayo coba tarik garis lagi!', false);
+      shuffleBtn.addEventListener('click', () => {
+        roundNum = Math.max(0, roundNum - 1);
+        playTone(493.88, 0.1, 'sine');
+        renderRound();
       });
 
       soundBtn.addEventListener('click', () => {
         soundOn = !soundOn;
         soundBtn.textContent = soundOn ? '🔊 Suara' : '🔇 Bisu';
+        if (!soundOn && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
       });
 
-      if (typeof ResizeObserver !== 'undefined') {
-        new ResizeObserver(renderLines).observe(board);
-      } else {
-        window.addEventListener('resize', renderLines);
-      }
+      nextBtn.addEventListener('click', () => {
+        playTone(587.33, 0.12, 'triangle');
+        renderRound();
+      });
 
-      deck = shuffle(DICTIONARY);
-      loadRound();
+      window.addEventListener('resize', () => redrawLines());
+
+      deck = shuffle(WORD_BANKS[currentLevel]);
+      setupPointerEvents();
+      renderRound();
     })();
   </script>
 </body>
