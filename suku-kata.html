@@ -48,7 +48,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1.5cqw;
+      gap: 1.2cqw;
       height: 11%;
       padding-left: 52px; /* ruang untuk tombol rumah dari index.html */
     }
@@ -60,35 +60,37 @@
     }
 
     .title-wrap h1 {
-      font-size: clamp(1rem, 3.1cqw, 2.1rem);
+      font-size: clamp(0.95rem, 2.8cqw, 1.95rem);
       font-weight: 900;
       color: #6d28d9;
       letter-spacing: -0.4px;
+      white-space: nowrap;
     }
 
     .subtitle {
-      font-size: clamp(0.65rem, 1.45cqw, 1rem);
+      font-size: clamp(0.62rem, 1.35cqw, 0.95rem);
       font-weight: 700;
       color: #475569;
       background: #f1f5f9;
-      padding: 0.45cqh 1.1cqw;
+      padding: 0.45cqh 1cqw;
       border-radius: 999px;
       border: 2px solid #cbd5e1;
+      white-space: nowrap;
     }
 
     .stats {
       display: flex;
       align-items: center;
-      gap: 0.9cqw;
+      gap: 0.75cqw;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.5cqw;
-      padding: 0.6cqh 1.2cqw;
+      gap: 0.45cqw;
+      padding: 0.55cqh 1.1cqw;
       border-radius: 999px;
-      font-size: clamp(0.7rem, 1.55cqw, 1.05rem);
+      font-size: clamp(0.68rem, 1.45cqw, 1rem);
       font-weight: 800;
       border: 2px solid transparent;
       white-space: nowrap;
@@ -111,20 +113,33 @@
       background: #ffffff;
       color: #0f172a;
       border-radius: 999px;
-      padding: 0.6cqh 1.1cqw;
-      font-size: clamp(0.7rem, 1.5cqw, 1rem);
+      padding: 0.55cqh 1cqw;
+      font-size: clamp(0.68rem, 1.42cqw, 0.98rem);
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.4cqw;
+      gap: 0.35cqw;
       box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
-      transition: transform 0.12s ease;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
     }
 
     .btn-icon:active {
       transform: translateY(2px);
       box-shadow: 0 1px 0 rgba(15, 23, 42, 0.12);
+    }
+
+    .btn-case {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border-color: #c4b5fd;
+    }
+
+    .btn-case.uppercase-mode {
+      background: #ede9fe;
+      color: #4c1d95;
+      border-color: #8b5cf6;
     }
 
     /* Area Permainan */
@@ -220,11 +235,16 @@
       filter: drop-shadow(0 3px 4px rgba(0,0,0,0.12));
     }
 
+    /* Default: huruf kecil */
     .syllable-text {
-      font-size: clamp(1.1rem, 5.2cqh, 2.8rem);
+      font-size: clamp(1.15rem, 5.4cqh, 2.9rem);
       font-weight: 900;
       letter-spacing: 2px;
       color: #1e293b;
+      text-transform: lowercase;
+    }
+
+    .stage.use-uppercase .syllable-text {
       text-transform: uppercase;
     }
 
@@ -340,7 +360,7 @@
   </style>
 </head>
 <body>
-  <main class="stage">
+  <main class="stage" id="stage">
     <header class="header">
       <div class="title-wrap">
         <h1>🧩 Tarik Garis Suku Kata</h1>
@@ -349,6 +369,7 @@
       <div class="stats">
         <span class="pill pill-round" id="roundPill">Ronde 1 / 9</span>
         <span class="pill pill-score" id="scorePill">⭐ 0</span>
+        <button class="btn-icon btn-case" id="caseBtn" type="button" title="Ganti huruf kecil atau kapital">🔤 abc</button>
         <button class="btn-icon" id="resetBtn" type="button">🔄 Reset</button>
         <button class="btn-icon" id="soundBtn" type="button">🔊 Suara</button>
       </div>
@@ -374,51 +395,51 @@
 
       // Kamus 45 kata valid pola KV-KV (tepat 4 huruf: 2 suku kata x 2 huruf)
       const DICTIONARY = [
-        { word: 'BOLA', s1: 'BO', s2: 'LA', emoji: '⚽' },
-        { word: 'BUKU', s1: 'BU', s2: 'KU', emoji: '📘' },
-        { word: 'BAJU', s1: 'BA', s2: 'JU', emoji: '👕' },
-        { word: 'TOPI', s1: 'TO', s2: 'PI', emoji: '🎩' },
-        { word: 'RODA', s1: 'RO', s2: 'DA', emoji: '🛞' },
-        { word: 'KUDA', s1: 'KU', s2: 'DA', emoji: '🐴' },
-        { word: 'SAPI', s1: 'SA', s2: 'PI', emoji: '🐮' },
-        { word: 'RUSA', s1: 'RU', s2: 'SA', emoji: '🦌' },
-        { word: 'NAGA', s1: 'NA', s2: 'GA', emoji: '🐉' },
-        { word: 'MADU', s1: 'MA', s2: 'DU', emoji: '🍯' },
-        { word: 'SUSU', s1: 'SU', s2: 'SU', emoji: '🥛' },
-        { word: 'ROTI', s1: 'RO', s2: 'TI', emoji: '🍞' },
-        { word: 'NASI', s1: 'NA', s2: 'SI', emoji: '🍚' },
-        { word: 'GULA', s1: 'GU', s2: 'LA', emoji: '🍬' },
-        { word: 'KOPI', s1: 'KO', s2: 'PI', emoji: '☕' },
-        { word: 'KEJU', s1: 'KE', s2: 'JU', emoji: '🧀' },
-        { word: 'CERI', s1: 'CE', s2: 'RI', emoji: '🍒' },
-        { word: 'LABU', s1: 'LA', s2: 'BU', emoji: '🎃' },
-        { word: 'SATE', s1: 'SA', s2: 'TE', emoji: '🍢' },
-        { word: 'SOTO', s1: 'SO', s2: 'TO', emoji: '🍲' },
-        { word: 'TAHU', s1: 'TA', s2: 'HU', emoji: '🧈' },
-        { word: 'MEJA', s1: 'ME', s2: 'JA', emoji: '🪑' },
-        { word: 'KACA', s1: 'KA', s2: 'CA', emoji: '🪞' },
-        { word: 'SAPU', s1: 'SA', s2: 'PU', emoji: '🧹' },
-        { word: 'DASI', s1: 'DA', s2: 'SI', emoji: '👔' },
-        { word: 'PITA', s1: 'PI', s2: 'TA', emoji: '🎀' },
-        { word: 'FOTO', s1: 'FO', s2: 'TO', emoji: '📷' },
-        { word: 'DADU', s1: 'DA', s2: 'DU', emoji: '🎲' },
-        { word: 'KADO', s1: 'KA', s2: 'DO', emoji: '🎁' },
-        { word: 'TALI', s1: 'TA', s2: 'LI', emoji: '🪢' },
-        { word: 'PALU', s1: 'PA', s2: 'LU', emoji: '🔨' },
-        { word: 'PENA', s1: 'PE', s2: 'NA', emoji: '🖊️' },
-        { word: 'YOYO', s1: 'YO', s2: 'YO', emoji: '🪀' },
-        { word: 'BATU', s1: 'BA', s2: 'TU', emoji: '🪨' },
-        { word: 'MATA', s1: 'MA', s2: 'TA', emoji: '👀' },
-        { word: 'KAKI', s1: 'KA', s2: 'KI', emoji: '🦶' },
-        { word: 'GIGI', s1: 'GI', s2: 'GI', emoji: '🦷' },
-        { word: 'JARI', s1: 'JA', s2: 'RI', emoji: '👆' },
-        { word: 'PIPI', s1: 'PI', s2: 'PI', emoji: '😊' },
-        { word: 'KUKU', s1: 'KU', s2: 'KU', emoji: '💅' },
-        { word: 'HATI', s1: 'HA', s2: 'TI', emoji: '❤️' },
-        { word: 'BAYI', s1: 'BA', s2: 'YI', emoji: '👶' },
-        { word: 'RAJA', s1: 'RA', s2: 'JA', emoji: '🤴' },
-        { word: 'RATU', s1: 'RA', s2: 'TU', emoji: '👸' },
-        { word: 'KOKI', s1: 'KO', s2: 'KI', emoji: '👨‍🍳' }
+        { word: 'bola', s1: 'bo', s2: 'la', emoji: '⚽' },
+        { word: 'buku', s1: 'bu', s2: 'ku', emoji: '📘' },
+        { word: 'baju', s1: 'ba', s2: 'ju', emoji: '👕' },
+        { word: 'topi', s1: 'to', s2: 'pi', emoji: '🎩' },
+        { word: 'roda', s1: 'ro', s2: 'da', emoji: '🛞' },
+        { word: 'kuda', s1: 'ku', s2: 'da', emoji: '🐴' },
+        { word: 'sapi', s1: 'sa', s2: 'pi', emoji: '🐮' },
+        { word: 'rusa', s1: 'ru', s2: 'sa', emoji: '🦌' },
+        { word: 'naga', s1: 'na', s2: 'ga', emoji: '🐉' },
+        { word: 'madu', s1: 'ma', s2: 'du', emoji: '🍯' },
+        { word: 'susu', s1: 'su', s2: 'su', emoji: '🥛' },
+        { word: 'roti', s1: 'ro', s2: 'ti', emoji: '🍞' },
+        { word: 'nasi', s1: 'na', s2: 'si', emoji: '🍚' },
+        { word: 'gula', s1: 'gu', s2: 'la', emoji: '🍬' },
+        { word: 'kopi', s1: 'ko', s2: 'pi', emoji: '☕' },
+        { word: 'keju', s1: 'ke', s2: 'ju', emoji: '🧀' },
+        { word: 'ceri', s1: 'ce', s2: 'ri', emoji: '🍒' },
+        { word: 'labu', s1: 'la', s2: 'bu', emoji: '🎃' },
+        { word: 'sate', s1: 'sa', s2: 'te', emoji: '🍢' },
+        { word: 'soto', s1: 'so', s2: 'to', emoji: '🍲' },
+        { word: 'tahu', s1: 'ta', s2: 'hu', emoji: '🧈' },
+        { word: 'meja', s1: 'me', s2: 'ja', emoji: '🪑' },
+        { word: 'kaca', s1: 'ka', s2: 'ca', emoji: '🪞' },
+        { word: 'sapu', s1: 'sa', s2: 'pu', emoji: '🧹' },
+        { word: 'dasi', s1: 'da', s2: 'si', emoji: '👔' },
+        { word: 'pita', s1: 'pi', s2: 'ta', emoji: '🎀' },
+        { word: 'foto', s1: 'fo', s2: 'to', emoji: '📷' },
+        { word: 'dadu', s1: 'da', s2: 'du', emoji: '🎲' },
+        { word: 'kado', s1: 'ka', s2: 'do', emoji: '🎁' },
+        { word: 'tali', s1: 'ta', s2: 'li', emoji: '🪢' },
+        { word: 'palu', s1: 'pa', s2: 'lu', emoji: '🔨' },
+        { word: 'pena', s1: 'pe', s2: 'na', emoji: '🖊️' },
+        { word: 'yoyo', s1: 'yo', s2: 'yo', emoji: '🪀' },
+        { word: 'batu', s1: 'ba', s2: 'tu', emoji: '🪨' },
+        { word: 'mata', s1: 'ma', s2: 'ta', emoji: '👀' },
+        { word: 'kaki', s1: 'ka', s2: 'ki', emoji: '🦶' },
+        { word: 'gigi', s1: 'gi', s2: 'gi', emoji: '🦷' },
+        { word: 'jari', s1: 'ja', s2: 'ri', emoji: '👆' },
+        { word: 'pipi', s1: 'pi', s2: 'pi', emoji: '😊' },
+        { word: 'kuku', s1: 'ku', s2: 'ku', emoji: '💅' },
+        { word: 'hati', s1: 'ha', s2: 'ti', emoji: '❤️' },
+        { word: 'bayi', s1: 'ba', s2: 'yi', emoji: '👶' },
+        { word: 'raja', s1: 'ra', s2: 'ja', emoji: '🤴' },
+        { word: 'ratu', s1: 'ra', s2: 'tu', emoji: '👸' },
+        { word: 'koki', s1: 'ko', s2: 'ki', emoji: '👨‍🍳' }
       ];
 
       const WORDS_PER_ROUND = 5;
@@ -435,8 +456,10 @@
       let dragLine = null;
       let score = 0;
       let soundOn = true;
+      let useUppercase = false; // Default: huruf kecil
       let audioCtx = null;
 
+      const stage = document.getElementById('stage');
       const board = document.getElementById('board');
       const leftCol = document.getElementById('leftCol');
       const rightCol = document.getElementById('rightCol');
@@ -444,9 +467,14 @@
       const feedback = document.getElementById('feedback');
       const roundPill = document.getElementById('roundPill');
       const scorePill = document.getElementById('scorePill');
+      const caseBtn = document.getElementById('caseBtn');
       const nextBtn = document.getElementById('nextBtn');
       const resetBtn = document.getElementById('resetBtn');
       const soundBtn = document.getElementById('soundBtn');
+
+      function fmt(str) {
+        return useUppercase ? str.toUpperCase() : str.toLowerCase();
+      }
 
       function shuffle(arr) {
         const a = arr.slice();
@@ -571,7 +599,7 @@
           score += 10;
           scorePill.textContent = '⭐ ' + score;
           playTone(660, 0.16, 'triangle');
-          setFeedback(`Hebat! ${leftWord.s1} + ${rightWord.s2} = ${leftWord.word} ${leftWord.emoji}`, true);
+          setFeedback(`Hebat! ${fmt(leftWord.s1)} + ${fmt(rightWord.s2)} = ${fmt(leftWord.word)} ${leftWord.emoji}`, true);
           renderLines();
 
           if (matches.length === currentWords.length) {
@@ -681,6 +709,15 @@
           tryMatch(selectedLeft, rightIdx);
         }
         renderLines();
+      });
+
+      // Toggle huruf kecil (default) / huruf kapital
+      caseBtn.addEventListener('click', () => {
+        useUppercase = !useUppercase;
+        stage.classList.toggle('use-uppercase', useUppercase);
+        caseBtn.classList.toggle('uppercase-mode', useUppercase);
+        caseBtn.textContent = useUppercase ? '🔤 ABC' : '🔤 abc';
+        playTone(523.25, 0.08, 'sine');
       });
 
       nextBtn.addEventListener('click', () => {
