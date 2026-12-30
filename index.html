@@ -118,10 +118,10 @@
       font-weight: 600;
     }
 
-    /* Grid Seimbang 6 Kolom untuk 5 Permainan (3 di atas, 2 di bawah) */
+    /* Grid Seimbang 3 Kolom x 2 Baris untuk 6 Permainan */
     .grid {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(2, 1fr);
       gap: 16px 18px;
       flex: 1;
@@ -147,14 +147,6 @@
       overflow: hidden;
     }
 
-    .card-1, .card-2, .card-3 {
-      grid-column: span 2;
-    }
-
-    .card-4, .card-5 {
-      grid-column: span 3;
-    }
-
     @media (hover: hover) {
       .card:hover {
         transform: translateY(-5px) scale(1.015);
@@ -174,20 +166,20 @@
     }
 
     .emoji {
-      font-size: clamp(2.6rem, 4.4vw, 3.9rem);
+      font-size: clamp(2.4rem, 4.1vw, 3.6rem);
       flex-shrink: 0;
       filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.16));
     }
 
     .card-info h2 {
-      font-size: clamp(1.1rem, 1.65vw, 1.5rem);
+      font-size: clamp(1.05rem, 1.5vw, 1.38rem);
       font-weight: 800;
       margin-bottom: 4px;
       line-height: 1.15;
     }
 
     .card-info p {
-      font-size: clamp(0.8rem, 1.02vw, 0.96rem);
+      font-size: clamp(0.78rem, 0.98vw, 0.92rem);
       opacity: 0.93;
       font-weight: 500;
       line-height: 1.25;
@@ -196,9 +188,9 @@
     .play-badge {
       background: rgba(255, 255, 255, 0.26);
       backdrop-filter: blur(4px);
-      padding: 8px 16px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 800;
       letter-spacing: 0.3px;
       white-space: nowrap;
@@ -210,6 +202,7 @@
     .card-3 { background: linear-gradient(145deg, #10b981, #047857); }
     .card-4 { background: linear-gradient(145deg, #f59e0b, #b45309); }
     .card-5 { background: linear-gradient(145deg, #8b5cf6, #6d28d9); }
+    .card-6 { background: linear-gradient(145deg, #06b6d4, #0e7490); }
 
     .footer-note {
       font-size: 0.85rem;
@@ -231,9 +224,6 @@
       .grid {
         grid-template-columns: 1fr;
         grid-template-rows: auto;
-      }
-      .card-1, .card-2, .card-3, .card-4, .card-5 {
-        grid-column: span 1;
       }
     }
 
@@ -354,6 +344,17 @@
           <div class="card-info">
             <h2>Tarik Garis Suku Kata</h2>
             <p>Cocokkan Gambar &amp; 2 Suku Kata</p>
+          </div>
+        </div>
+        <span class="play-badge">Mainkan →</span>
+      </a>
+
+      <a href="kereta-suku-kata.html" class="card card-6">
+        <div class="card-left">
+          <div class="emoji">🚂</div>
+          <div class="card-info">
+            <h2>Kereta Suku Kata</h2>
+            <p>Susun Gerbong &amp; Suara Kata</p>
           </div>
         </div>
         <span class="play-badge">Mainkan →</span>
@@ -503,7 +504,8 @@
       history.replaceState(null, '');
     }
 
-    const useGameLayer = !skipFullscreen;
+    // Selalu aktifkan iframe & tombol Home di semua mode (termasuk Standalone & Mi Browser)
+    const useGameLayer = true;
 
     document.querySelectorAll('.card').forEach((card) => {
       card.addEventListener('click', (e) => {
